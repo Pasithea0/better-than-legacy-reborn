@@ -122,7 +122,7 @@ public class GuiConsolePacks extends GuiConsolePanelScreen {
          if (index >= 0 && index < this.packs().selectedPacks.size()) {
             int target = index + direction;
             if (target >= 0 && target < this.packs().selectedPacks.size()) {
-               this.packs().shiftPack((TexturePack)(Object)this.packs().selectedPacks.get(index), direction);
+               this.packs().shiftPack((TexturePack)this.packs().selectedPacks.get(index), direction);
                this.refreshEntries();
                this.list.setFocus(target + 1);
                this.list.ensureFocusedVisible();

@@ -176,7 +176,7 @@ public class ConsoleEntryList {
    }
 
    public void scrollToMouse(int my) {
-      float progress = (float)(my - this.top) / (float)(Object)this.height();
+      float progress = (float)(my - this.top) / (float)this.height();
       this.scrollRow = Math.round(progress * (float)(this.entries.size() - this.visibleRows));
       this.clampScroll();
    }

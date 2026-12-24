@@ -393,7 +393,7 @@ public class LegacyContainerCrafting extends MenuAbstract {
       } else {
          return this.world.getBlockId(this.x, this.y, this.z) != Blocks.WORKBENCH.id()
             ? false
-            : entityplayer.distanceToSqr((double)(Object)this.x + 0.5, (double)(Object)this.y + 0.5, (double)(Object)this.z + 0.5) <= 64.0;
+            : entityplayer.distanceToSqr((double)this.x + 0.5, (double)this.y + 0.5, (double)this.z + 0.5) <= 64.0;
       }
    }
 

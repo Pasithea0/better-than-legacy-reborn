@@ -78,7 +78,7 @@ public class LegacyContainerPlayerCreative extends MenuInventoryCreative {
             item = null;
          }
 
-         ((SlotCreative)(Object)this.slots.get(this.creativeSlotsStart + i)).item = item;
+         ((SlotCreative)this.slots.get(this.creativeSlotsStart + i)).item = item;
       }
    }
 }

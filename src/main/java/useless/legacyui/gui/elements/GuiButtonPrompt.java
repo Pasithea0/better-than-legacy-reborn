@@ -79,7 +79,7 @@ public class GuiButtonPrompt extends GuiRegion implements GuiElement {
          for (int i = 0; i < this.buttonCoordinates.length; i++) {
             int u = physicalButton(this.buttonCoordinates[i]) * 13;
             UtilGui.drawTexturedModalRect(
-               this, (double)(this.xPosition + (13 + this.spacing) * i), (double)(Object)this.yPosition, (double)u, (double)v, 13.0, 13.0, 0.00390625
+               this, (double)(this.xPosition + (13 + this.spacing) * i), (double)this.yPosition, (double)u, (double)v, 13.0, 13.0, 0.00390625
             );
          }
 

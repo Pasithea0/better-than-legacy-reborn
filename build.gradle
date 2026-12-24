@@ -16,7 +16,7 @@ switch (OperatingSystem.current()) {
 		project.ext.lwjglNatives = "natives-windows"
 		break
 	case OperatingSystem.MAC_OS:
-		project.ext.lwjglNatives = "natives-macos"
+		project.ext.lwjglNatives = System.getProperty("os.arch").contains("aarch64") || System.getProperty("os.arch").contains("arm") ? "natives-macos-arm64" : "natives-macos"
 }
 
 group = project.mod_group
@@ -26,6 +26,16 @@ version = project.mod_version
 loom {
 	noIntermediateMappings()
 	customMinecraftMetadata.set("https://downloads.betterthanadventure.net/bta-client/${project.bta_channel}/v${project.bta_version}/manifest.json")
+
+	if (OperatingSystem.current().isMacOsX()) {
+		// GLFW requires the main thread on macOS; without this the dev client aborts with
+		// "GLFW may only be used on the main thread".
+		runs {
+			client {
+				vmArgs "-XstartOnFirstThread"
+			}
+		}
+	}
 }
 
 repositories {
@@ -95,6 +105,10 @@ dependencies {
 
 	modImplementation("turniplabs:modmenu-bta:${project.mod_menu_version}")
 
+	// fabric-loader 0.18.x needs a mixin build that knows about JAVA_22 class files
+	implementation "net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7"
+	// HalpLibe 6.2 (and BTA 8 itself) use MixinExtras expressions, which need >= 0.4
+	implementation "io.github.llamalad7:mixinextras-fabric:0.5.5"
 	implementation "org.slf4j:slf4j-api:1.8.0-beta4"
 	implementation "org.apache.logging.log4j:log4j-slf4j18-impl:2.16.0"
 

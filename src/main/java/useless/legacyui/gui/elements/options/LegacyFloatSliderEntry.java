@@ -27,7 +27,7 @@ public class LegacyFloatSliderEntry extends LegacySliderEntry {
 
    @Override
    protected void setProgress(double progress) {
-      this.setter.accept((float)((double)(Object)this.min + clamp(progress) * (double)(this.max - this.min)));
+      this.setter.accept((float)((double)this.min + clamp(progress) * (double)(this.max - this.min)));
    }
 
    @Override

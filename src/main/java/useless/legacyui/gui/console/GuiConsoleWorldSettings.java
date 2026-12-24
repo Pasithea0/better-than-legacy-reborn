@@ -157,7 +157,7 @@ public class GuiConsoleWorldSettings extends GuiConsolePanelScreen {
 
                   @Override
                   protected double getProgress() {
-                     return values.length > 1 ? (double)(Object)this.index() / (double)(values.length - 1) : 0.0;
+                     return values.length > 1 ? (double)this.index() / (double)(values.length - 1) : 0.0;
                   }
 
                   @Override
@@ -287,7 +287,7 @@ public class GuiConsoleWorldSettings extends GuiConsolePanelScreen {
 
       @Override
       protected void setProgress(double progress) {
-         int value = (int)Math.round((double)(Object)this.min() + clamp(progress) * (double)(this.max() - this.min()));
+         int value = (int)Math.round((double)this.min() + clamp(progress) * (double)(this.max() - this.min()));
          GuiConsoleWorldSettings.this.configuration.getDimensionSettings(this.dimension).setNodeValue(this.node, value);
       }
 

@@ -158,7 +158,7 @@ public class GuiLegacyInventory extends ScreenInventory implements IGuiControlle
    private void renderPlayerDoll() {
       GLRenderer.enableState(State.DEPTH_TEST);
       GLRenderer.pushFrame();
-      float guiScale = (float)(Object)this.mc.resolution.getScale() * (MenuScale.isScaled(this) ? MenuScale.get(this) : 1.0F);
+      float guiScale = (float)this.mc.resolution.getScale() * (MenuScale.isScaled(this) ? MenuScale.get(this) : 1.0F);
       int boxX = GUIx + 55;
       int boxYTop = GUIy;
       int boxWidth = 80;

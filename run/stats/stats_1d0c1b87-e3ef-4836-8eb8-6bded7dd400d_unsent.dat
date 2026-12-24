@@ -1,0 +1,13 @@
+{
+  "user":{
+    "uuid":"1d0c1b87-e3ef-4836-8eb8-6bded7dd400d",
+    "sessionid":"local"
+  },
+  "stats-change":[
+    {"minecraft:create_world":1},
+    {"minecraft:playtime":105},
+    {"minecraft:leave_game":1},
+    {"minecraft:start_game":1}
+  ],
+  "checksum":"7ee8f35dafdfbb995c3a482001ecd575"
+}

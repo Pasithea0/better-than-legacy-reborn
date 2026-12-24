@@ -33,7 +33,7 @@ public class I18nMixin {
             try (InputStream stream = LegacyUI.class.getResourceAsStream(path)) {
                if (stream != null) {
                   try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-                     ((LanguageAccessor)(Object)this.currentLanguage).legacyui$getEntries().load(reader);
+                     ((LanguageAccessor)this.currentLanguage).legacyui$getEntries().load(reader);
                      LegacyUI.LOGGER.info("Loaded legacyui translations for language '{}'.", languageCode);
                      return;
                   }

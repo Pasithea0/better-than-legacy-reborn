@@ -262,7 +262,7 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
    public void render(int mx, int my, float partialTick) {
       this.handleInputs();
       if (this.scrollBar.isHovered(mx, my) && Mouse.isButtonDown(0)) {
-         scrollProgress = (float)(my - this.scrollBar.getY()) / (float)(Object)this.scrollBar.getHeight();
+         scrollProgress = (float)(my - this.scrollBar.getY()) / (float)this.scrollBar.getHeight();
          this.selectRow(Math.round((float)(LegacyContainerPlayerCreative.getTotalRows() - LegacyContainerPlayerCreative.slotsTall) * scrollProgress));
          if (LegacyContainerPlayerCreative.getTotalRows() <= LegacyContainerPlayerCreative.slotsTall) {
             scrollProgress = 0.0F;
@@ -272,9 +272,9 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
       }
 
       if (this.mc.inputType == InputType.CONTROLLER
-         && this.scrollBar.isHovered((int)(Object)this.mc.controllerInput.cursorX, (int)(Object)this.mc.controllerInput.cursorY)
+         && this.scrollBar.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)
          && this.mc.controllerInput.buttonA.isPressed()) {
-         scrollProgress = (float)((this.mc.controllerInput.cursorY - (double)(Object)this.scrollBar.getY()) / (double)(Object)this.scrollBar.getHeight());
+         scrollProgress = (float)((this.mc.controllerInput.cursorY - (double)this.scrollBar.getY()) / (double)this.scrollBar.getHeight());
          this.selectRow(Math.round((float)(LegacyContainerPlayerCreative.getTotalRows() - LegacyContainerPlayerCreative.slotsTall) * scrollProgress));
          if (LegacyContainerPlayerCreative.getTotalRows() <= LegacyContainerPlayerCreative.slotsTall) {
             scrollProgress = 0.0F;
@@ -288,22 +288,22 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
       this.mc.textureManager.loadTexture(LegacySettings.guiTexture("legacycreative")).bind();
       UtilGui.drawTexturedModalRect(
          this,
-         (double)(Object)this.craftButton.xPosition,
-         (double)(Object)this.craftButton.yPosition,
+         (double)this.craftButton.xPosition,
+         (double)this.craftButton.yPosition,
          this.craftButton.isHovered(mx, my) ? (double)(186 + this.craftButton.width) : 186.0,
          184.0,
-         (double)(Object)this.craftButton.width,
-         (double)(Object)this.craftButton.height,
+         (double)this.craftButton.width,
+         (double)this.craftButton.height,
          0.001953125
       );
       UtilGui.drawTexturedModalRect(
          this,
-         (double)(Object)this.clearButton.xPosition,
-         (double)(Object)this.clearButton.yPosition,
+         (double)this.clearButton.xPosition,
+         (double)this.clearButton.yPosition,
          this.clearButton.isHovered(mx, my) ? (double)(146 + this.clearButton.width) : 146.0,
          184.0,
-         (double)(Object)this.clearButton.width,
-         (double)(Object)this.clearButton.height,
+         (double)this.clearButton.width,
+         (double)this.clearButton.height,
          0.001953125
       );
       this.drawStringCenteredShadow(
@@ -325,14 +325,14 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
    protected void drawGuiContainerBackgroundLayer(float renderPartialTick) {
       GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
       this.mc.textureManager.loadTexture(LegacySettings.guiTexture("legacycreative")).bind();
-      UtilGui.drawTexturedModalRect(this, (double)(Object)this.GUIx, (double)(Object)this.GUIy, 0.0, 0.0, (double)(Object)this.xSize, (double)(Object)this.ySize, 0.001953125);
+      UtilGui.drawTexturedModalRect(this, (double)this.GUIx, (double)this.GUIy, 0.0, 0.0, (double)this.xSize, (double)this.ySize, 0.001953125);
       UtilGui.drawTexturedModalRect(
          this, (double)(this.GUIx + 34 * (currentTab % 8)), (double)(this.GUIy - 2), (double)(35 * (currentTab % 8)), 215.0, 35.0, 30.0, 0.001953125
       );
       float scrollProgressLimited = (float)currentRow / (float)(LegacyContainerPlayerCreative.getTotalRows() - LegacyContainerPlayerCreative.slotsTall);
       UtilGui.drawTexturedModalRect(
          this,
-         (double)(Object)this.scrollBar.xPosition,
+         (double)this.scrollBar.xPosition,
          (double)(this.scrollBar.yPosition + (int)((float)(this.scrollBar.height - 15) * scrollProgressLimited)),
          131.0,
          184.0,
@@ -350,7 +350,7 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
             IconCoordinate coordinate = LegacyCategoryManager.getCreativeCategories().get(getPageNumber() * 8 + i).iconCoordinate;
             this.drawIconTextureDouble(x0, y0, x0 + 28.8F, y0 + 28.8F, 0.0, 0.0, (double)coordinate.width, (double)coordinate.height, coordinate);
          } else {
-            double x0 = (double)(Object)this.GUIx + 5.5 + (double)(34 * i);
+            double x0 = (double)this.GUIx + 5.5 + (double)(34 * i);
             double y0 = (double)(this.GUIy + 2);
             IconCoordinate coordinate = LegacyCategoryManager.getCreativeCategories().get(getPageNumber() * 8 + i).iconCoordinate;
             this.drawIconTextureDouble(x0, y0, x0 + 24.0, y0 + 24.0, 0.0, 0.0, (double)coordinate.width, (double)coordinate.height, coordinate);
@@ -392,12 +392,12 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
          this.selectRow(currentRow - 1);
       }
 
-      if (this.bottomCreativeSlots.isHovered((int)(Object)this.mc.controllerInput.cursorX, (int)(Object)this.mc.controllerInput.cursorY)
+      if (this.bottomCreativeSlots.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)
          && this.mc.controllerInput.digitalPad.down.pressedThisFrame()) {
          this.selectRow(currentRow + 1);
       }
 
-      if (this.topCreativeSlots.isHovered((int)(Object)this.mc.controllerInput.cursorX, (int)(Object)this.mc.controllerInput.cursorY)
+      if (this.topCreativeSlots.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)
          && this.mc.controllerInput.digitalPad.up.pressedThisFrame()) {
          this.selectRow(currentRow - 1);
       }
@@ -410,11 +410,11 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
 
    @Override
    public boolean enableDefaultSnapping() {
-      if (this.bottomCreativeSlots.isHovered((int)(Object)this.mc.controllerInput.cursorX, (int)(Object)this.mc.controllerInput.cursorY)
+      if (this.bottomCreativeSlots.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)
          && this.mc.controllerInput.digitalPad.down.pressedThisFrame()) {
          return false;
       } else {
-         return this.topCreativeSlots.isHovered((int)(Object)this.mc.controllerInput.cursorX, (int)(Object)this.mc.controllerInput.cursorY)
+         return this.topCreativeSlots.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)
             ? !this.mc.controllerInput.digitalPad.up.pressedThisFrame()
             : true;
       }

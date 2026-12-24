@@ -52,7 +52,7 @@ public class GuiLegacyIntro extends Screen {
          GLRenderer.setBlendFunc(BlendFactor.SRC_ALPHA, BlendFactor.ONE_MINUS_SRC_ALPHA);
          GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
          this.bind("/assets/legacyui/textures/gui/intro/white.png");
-         UtilGui.drawTexturedStretched(this, 0.0, 0.0, (double)(Object)this.width, (double)(Object)this.height, 0.0, 0.0, 1.0, 1.0, 1.0);
+         UtilGui.drawTexturedStretched(this, 0.0, 0.0, (double)this.width, (double)this.height, 0.0, 0.0, 1.0, 1.0, 1.0);
          int index = (int)timer;
          float left = (float)(index + 1) - timer;
          float alpha;
@@ -66,8 +66,8 @@ public class GuiLegacyIntro extends Screen {
 
          GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, Math.max(0.0F, Math.min(1.0F, alpha)));
          this.bind("/assets/legacyui/textures/gui/intro/" + LOGOS[index] + ".png");
-         double logoWidth = (double)(Object)this.height * 16.0 / 9.0;
-         UtilGui.drawTexturedStretched(this, ((double)(Object)this.width - logoWidth) / 2.0, 0.0, logoWidth, (double)(Object)this.height, 0.0, 0.0, 1.0, 1.0, 1.0);
+         double logoWidth = (double)this.height * 16.0 / 9.0;
+         UtilGui.drawTexturedStretched(this, ((double)this.width - logoWidth) / 2.0, 0.0, logoWidth, (double)this.height, 0.0, 0.0, 1.0, 1.0, 1.0);
          GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
       }
    }

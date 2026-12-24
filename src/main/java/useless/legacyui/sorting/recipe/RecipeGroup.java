@@ -28,7 +28,7 @@ public class RecipeGroup {
    }
 
    public ItemStack getOutputStack(int index, boolean isSmall) {
-      return (ItemStack)(Object)this.getRecipe(index, isSmall).getOutput();
+      return (ItemStack)this.getRecipe(index, isSmall).getOutput();
    }
 
    public int getSmallRecipesAmount() {

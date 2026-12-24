@@ -76,7 +76,7 @@ public abstract class ScreenMainMenuConsoleMixin extends Screen {
       return !(Boolean)LegacySettings.ENABLE_CONSOLE_MENUS.value
          ? matrix.translate(x, y, z)
          : matrix.translate(
-            (float)(Object)this.width / 2.0F + (float)ConsoleScreens.logoWidth() / 2.0F - 8.0F * LegacySettings.getLogoScale(),
+            (float)this.width / 2.0F + (float)ConsoleScreens.logoWidth() / 2.0F - 8.0F * LegacySettings.getLogoScale(),
             (float)(23 + ConsoleScreens.logoHeight()) - 10.0F * LegacySettings.getLogoScale(),
             z
          );

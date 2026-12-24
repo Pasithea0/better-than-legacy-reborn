@@ -32,7 +32,7 @@ public class LegacyToggleableSliderEntry extends LegacySliderEntry {
 
    @Override
    protected double getProgress() {
-      return this.option.size() > 1 ? (double)(Object)this.option.getValueIndex() / (double)(this.option.size() - 1) : 0.0;
+      return this.option.size() > 1 ? (double)this.option.getValueIndex() / (double)(this.option.size() - 1) : 0.0;
    }
 
    @Override

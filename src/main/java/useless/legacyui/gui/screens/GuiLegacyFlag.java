@@ -69,7 +69,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
 
    public GuiLegacyFlag(Player player, TileEntityFlag flagTileEntity) {
       super(new LegacyContainerFlag(player.inventory, flagTileEntity));
-      this.containerFlag = (LegacyContainerFlag)(Object)this.inventorySlots;
+      this.containerFlag = (LegacyContainerFlag)this.inventorySlots;
       this.tileEntity = flagTileEntity;
       this.xSize = 159;
       this.ySize = 148;
@@ -474,8 +474,8 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
       int regionX = mx;
       int regionY = my;
       if (this.mc.inputType == InputType.CONTROLLER) {
-         regionX = (int)(Object)this.mc.controllerInput.cursorX;
-         regionY = (int)(Object)this.mc.controllerInput.cursorY;
+         regionX = (int)this.mc.controllerInput.cursorX;
+         regionY = (int)this.mc.controllerInput.cursorY;
       }
 
       if (this.flagRegion.isHovered(regionX, regionY)) {
@@ -656,7 +656,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
          this.selectColor(selectedColor + 1);
       }
 
-      if (this.flagRegion.isHovered((int)(Object)this.mc.controllerInput.cursorX, (int)(Object)this.mc.controllerInput.cursorY)) {
+      if (this.flagRegion.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)) {
          if (controllerInput.digitalPad.right.pressedThisFrame() || controllerInput.digitalPad.right.isPressed() && RepeatInputHandler.doRepeatInput(-1, 66)) {
             RepeatInputHandler.manualSuccess(-1);
             this.snapToPixel(1, 0);
@@ -717,8 +717,8 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
    }
 
    private void snapToPixel(int x, int y) {
-      this.pixelX = (int)((this.mc.controllerInput.cursorX - (double)(Object)this.canvasX) / 4.0);
-      this.pixelY = (int)((this.mc.controllerInput.cursorY - (double)(Object)this.canvasY) / 4.0);
+      this.pixelX = (int)((this.mc.controllerInput.cursorX - (double)this.canvasX) / 4.0);
+      this.pixelY = (int)((this.mc.controllerInput.cursorY - (double)this.canvasY) / 4.0);
       this.pixelX += x;
       this.pixelY += y;
       if (this.pixelX > 24 - 1) {

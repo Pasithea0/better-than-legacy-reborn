@@ -58,7 +58,7 @@ public class ScreenContainerMixin extends Screen {
          if (controllerInput.joyRight.getButton().pressedThisFrame() && this.mc.thePlayer != null) {
             Slot slot = controllerInput.getSlotAtCursor((ScreenContainerAbstract)(Object)this);
             if (slot == null && ((Object)this) instanceof ScreenContainer && !this.inventorySlots.slots.isEmpty()) {
-               slot = (Slot)(Object)this.inventorySlots.slots.get(0);
+               slot = (Slot)this.inventorySlots.slots.get(0);
             }
 
             if (slot == null) {
