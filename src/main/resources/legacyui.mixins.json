@@ -9,6 +9,10 @@
     "riding.VehicleSaveMixin"
   ],
   "client": [
+    "MouseInputMixin",
+    "MinecraftInputTypeMixin",
+    "InputHandlerMixin",
+    "GlfwGamepadMixin",
     "console.BooleanOptionComponentAccessor",
     "console.ControllerButtonCancelMixin",
     "console.ControllerInputScaleMixin",
