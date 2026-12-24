@@ -75,7 +75,7 @@ public abstract class ScreenPauseConsoleMixin extends Screen {
 
          List<ButtonElement> column = new ArrayList<>();
 
-         for (int id : new int[]{4, 5, 6, 0, 1}) {
+         for (int id : new int[]{4, 11, 5, 6, 0, 1}) {
             ButtonElement button = ConsoleScreens.findButton(this, id);
             if (button != null) {
                column.add(button);

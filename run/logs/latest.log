@@ -1,6 +1,6 @@
-[14:44:04] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 8.0.1 with Fabric Loader 0.18.4-bta.11
-[14:44:04] [main/WARN] (FabricLoader/GamePatch) Could not find applet run directory! (If you're running pre-late-indev versions, this is fine.)
-[14:44:05] [main/INFO] (FabricLoader) Loading 7 mods:
+[14:51:55] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 8.0.1 with Fabric Loader 0.18.4-bta.11
+[14:51:55] [main/WARN] (FabricLoader/GamePatch) Could not find applet run directory! (If you're running pre-late-indev versions, this is fine.)
+[14:51:55] [main/INFO] (FabricLoader) Loading 7 mods:
 	- fabricloader 0.18.4-bta.11
 	- halplibe 6.2.0+8.0.1
 	- java 17
@@ -8,171 +8,193 @@
 	- minecraft 8.0.1
 	- mixinextras 0.5.5
 	- modmenu 5.0.2
-[14:44:05] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/Users/admin/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.4+mixin.0.8.7/6a12aacc794f1078458433116e9ed42c1cc98096/sponge-mixin-0.15.4+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
-[14:44:05] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
-[14:44:05] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[14:44:05] [main/INFO] (LogUtils) LWJGL version = 3.3.3-snapshot
-[14:44:06] [main/WARN] (modmenu) Found mod with id "legacyui" using deprecated value "modmenu:clientsideOnly"!
-[14:44:06] [main/INFO] (halplibe) HalpLibe initialized.
-[14:44:06] [main/INFO] (legacyui) LegacyUI initialized.
-[14:44:06] [main/INFO] (legacyui) Loaded legacyui translations, now 248 total default keys.
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/block/'! Skipping!
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/item/'! Skipping!
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/particle/'! Skipping!
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/block/'! Skipping!
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/item/'! Skipping!
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/particle/'! Skipping!
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/block/'! Skipping!
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/item/'! Skipping!
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/particle/'! Skipping!
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/art/'! Skipping!
-[14:44:06] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/gui/sign/'! Skipping!
-[14:44:07] [main/INFO] (LogUtils) Java Version: 17.0.7
-[14:44:07] [main/INFO] (LogUtils) Initializing GLFW...
-[14:44:07] [main/INFO] (LogUtils) 
-[14:44:07] [main/INFO] (LogUtils) === GPU VENDOR INFO ===
-[14:44:07] [main/INFO] (LogUtils) OpenGL 4.1
-[14:44:07] [main/INFO] (LogUtils) 4.1 Metal - 91.7
-[14:44:07] [main/INFO] (LogUtils) Apple
-[14:44:07] [main/INFO] (LogUtils) Apple M2 Pro
-[14:44:07] [main/INFO] (LogUtils) 
-[14:44:08] [main/INFO] (LogUtils) Resolution: 1708 x 960
-[14:44:08] [main/INFO] (LogUtils) 3961 translation keys in English
-[14:44:08] [main/INFO] (legacyui) Loaded legacyui translations for language 'en_US'.
-[14:44:08] [main/INFO] (LogUtils) Reloading Shaders...
-[14:44:08] [main/INFO] (LogUtils) [STDOUT]: 
-[14:44:08] [main/INFO] (LogUtils) [STDOUT]: Starting up SoundSystem...
-[14:44:08] [Thread-2/INFO] (LogUtils) [STDOUT]: Initializing LWJGL OpenAL
-[14:44:08] [Thread-2/INFO] (LogUtils) [STDOUT]:     (The LWJGL3 binding of OpenAL.  For more information, see http://www.lwjgl.org)
-[14:44:08] [Thread-2/INFO] (LogUtils) [STDOUT]: OpenAL initialized.
-[14:44:08] [main/INFO] (LogUtils) [STDOUT]: 
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/block/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/item/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/particle/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/block/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/item/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/particle/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/gui/sprites/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/block/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/item/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/particle/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/art/'! Skipping!
-[14:44:12] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/gui/sign/'! Skipping!
-[14:44:12] [main/ERROR] (LogUtils) Missing translation in default language: subtitles.step.crystal
+[14:51:55] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/Users/admin/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.4+mixin.0.8.7/6a12aacc794f1078458433116e9ed42c1cc98096/sponge-mixin-0.15.4+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[14:51:55] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
+[14:51:56] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[14:51:57] [main/INFO] (LogUtils) LWJGL version = 3.3.3-snapshot
+[14:51:57] [main/WARN] (modmenu) Found mod with id "legacyui" using deprecated value "modmenu:clientsideOnly"!
+[14:51:57] [main/INFO] (halplibe) HalpLibe initialized.
+[14:51:58] [main/INFO] (legacyui) LegacyUI initialized.
+[14:51:58] [main/INFO] (legacyui) Loaded legacyui translations, now 249 total default keys.
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/block/'! Skipping!
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/item/'! Skipping!
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/particle/'! Skipping!
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/block/'! Skipping!
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/item/'! Skipping!
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/particle/'! Skipping!
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/block/'! Skipping!
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/item/'! Skipping!
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/particle/'! Skipping!
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/art/'! Skipping!
+[14:51:58] [main/WARN] (LogUtils) Failed to load directory '/assets/legacyui/textures/gui/sign/'! Skipping!
+[14:51:59] [main/INFO] (LogUtils) Java Version: 17.0.7
+[14:51:59] [main/INFO] (LogUtils) Initializing GLFW...
+[14:52:00] [main/INFO] (LogUtils) 
+[14:52:00] [main/INFO] (LogUtils) === GPU VENDOR INFO ===
+[14:52:00] [main/INFO] (LogUtils) OpenGL 4.1
+[14:52:00] [main/INFO] (LogUtils) 4.1 Metal - 91.7
+[14:52:00] [main/INFO] (LogUtils) Apple
+[14:52:00] [main/INFO] (LogUtils) Apple M2 Pro
+[14:52:00] [main/INFO] (LogUtils) 
+[14:52:00] [main/INFO] (LogUtils) Resolution: 1708 x 960
+[14:52:00] [main/INFO] (LogUtils) 3962 translation keys in English
+[14:52:00] [main/INFO] (legacyui) Loaded legacyui translations for language 'en_US'.
+[14:52:00] [main/INFO] (LogUtils) Reloading Shaders...
+[14:52:00] [main/INFO] (LogUtils) [STDOUT]: 
+[14:52:00] [main/INFO] (LogUtils) [STDOUT]: Starting up SoundSystem...
+[14:52:00] [Thread-2/INFO] (LogUtils) [STDOUT]: Initializing LWJGL OpenAL
+[14:52:00] [Thread-2/INFO] (LogUtils) [STDOUT]:     (The LWJGL3 binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[14:52:01] [Thread-2/INFO] (LogUtils) [STDOUT]: OpenAL initialized.
+[14:52:01] [main/INFO] (LogUtils) [STDOUT]: 
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/block/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/item/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/particle/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/block/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/item/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/particle/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/gui/sprites/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/block/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/item/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/particle/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/art/'! Skipping!
+[14:52:05] [main/WARN] (LogUtils) Failed to load directory '/assets/modmenu/textures/gui/sign/'! Skipping!
+[14:52:05] [main/ERROR] (LogUtils) Missing translation in default language: subtitles.step.crystal
  at knot//net.minecraft.client.sound.NamedSoundRepository.loadFromPath(NamedSoundRepository.java:79)
-[14:44:14] [main/INFO] (LogUtils) Initializing input
-[14:44:14] [main/INFO] (LogUtils) Updated controller mappings
-[14:44:14] [main/INFO] (LogUtils) 0 controllers found!
-[14:44:14] [main/INFO] (LogUtils) Input done!
-[14:44:14] [main/INFO] (LogUtils) Setting up OpenGL values...
-[14:44:14] [main/INFO] (LogUtils) Active Asset Packs: 
-[14:44:15] [main/INFO] (LogUtils) Initializing Dynamic Textures...
-[14:44:15] [main/INFO] (LogUtils) Generating Mipmaps...
-[14:44:15] [main/INFO] (LogUtils) Generating Mipmaps...
-[14:44:16] [main/INFO] (LogUtils) Generating Mipmaps...
-[14:44:16] [main/INFO] (LogUtils) Generating Mipmaps...
-[14:44:16] [main/INFO] (LogUtils) Initializing Renderer...
-[14:44:16] [main/INFO] (LogUtils) Starting Resource Download Thread...
-[14:44:16] [Resource Download/INFO] (LogUtils) Downloading sounds...
-[14:44:16] [main/INFO] (LogUtils) Registered 60 recipes from /recipes/blast_furnace.json
-[14:44:16] [main/INFO] (LogUtils) Registered 27 recipes from /recipes/furnace.json
-[14:44:16] [main/INFO] (LogUtils) Registered 9 recipes from /recipes/trommel.json
-[14:44:16] [main/INFO] (LogUtils) Registered 591 recipes from /recipes/workbench.json
-[14:44:16] [main/INFO] (LogUtils) 38 item groups.
-[14:44:16] [main/INFO] (LogUtils) 690 recipes in 4 groups in 1 namespaces.
-[14:44:16] [main/INFO] (LogUtils) Setting window to WINDOWED...
-[14:44:16] [main/INFO] (LogUtils) Startup Times: 
-	Startup: 10.477s
-	Biome Provider: 0.953s
-[14:44:16] [main/INFO] (legacyui) [controller-diag] no controller bound at world start, no pads present. selectedController=''
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 20 recipes, only 0 tiered (key of first item: 'item.dye'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.wool'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.lamp.idle'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.planks.oak.painted'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.chest.planks.oak.painted'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.fence.planks.oak.painted'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.fencegate.planks.oak.painted'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.stairs.planks.oak.painted'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.slab.planks.oak.painted'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 30 recipes, only 0 tiered (key of first item: 'item.door.oak.painted'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'item.sign.painted'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.pressureplate.planks.oak.painted'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.button.planks.painted'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 9 recipes, only 0 tiered (key of first item: 'tile.planks.oak'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'item.stick'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 5 recipes, only 0 tiered (key of first item: 'tile.workbench'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 17 recipes, only 0 tiered (key of first item: 'tile.chest.planks.oak'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 2 recipes, only 0 tiered (key of first item: 'item.bed'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 17 recipes, only 0 tiered (key of first item: 'tile.fence.planks.oak'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 17 recipes, only 0 tiered (key of first item: 'tile.fencegate.planks.oak'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 17 recipes, only 0 tiered (key of first item: 'tile.stairs.planks.oak'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 17 recipes, only 0 tiered (key of first item: 'tile.slab.planks.oak'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 3 recipes, only 0 tiered (key of first item: 'tile.ladder.oak'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 40 recipes, only 0 tiered (key of first item: 'item.door.oak'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 5 recipes, only 0 tiered (key of first item: 'item.paper'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.wool'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 18 recipes, only 0 tiered (key of first item: 'item.sign'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 21 recipes, only 0 tiered (key of first item: 'tile.brick.stone'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 9 recipes, only 0 tiered (key of first item: 'tile.stone.polished'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 30 recipes, only 0 tiered (key of first item: 'tile.stairs.brick.stone'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 39 recipes, only 0 tiered (key of first item: 'tile.slab.brick.stone'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 9 recipes, only 0 tiered (key of first item: 'tile.stone'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 13 recipes, only 0 tiered (key of first item: 'tile.cobble.stone'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'tile.layer.snow'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 11 recipes, only 0 tiered (key of first item: 'tile.block.iron'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 13 recipes, only 0 tiered (key of first item: 'item.ingot.iron'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 9 recipes, only 0 tiered (key of first item: 'item.statue.stone'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.pickaxe.diamond, item.tool.pickaxe.gold, item.tool.pickaxe.iron, item.tool.pickaxe.steel, item.tool.pickaxe.stone, item.tool.pickaxe.wood
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.pickaxe.wood, item.tool.pickaxe.stone, item.tool.pickaxe.iron, item.tool.pickaxe.gold, item.tool.pickaxe.diamond, item.tool.pickaxe.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.shovel.diamond, item.tool.shovel.gold, item.tool.shovel.iron, item.tool.shovel.steel, item.tool.shovel.stone, item.tool.shovel.wood
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.shovel.wood, item.tool.shovel.stone, item.tool.shovel.iron, item.tool.shovel.gold, item.tool.shovel.diamond, item.tool.shovel.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.axe.diamond, item.tool.axe.gold, item.tool.axe.iron, item.tool.axe.steel, item.tool.axe.stone, item.tool.axe.wood
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.axe.wood, item.tool.axe.stone, item.tool.axe.iron, item.tool.axe.gold, item.tool.axe.diamond, item.tool.axe.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.hoe.diamond, item.tool.hoe.gold, item.tool.hoe.iron, item.tool.hoe.steel, item.tool.hoe.stone, item.tool.hoe.wood
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.hoe.wood, item.tool.hoe.stone, item.tool.hoe.iron, item.tool.hoe.gold, item.tool.hoe.diamond, item.tool.hoe.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.sword.diamond, item.tool.sword.gold, item.tool.sword.iron, item.tool.sword.steel, item.tool.sword.stone, item.tool.sword.wood
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.sword.wood, item.tool.sword.stone, item.tool.sword.iron, item.tool.sword.gold, item.tool.sword.diamond, item.tool.sword.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.tool.fishingrod'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 6 recipes, only 0 tiered (key of first item: 'item.tool.bow'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.firestriker.iron, item.tool.firestriker.steel, item.tool.shears.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.firestriker.iron, item.tool.firestriker.steel, item.tool.shears.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'item.tool.compass'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.armor.helmet.diamond, item.armor.helmet.gold, item.armor.helmet.iron, item.armor.helmet.leather, item.armor.helmet.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.armor.helmet.leather, item.armor.helmet.iron, item.armor.helmet.gold, item.armor.helmet.diamond, item.armor.helmet.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.armor.chestplate.diamond, item.armor.chestplate.gold, item.armor.chestplate.iron, item.armor.chestplate.leather, item.armor.chestplate.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.armor.chestplate.leather, item.armor.chestplate.iron, item.armor.chestplate.gold, item.armor.chestplate.diamond, item.armor.chestplate.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.armor.leggings.diamond, item.armor.leggings.gold, item.armor.leggings.iron, item.armor.leggings.leather, item.armor.leggings.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.armor.leggings.leather, item.armor.leggings.iron, item.armor.leggings.gold, item.armor.leggings.diamond, item.armor.leggings.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.armor.boots.diamond, item.armor.boots.gold, item.armor.boots.iron, item.armor.boots.leather, item.armor.boots.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.armor.boots.leather, item.armor.boots.iron, item.armor.boots.gold, item.armor.boots.diamond, item.armor.boots.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] BEFORE: item.armor.wolf.leather, item.armor.wolf.iron, item.armor.wolf.gold, item.armor.wolf.diamond, item.armor.wolf.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] AFTER:  item.armor.wolf.leather, item.armor.wolf.iron, item.armor.wolf.gold, item.armor.wolf.diamond, item.armor.wolf.steel
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 2 recipes, only 0 tiered (key of first item: 'item.bowl'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 2 recipes, only 0 tiered (key of first item: 'item.food.cake'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 2 recipes, only 0 tiered (key of first item: 'item.food.cookie'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.food.apple.gold'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.dust.sugar'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.seeds.pumpkin'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'tile.torch.redstone.active'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.block.redstone'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 29 recipes, only 0 tiered (key of first item: 'tile.lever.cobble.stone'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 35 recipes, only 0 tiered (key of first item: 'tile.pressureplate.stone'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 3 recipes, only 0 tiered (key of first item: 'tile.piston.base'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.lamp.idle'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.noteblock'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.dispenser.cobble.stone'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'item.basket'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.tnt'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'tile.rubyglass.conduit'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.rail'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.rail.powered'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.rail.detector'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.minecart'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.minecart.chest'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.minecart.furnace'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.boat'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 2 recipes, only 0 tiered (key of first item: 'item.flag'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 21 recipes, only 0 tiered (key of first item: 'tile.block.rubyglass'), skipping reorder
-[14:44:16] [main/INFO] (legacyui) [tierSort] group of 6 recipes, only 0 tiered (key of first item: 'item.rubyglass.crystal'), skipping reorder
-[14:44:16] [main/INFO] (LogUtils) Display: ( 1.708E+3  9.600E+2), Render: ( 1.708E+3  9.600E+2)
-[14:44:16] [main/INFO] (LogUtils) [STDOUT]: Expanding buffer to 11673600
+[14:52:10] [main/INFO] (LogUtils) Initializing input
+[14:52:10] [main/INFO] (LogUtils) Updated controller mappings
+[14:52:10] [main/INFO] (LogUtils) 0 controllers found!
+[14:52:10] [main/INFO] (LogUtils) Input done!
+[14:52:10] [main/INFO] (LogUtils) Setting up OpenGL values...
+[14:52:10] [main/INFO] (LogUtils) Active Asset Packs: 
+[14:52:11] [main/INFO] (LogUtils) Initializing Dynamic Textures...
+[14:52:11] [main/INFO] (LogUtils) Generating Mipmaps...
+[14:52:12] [main/INFO] (LogUtils) Generating Mipmaps...
+[14:52:12] [main/INFO] (LogUtils) Generating Mipmaps...
+[14:52:12] [main/INFO] (LogUtils) Generating Mipmaps...
+[14:52:12] [main/INFO] (LogUtils) Initializing Renderer...
+[14:52:12] [main/INFO] (LogUtils) Starting Resource Download Thread...
+[14:52:12] [Resource Download/INFO] (LogUtils) Downloading sounds...
+[14:52:12] [main/INFO] (LogUtils) Registered 60 recipes from /recipes/blast_furnace.json
+[14:52:12] [main/INFO] (LogUtils) Registered 27 recipes from /recipes/furnace.json
+[14:52:12] [main/INFO] (LogUtils) Registered 9 recipes from /recipes/trommel.json
+[14:52:12] [main/INFO] (LogUtils) Registered 591 recipes from /recipes/workbench.json
+[14:52:12] [main/INFO] (LogUtils) 38 item groups.
+[14:52:12] [main/INFO] (LogUtils) 690 recipes in 4 groups in 1 namespaces.
+[14:52:12] [main/INFO] (LogUtils) Setting window to WINDOWED...
+[14:52:12] [main/INFO] (LogUtils) Startup Times: 
+	Startup: 15.625s
+	Biome Provider: 3.671s
+[14:52:12] [main/INFO] (legacyui) [controller-diag] no controller bound at world start, no pads present. selectedController=''
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 20 recipes, only 0 tiered (key of first item: 'item.dye'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.wool'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.lamp.idle'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.planks.oak.painted'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.chest.planks.oak.painted'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.fence.planks.oak.painted'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.fencegate.planks.oak.painted'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.stairs.planks.oak.painted'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.slab.planks.oak.painted'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 30 recipes, only 0 tiered (key of first item: 'item.door.oak.painted'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'item.sign.painted'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.pressureplate.planks.oak.painted'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 15 recipes, only 0 tiered (key of first item: 'tile.button.planks.painted'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 9 recipes, only 0 tiered (key of first item: 'tile.planks.oak'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'item.stick'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 5 recipes, only 0 tiered (key of first item: 'tile.workbench'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 17 recipes, only 0 tiered (key of first item: 'tile.chest.planks.oak'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 2 recipes, only 0 tiered (key of first item: 'item.bed'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 17 recipes, only 0 tiered (key of first item: 'tile.fence.planks.oak'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 17 recipes, only 0 tiered (key of first item: 'tile.fencegate.planks.oak'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 17 recipes, only 0 tiered (key of first item: 'tile.stairs.planks.oak'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 17 recipes, only 0 tiered (key of first item: 'tile.slab.planks.oak'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 3 recipes, only 0 tiered (key of first item: 'tile.ladder.oak'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 40 recipes, only 0 tiered (key of first item: 'item.door.oak'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 5 recipes, only 0 tiered (key of first item: 'item.paper'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.wool'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 18 recipes, only 0 tiered (key of first item: 'item.sign'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 21 recipes, only 0 tiered (key of first item: 'tile.brick.stone'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 9 recipes, only 0 tiered (key of first item: 'tile.stone.polished'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 30 recipes, only 0 tiered (key of first item: 'tile.stairs.brick.stone'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 39 recipes, only 0 tiered (key of first item: 'tile.slab.brick.stone'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 9 recipes, only 0 tiered (key of first item: 'tile.stone'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 13 recipes, only 0 tiered (key of first item: 'tile.cobble.stone'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'tile.layer.snow'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 11 recipes, only 0 tiered (key of first item: 'tile.block.iron'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 13 recipes, only 0 tiered (key of first item: 'item.ingot.iron'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 9 recipes, only 0 tiered (key of first item: 'item.statue.stone'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.pickaxe.diamond, item.tool.pickaxe.gold, item.tool.pickaxe.iron, item.tool.pickaxe.steel, item.tool.pickaxe.stone, item.tool.pickaxe.wood
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.pickaxe.wood, item.tool.pickaxe.stone, item.tool.pickaxe.iron, item.tool.pickaxe.gold, item.tool.pickaxe.diamond, item.tool.pickaxe.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.shovel.diamond, item.tool.shovel.gold, item.tool.shovel.iron, item.tool.shovel.steel, item.tool.shovel.stone, item.tool.shovel.wood
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.shovel.wood, item.tool.shovel.stone, item.tool.shovel.iron, item.tool.shovel.gold, item.tool.shovel.diamond, item.tool.shovel.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.axe.diamond, item.tool.axe.gold, item.tool.axe.iron, item.tool.axe.steel, item.tool.axe.stone, item.tool.axe.wood
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.axe.wood, item.tool.axe.stone, item.tool.axe.iron, item.tool.axe.gold, item.tool.axe.diamond, item.tool.axe.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.hoe.diamond, item.tool.hoe.gold, item.tool.hoe.iron, item.tool.hoe.steel, item.tool.hoe.stone, item.tool.hoe.wood
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.hoe.wood, item.tool.hoe.stone, item.tool.hoe.iron, item.tool.hoe.gold, item.tool.hoe.diamond, item.tool.hoe.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.sword.diamond, item.tool.sword.gold, item.tool.sword.iron, item.tool.sword.steel, item.tool.sword.stone, item.tool.sword.wood
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.sword.wood, item.tool.sword.stone, item.tool.sword.iron, item.tool.sword.gold, item.tool.sword.diamond, item.tool.sword.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.tool.fishingrod'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 6 recipes, only 0 tiered (key of first item: 'item.tool.bow'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.tool.firestriker.iron, item.tool.firestriker.steel, item.tool.shears.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.tool.firestriker.iron, item.tool.firestriker.steel, item.tool.shears.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'item.tool.compass'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.armor.helmet.diamond, item.armor.helmet.gold, item.armor.helmet.iron, item.armor.helmet.leather, item.armor.helmet.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.armor.helmet.leather, item.armor.helmet.iron, item.armor.helmet.gold, item.armor.helmet.diamond, item.armor.helmet.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.armor.chestplate.diamond, item.armor.chestplate.gold, item.armor.chestplate.iron, item.armor.chestplate.leather, item.armor.chestplate.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.armor.chestplate.leather, item.armor.chestplate.iron, item.armor.chestplate.gold, item.armor.chestplate.diamond, item.armor.chestplate.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.armor.leggings.diamond, item.armor.leggings.gold, item.armor.leggings.iron, item.armor.leggings.leather, item.armor.leggings.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.armor.leggings.leather, item.armor.leggings.iron, item.armor.leggings.gold, item.armor.leggings.diamond, item.armor.leggings.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.armor.boots.diamond, item.armor.boots.gold, item.armor.boots.iron, item.armor.boots.leather, item.armor.boots.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.armor.boots.leather, item.armor.boots.iron, item.armor.boots.gold, item.armor.boots.diamond, item.armor.boots.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] BEFORE: item.armor.wolf.leather, item.armor.wolf.iron, item.armor.wolf.gold, item.armor.wolf.diamond, item.armor.wolf.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] AFTER:  item.armor.wolf.leather, item.armor.wolf.iron, item.armor.wolf.gold, item.armor.wolf.diamond, item.armor.wolf.steel
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 2 recipes, only 0 tiered (key of first item: 'item.bowl'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 2 recipes, only 0 tiered (key of first item: 'item.food.cake'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 2 recipes, only 0 tiered (key of first item: 'item.food.cookie'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.food.apple.gold'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.dust.sugar'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.seeds.pumpkin'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'tile.torch.redstone.active'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.block.redstone'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 29 recipes, only 0 tiered (key of first item: 'tile.lever.cobble.stone'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 35 recipes, only 0 tiered (key of first item: 'tile.pressureplate.stone'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 3 recipes, only 0 tiered (key of first item: 'tile.piston.base'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.lamp.idle'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.noteblock'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.dispenser.cobble.stone'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'item.basket'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.tnt'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 4 recipes, only 0 tiered (key of first item: 'tile.rubyglass.conduit'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.rail'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.rail.powered'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'tile.rail.detector'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.minecart'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.minecart.chest'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.minecart.furnace'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 1 recipes, only 0 tiered (key of first item: 'item.boat'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 2 recipes, only 0 tiered (key of first item: 'item.flag'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 21 recipes, only 0 tiered (key of first item: 'tile.block.rubyglass'), skipping reorder
+[14:52:13] [main/INFO] (legacyui) [tierSort] group of 6 recipes, only 0 tiered (key of first item: 'item.rubyglass.crystal'), skipping reorder
+[14:52:13] [main/INFO] (LogUtils) Display: ( 1.708E+3  9.600E+2), Render: ( 1.708E+3  9.600E+2)
+[14:52:13] [main/INFO] (LogUtils) [STDOUT]: Expanding buffer to 11673600
+[14:52:22] [main/INFO] (LogUtils) [STDOUT]: Spawned new chunk save thread!
+[14:52:22] [main/INFO] (LogUtils) Updating Colorizers
+[14:52:22] [main/INFO] (LogUtils) logged in with session name: Player825
+[14:52:22] [GetSkinUrlThread 0/INFO] (LogUtils) Loading Skin for Player Player825...
+[14:52:22] [main/INFO] (LogUtils) Attempting to load custom lightmap '/assets/minecraft/textures/environment/lightmap0.png'
+[14:52:22] [main/INFO] (LogUtils) No custom lightmap found.
+[14:52:22] [main/INFO] (LogUtils) Using grass color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using water color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using stars color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using oak color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using birch color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using pine color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using cherry color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using shrub color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using eucalyptus color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using cacao color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using thorn color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Using palm color from asset pack Default
+[14:52:22] [main/INFO] (LogUtils) Updating Colorizers
+[14:52:22] [GetSkinUrlThread 0/INFO] (LogUtils) Skin URL: http://textures.minecraft.net/texture/1abc803022d8300ab7578b189294cce39622d9a404cdc00d3feacfdf45be6981
+[14:52:22] [GetSkinUrlThread 0/INFO] (LogUtils) Cape URL: null
+[14:52:47] [main/WARN] (LogUtils) Expand VBO Buffer: 201326592

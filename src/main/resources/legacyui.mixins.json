@@ -9,6 +9,7 @@
     "riding.VehicleSaveMixin"
   ],
   "client": [
+    "gui.ScreenPauseChatMixin",
     "ControllerChatMixin",
     "MouseInputMixin",
     "MinecraftInputTypeMixin",

@@ -70,7 +70,7 @@ fog:true
 font:default
 foodHealthRegenOverlay:true
 forceOnscreenKeyboard:false
-fov:0.40140846
+fov:0.5507246
 fov.modification:true
 fpsInOverlay:false
 frustumCulling:true

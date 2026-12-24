@@ -216,3 +216,4 @@ options.legacyui.controllerChatButton.digital_up=D-Pad Up
 options.legacyui.controllerChatButton.digital_down=D-Pad Down
 options.legacyui.controllerChatButton.digital_left=D-Pad Left
 options.legacyui.controllerChatButton.digital_right=D-Pad Right
+legacyui.pause.chat=Chat

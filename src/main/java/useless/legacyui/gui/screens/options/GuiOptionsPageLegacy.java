@@ -48,6 +48,7 @@ public class GuiOptionsPageLegacy implements ClientStartEntrypoint {
                .withComponent(new BooleanOptionComponent(LegacySettings.ENABLE_LEGACY_FLAG))
                .withComponent(new BooleanOptionComponent(LegacySettings.ENABLE_LEGACY_DARK_MODE))
                .withComponent(new ToggleableOptionComponent(LegacySettings.GUI_CONTROLLER_TYPE))
+               .withComponent(new ToggleableOptionComponent(LegacySettings.CONTROLLER_CHAT_BUTTON))
                .withComponent(new BooleanOptionComponent(LegacySettings.SHOW_CRAFTING_ITEM_NAME_PREVIEW))
                .withComponent(new BooleanOptionComponent(LegacySettings.CRAFTING_HIDE_UNDISCOVERED_ITEMS))
                .withComponent(new BooleanOptionComponent(LegacySettings.FORCE_BUTTON_PROMPTS))
