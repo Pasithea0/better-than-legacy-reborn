@@ -25,6 +25,13 @@ public final class LegacySettings {
       new OptionBoolean("legacyui.craftingHideUndiscoveredItems", true)
    );
    public static final OptionBoolean USE_LEGACY_SOUNDS = (OptionBoolean)GameSettings.register(new OptionBoolean("legacyui.useLegacySounds", true));
+   /**
+    * Controller button that opens chat. OFF by default: every controller button already
+    * has an in game action, so this binding is opt in.
+    */
+   public static final OptionEnum CONTROLLER_CHAT_BUTTON = (OptionEnum)GameSettings.register(
+      new OptionEnum("legacyui.controllerChatButton", ControllerChatButton.class, ControllerChatButton.OFF)
+   );
    public static final OptionBoolean HIDE_HOTBAR_IN_GUIS = (OptionBoolean)GameSettings.register(new OptionBoolean("legacyui.hideHotbarInGUIs", true));
    public static final OptionBoolean ENABLE_LEGACY_CRAFTING = (OptionBoolean)GameSettings.register(new OptionBoolean("legacyui.enableLegacyCrafting", true));
    public static final OptionBoolean ENABLE_LEGACY_INVENTORY_SURVIVAL = (OptionBoolean)GameSettings.register(

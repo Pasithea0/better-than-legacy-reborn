@@ -9,6 +9,7 @@
     "riding.VehicleSaveMixin"
   ],
   "client": [
+    "ControllerChatMixin",
     "MouseInputMixin",
     "MinecraftInputTypeMixin",
     "InputHandlerMixin",

@@ -188,6 +188,7 @@ lastCreativeInventoryPage:0
 lastServer:
 leavesQuality:FANCY
 legacyui.containerScale:0.5
+legacyui.controllerChatButton:OFF
 legacyui.controllerMapping:
 legacyui.coordsOnMaps:true
 legacyui.craftingHideUndiscoveredItems:true
