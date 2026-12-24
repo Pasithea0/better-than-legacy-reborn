@@ -5,52 +5,48 @@ import net.minecraft.core.player.inventory.container.Container;
 import net.minecraft.core.player.inventory.slot.Slot;
 
 public class SlotNull extends Slot {
-    public SlotNull(Container inventory, int id, int x, int y) {
-        super(null, id, x, y);
-    }
-    @Override
-    public ItemStack remove(int i) {
-        return null;
-    }
+   public SlotNull(Container inventory, int id, int x, int y) {
+      super(null, id, x, y);
+   }
 
-    @Override
-    public boolean hasItem() {
-        return false;
-    }
+   public ItemStack remove(int i) {
+      return null;
+   }
 
-    @Override
-    public int getMaxStackSize() {
-        return 0;
-    }
+   public boolean hasItem() {
+      return false;
+   }
 
-    @Override
-    public ItemStack getItemStack() {
-        return null;
-    }
-    @Override
-    public boolean mayPlace(ItemStack itemstack) {
-        return false;
-    }
+   public int getMaxStackSize() {
+      return 0;
+   }
 
-    @Override
-    public void onTake(ItemStack itemstack) {
-    }
-    @Override
-    public void setChanged() {
-    }
-    @Override
-    public Container getContainer() {
-        return null;
-    }
-    @Override
-    public void set(ItemStack itemstack) {
-    }
-    @Override
-    public boolean enableDragAndPickup() {
-        return false;
-    }
-    @Override
-    public boolean allowItemInteraction() {
-        return false;
-    }
+   public ItemStack getItemStack() {
+      return null;
+   }
+
+   public boolean mayPlace(ItemStack itemstack) {
+      return false;
+   }
+
+   public void onTake(ItemStack itemstack) {
+   }
+
+   public void setChanged() {
+   }
+
+   public Container getContainer() {
+      return null;
+   }
+
+   public void set(ItemStack itemstack) {
+   }
+
+   public boolean enableDragAndPickup() {
+      return false;
+   }
+
+   public boolean allowItemInteraction() {
+      return false;
+   }
 }

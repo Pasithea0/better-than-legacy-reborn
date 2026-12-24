@@ -1,34 +1,52 @@
 package useless.legacyui.mixins.gui;
 
-import net.minecraft.client.option.GameSettings;
-import useless.legacyui.settings.LegacySettings;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.MainMenuBackground;
 import net.minecraft.client.gui.Screen;
 import net.minecraft.client.gui.ScreenMainMenu;
-import org.spongepowered.asm.mixin.Final;
+import net.minecraft.client.option.GameSettings;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import useless.legacyui.gui.screens.UtilGui;
-import useless.legacyui.LegacyUI;
+import useless.legacyui.settings.LegacySettings;
 
-import java.util.Random;
-
-@Mixin(value = ScreenMainMenu.class, remap = false)
+@Mixin(
+   value = {ScreenMainMenu.class},
+   remap = false
+)
 public class ScreenMainMenuMixin extends Screen {
-    @Shadow @Final private static Random rand;
-    @Inject(method = "<init>()V", at = @At("TAIL"))
-    private void init(CallbackInfo ci){
-        UtilGui.panoCount = Math.max(1, 11/*Minecraft.getMinecraft().texturePackList.selectedTexturePack.getFilesInDirectory("/assets/legacyui/panoramas/").length*/); // TODO make not hardcoded
-        UtilGui.currentPano = rand.nextInt(UtilGui.panoCount);
-    }
-    @Inject(method = "renderTexturedBackground", at = @At("HEAD"), cancellable = true)
-    private void panorama(CallbackInfo ci){
-        if (LegacySettings.ENABLE_PANORAMA.value && UtilGui.panoCount != -1 && !GameSettings.ALPHA_MENU.value){
-            UtilGui.drawPanorama(this);
-            ci.cancel();
-        }
-    }
+   @Inject(
+      method = {"<init>()V"},
+      at = {@At("TAIL")}
+   )
+   private void init(CallbackInfo ci) {
+      if (UtilGui.currentPano == null) {
+         UtilGui.newPanoramaSession();
+      }
+   }
+
+   @Inject(
+      method = {"renderTexturedBackground"},
+      at = {@At("HEAD")},
+      cancellable = true
+   )
+   private void panorama(CallbackInfo ci) {
+      if ((Boolean)LegacySettings.ENABLE_PANORAMA.value && UtilGui.currentPano != null && !(Boolean)GameSettings.ALPHA_MENU.value) {
+         UtilGui.drawPanorama(this);
+         ci.cancel();
+      }
+   }
+
+   @Redirect(
+      method = {"renderTexturedBackground"},
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/MainMenuBackground;draw()V"
+      )
+   )
+   private void legacyui$fullScreenBackground(MainMenuBackground background) {
+      UtilGui.drawMainMenuBackground(this);
+   }
 }

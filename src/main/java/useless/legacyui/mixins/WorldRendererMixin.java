@@ -7,10 +7,16 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import useless.legacyui.helper.KeyboardHelper;
 
-@Mixin(value = WorldRenderer.class, remap = false)
+@Mixin(
+   value = {WorldRenderer.class},
+   remap = false
+)
 public class WorldRendererMixin {
-    @Inject(method = "updateCameraAndRender(F)V", at = @At("HEAD"))
-    private void updateEveryFrame(float renderPartialTicks, CallbackInfo ci){
-        KeyboardHelper.update();
-    }
+   @Inject(
+      method = {"updateCameraAndRender(F)V"},
+      at = {@At("HEAD")}
+   )
+   private void updateEveryFrame(float renderPartialTicks, CallbackInfo ci) {
+      KeyboardHelper.update();
+   }
 }

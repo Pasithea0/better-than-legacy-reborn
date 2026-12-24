@@ -1,537 +1,868 @@
 package useless.legacyui.gui.screens;
 
-import net.minecraft.client.option.GameSettings;
-import useless.legacyui.settings.LegacySettings;
-import net.minecraft.client.Minecraft;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import net.minecraft.client.gui.ButtonElement;
+import net.minecraft.client.gui.ItemElement;
 import net.minecraft.client.gui.container.ScreenContainerAbstract;
 import net.minecraft.client.input.InputType;
 import net.minecraft.client.input.controller.ControllerInput;
+import net.minecraft.client.option.GameSettings;
+import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.client.render.texture.stitcher.IconCoordinate;
+import net.minecraft.core.block.Blocks;
 import net.minecraft.core.data.registry.recipe.entry.RecipeEntryCrafting;
 import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.item.ItemStack;
 import net.minecraft.core.lang.I18n;
+import net.minecraft.core.util.helper.DyeColor;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL11;
+import org.lwjgl.input.Mouse;
+import useless.legacyui.LegacySoundManager;
+import useless.legacyui.gui.IGuiController;
 import useless.legacyui.gui.containers.LegacyContainerCrafting;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
 import useless.legacyui.gui.elements.GuiRegion;
-import useless.legacyui.gui.IGuiController;
 import useless.legacyui.helper.InventoryHelper;
+import useless.legacyui.helper.KeyboardHelper;
 import useless.legacyui.helper.RepeatInputHandler;
-import useless.legacyui.LegacySoundManager;
-import useless.legacyui.LegacyUI;
+import useless.legacyui.settings.LegacySettings;
 import useless.legacyui.sorting.LegacyCategoryManager;
 import useless.legacyui.sorting.recipe.RecipeCategory;
 import useless.legacyui.sorting.recipe.RecipeGroup;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import static useless.legacyui.helper.KeyboardHelper.*;
-
-
 public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiController {
-    protected int craftingSize;
-    private int GUIx;
-    private int GUIy;
-    private final Player player;
-    public static int currentTab = 0;
-    public static int currentScroll = 0;
-    public static int currentSlot = 0;
-    private static final int guiTextureWidth = 512;
-    private static final int tabWidth = 35;
-    public ButtonElement[] tabButtons = new ButtonElement[8];
-    public ButtonElement[] slotButtons = new ButtonElement[14];
-    public ButtonElement scrollUp;
-    public ButtonElement scrollDown;
-    public ButtonElement craftingButton;
-    protected ButtonElement lastPageButton;
-    protected ButtonElement nextPageButton;
-    public GuiRegion inventoryRegion;
-    public GuiRegion craftingRegion;
-    public List<GuiButtonPrompt> prompts = new ArrayList<>();
-    private static boolean showCraftDisplay = false;
-    private static boolean previousShowDisplay = false;
-    public GuiLegacyCrafting(final Player player, final int craftingSize){
-        super((new LegacyContainerCrafting(player.inventory, craftingSize)));
-        this.craftingSize = craftingSize;
-        this.player = player;
-        init();
-    }
-    public GuiLegacyCrafting(final Player player, final int x, final int y, final int z, final int craftingSize) {
-        super(new LegacyContainerCrafting(player.inventory, player.world, x, y, z, craftingSize));
-        this.craftingSize = craftingSize;
-        this.player = player;
-        init();
-    }
-    public void scrollSlot(int direction){
-        if (direction > 0){
-            while (direction > 0){
-                selectSlot(currentSlot + 1);
-                direction--;
-            }
-        } else if (direction < 0){
-            while (direction < 0){
-                selectSlot(currentSlot - 1);
-                direction++;
-            }
-        }
-    }
-    public void selectSlot(final int value){
-        if (value == currentSlot){
-            craft(true); // Craft if clicking on currently selected slot
-            return; // Dont reset scroll
-        }
-        LegacySoundManager.play.focus(true);
-        currentSlot = value;
-        final int groupSize = currentCategory().getRecipeGroups(isSmall()).length;
-        if (currentSlot > groupSize-1){
+   protected int craftingSize;
+   private int GUIx;
+   private int GUIy;
+   private final Player player;
+   public static int currentTab = 0;
+   public static int currentScroll = 0;
+   public static int currentSlot = 0;
+   private static final int guiTextureWidth = 512;
+   private static final int tabWidth = 35;
+   public ButtonElement[] tabButtons = new ButtonElement[8];
+   public ButtonElement[] slotButtons = new ButtonElement[14];
+   public ButtonElement[] typeButtons = new ButtonElement[3];
+   private static int tabsPerPage = 8;
+   private int visibleSlots = 14;
+   public static int rowOffset = 0;
+   private static final int SIDE_TAB_STEP = 31;
+   private static final int SIDE_TAB_TOP = 28;
+   public static final int SIDE_PANEL_WIDTH = 26;
+   private int windowWidth = 273;
+   private static final int SMALL_SHIFT = 34;
+   public ButtonElement scrollUp;
+   public ButtonElement scrollDown;
+   public ButtonElement craftingButton;
+   protected ButtonElement lastPageButton;
+   protected ButtonElement nextPageButton;
+   public GuiRegion inventoryRegion;
+   public GuiRegion craftingRegion;
+   public List<GuiButtonPrompt> prompts = new ArrayList<>();
+   private static boolean showCraftDisplay = false;
+   private static boolean previousShowDisplay = false;
+   private static boolean shiftedPrev = false;
+   private static ItemElement typeIconRenderer;
+   private static final ItemStack[] PANEL_ICONS = new ItemStack[]{
+      new ItemStack(Blocks.WORKBENCH), new ItemStack(Blocks.WOOL, 1, DyeColor.CYAN.blockMeta), new ItemStack(Blocks.CONDUIT)
+   };
+   private static final int NAV_INITIAL_DELAY = 250;
+   private static final int NAV_START_DELAY = 150;
+   private static final int NAV_MIN_DELAY = 60;
+   private final long[] navHoldStart = new long[4];
+   private final long[] navLastStep = new long[4];
+
+   public GuiLegacyCrafting(Player player, int craftingSize) {
+      super(new LegacyContainerCrafting(player.inventory, craftingSize));
+      this.craftingSize = craftingSize;
+      this.player = player;
+      LegacyCategoryManager.craftingType = 0;
+      this.init();
+   }
+
+   public GuiLegacyCrafting(Player player, int x, int y, int z, int craftingSize) {
+      super(new LegacyContainerCrafting(player.inventory, player.world, x, y, z, craftingSize));
+      this.craftingSize = craftingSize;
+      this.player = player;
+      LegacyCategoryManager.craftingType = 0;
+      this.init();
+   }
+
+   public void scrollSlot(int direction) {
+      if (direction > 0) {
+         while (direction > 0) {
+            this.selectSlot(currentSlot + 1);
+            direction--;
+         }
+      } else if (direction < 0) {
+         while (direction < 0) {
+            this.selectSlot(currentSlot - 1);
+            direction++;
+         }
+      }
+   }
+
+   public void selectSlot(int value) {
+      if (value == currentSlot) {
+         this.craft(true);
+      } else {
+         LegacySoundManager.play.focus(true);
+         currentSlot = value;
+         int groupSize = this.displayGroups().length;
+         if (currentSlot > groupSize - 1) {
             currentSlot -= groupSize;
-        } else if (currentSlot < 0){
+         } else if (currentSlot < 0) {
             currentSlot += groupSize;
-        }
-        currentScroll = 0;
-        setContainerRecipes();
-    }
-    public void scrollGroup(int direction){
-        if (direction > 0){
-            while (direction > 0){
-                selectScrollGroup(currentScroll + 1);
-                direction--;
-            }
-        } else if (direction < 0){
-            while (direction < 0){
-                selectScrollGroup(currentScroll - 1);
-                direction++;
-            }
-        }
-    }
-    public void selectScrollGroup(final int value){
-        final int initialScroll = currentScroll;
-        currentScroll = value;
-        final int groupSize = currentCategory().getRecipeGroups(isSmall())[currentSlot].getRecipes(isSmall()).size();
-        if (currentScroll > groupSize-1){
-            currentScroll -= groupSize;
-        } else if (currentScroll < 0){
-            currentScroll += groupSize;
-        }
-        if (initialScroll != currentScroll){
-            LegacySoundManager.play.scroll(true);
-        }
-        setContainerRecipes();
-    }
-    public void scrollTab(int direction){
-        if (direction > 0){
-            while (direction > 0){
-                selectTab(currentTab + 1);
-                direction--;
-            }
-        } else if (direction < 0){
-            while (direction < 0){
-                selectTab(currentTab - 1);
-                direction++;
-            }
-        }
-    }
-    public void selectTab(final int value){
-        if (currentTab != value){
-            LegacySoundManager.play.focus(true);
-        }
-        currentTab = value;
-        final int tabAmount = LegacyCategoryManager.getRecipeCategories().size();
-        if (currentTab > tabAmount-1){
-            currentTab -= tabAmount;
-        } else if (currentTab < 0){
-            currentTab += tabAmount;
-        }
-        currentTab = Math.min(currentTab, tabAmount-1);
-        currentScroll = 0;
-        currentSlot = 0;
+         }
 
-        setContainerRecipes();
-    }
-    protected void buttonClicked(final ButtonElement guibutton) {
-        super.buttonClicked(guibutton);
-        for (int i = 0; i < this.tabButtons.length; i++) {
-            if (this.tabButtons[i] == guibutton){
-                selectTab(getPageNumber()*8+i);
-            }
-        }
-        for (int i = 0; i < this.slotButtons.length; i++) {
-            if (guibutton == this.slotButtons[i]){
-                selectSlot(i);
-            }
-        }
-        if (guibutton == this.scrollUp){
-            scrollGroup(-1);
-        }
-        if (guibutton == this.scrollDown){
-            scrollGroup(1);
-        }
-        if (guibutton == this.craftingButton){
-            craft(showCraftDisplay);
-        }
-        if (guibutton == this.nextPageButton){
-            selectPage(getPageNumber() + 1);
-        }
-        if (guibutton == this.lastPageButton){
-            selectPage(getPageNumber() - 1);
-        }
-    }
-    private static boolean shiftedPrev = false;
-    public void handleInputs(){
-        final boolean shifted = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT);
-        if (repeatInput(GameSettings.KEY_FORWARD.getKeyCode(), UtilGui.verticalScrollRepeatDelay, UtilGui.verticalScrollInitialDelay) || repeatInput(GameSettings.KEY_LOOK_UP.getKeyCode(), UtilGui.verticalScrollRepeatDelay, UtilGui.verticalScrollInitialDelay)){
-            scrollGroup(-1);
-        }
-        if (repeatInput(GameSettings.KEY_BACK.getKeyCode(), UtilGui.verticalScrollRepeatDelay, UtilGui.verticalScrollInitialDelay) || repeatInput(GameSettings.KEY_LOOK_DOWN.getKeyCode(), UtilGui.verticalScrollRepeatDelay, UtilGui.verticalScrollInitialDelay)){
-            scrollGroup(1);
-        }
-        if (repeatInput(GameSettings.KEY_RIGHT.getKeyCode(), UtilGui.tabScrollRepeatDelay, UtilGui.tabScrollInitialDelay) || repeatInput(GameSettings.KEY_LOOK_RIGHT.getKeyCode(), UtilGui.tabScrollRepeatDelay, UtilGui.tabScrollInitialDelay)){
-            if (shifted){
-                scrollTab(1);
+         currentScroll = 0;
+         this.keepSlotVisible();
+         this.setContainerRecipes();
+      }
+   }
+
+   private void keepSlotVisible() {
+      if (currentSlot < rowOffset) {
+         rowOffset = currentSlot;
+      }
+
+      if (currentSlot >= rowOffset + this.visibleSlots) {
+         rowOffset = currentSlot - this.visibleSlots + 1;
+      }
+
+      rowOffset = Math.max(0, rowOffset);
+   }
+
+   public static int visibleSlot() {
+      return currentSlot - rowOffset;
+   }
+
+   public void scrollGroup(int direction) {
+      if (direction > 0) {
+         while (direction > 0) {
+            this.selectScrollGroup(currentScroll + 1);
+            direction--;
+         }
+      } else if (direction < 0) {
+         while (direction < 0) {
+            this.selectScrollGroup(currentScroll - 1);
+            direction++;
+         }
+      }
+   }
+
+   public void selectScrollGroup(int value) {
+      int initialScroll = currentScroll;
+      currentScroll = value;
+      int groupSize = this.displayGroups()[currentSlot].getRecipes(this.isSmall()).size();
+      if (currentScroll > groupSize - 1) {
+         currentScroll -= groupSize;
+      } else if (currentScroll < 0) {
+         currentScroll += groupSize;
+      }
+
+      if (initialScroll != currentScroll) {
+         LegacySoundManager.play.focus(true);
+      }
+
+      this.setContainerRecipes();
+   }
+
+   public void scrollTab(int direction) {
+      if (direction > 0) {
+         while (direction > 0) {
+            this.selectTab(currentTab + 1);
+            direction--;
+         }
+      } else if (direction < 0) {
+         while (direction < 0) {
+            this.selectTab(currentTab - 1);
+            direction++;
+         }
+      }
+   }
+
+   public void selectTab(int value) {
+      if (currentTab != value) {
+         LegacySoundManager.play.focus(true);
+      }
+
+      currentTab = value;
+      int tabAmount = LegacyCategoryManager.getRecipeCategories().size();
+      if (currentTab > tabAmount - 1) {
+         currentTab -= tabAmount;
+      } else if (currentTab < 0) {
+         currentTab += tabAmount;
+      }
+
+      currentTab = Math.min(currentTab, tabAmount - 1);
+      currentScroll = 0;
+      currentSlot = 0;
+      rowOffset = 0;
+      this.setContainerRecipes();
+   }
+
+   protected void buttonClicked(ButtonElement guibutton) {
+      super.buttonClicked(guibutton);
+
+      for (int i = 0; i < this.tabButtons.length; i++) {
+         if (this.tabButtons[i] == guibutton) {
+            this.selectTab(getPageNumber() * tabsPerPage + i);
+         }
+      }
+
+      for (int ix = 0; ix < this.slotButtons.length; ix++) {
+         if (guibutton == this.slotButtons[ix]) {
+            this.selectSlot(rowOffset + ix);
+         }
+      }
+
+      for (int ixx = 0; ixx < this.typeButtons.length; ixx++) {
+         if (guibutton == this.typeButtons[ixx]) {
+            this.selectType(ixx);
+         }
+      }
+
+      if (guibutton == this.scrollUp) {
+         this.scrollGroup(-1);
+      }
+
+      if (guibutton == this.scrollDown) {
+         this.scrollGroup(1);
+      }
+
+      if (guibutton == this.craftingButton) {
+         this.craft(showCraftDisplay);
+      }
+
+      if (guibutton == this.nextPageButton) {
+         this.selectPage(getPageNumber() + 1);
+      }
+
+      if (guibutton == this.lastPageButton) {
+         this.selectPage(getPageNumber() - 1);
+      }
+   }
+
+   public void selectType(int type) {
+      if (type != LegacyCategoryManager.craftingType && LegacyCategoryManager.hasPanel(type)) {
+         LegacyCategoryManager.craftingType = type;
+         LegacySoundManager.play.focus(true);
+         this.init();
+      }
+   }
+
+   public void stepType(int direction) {
+      int type = LegacyCategoryManager.craftingType;
+
+      for (int i = 0; i < 3; i++) {
+         type = Math.floorMod(type + direction, 3);
+         if (LegacyCategoryManager.hasPanel(type)) {
+            break;
+         }
+      }
+
+      this.selectType(type);
+   }
+
+   private static int panelSlot(int type) {
+      int slot = 0;
+
+      for (int i = 0; i < type; i++) {
+         if (LegacyCategoryManager.hasPanel(i)) {
+            slot++;
+         }
+      }
+
+      return slot;
+   }
+
+   private static int panelCount() {
+      int count = 0;
+
+      for (int i = 0; i < 3; i++) {
+         if (LegacyCategoryManager.hasPanel(i)) {
+            count++;
+         }
+      }
+
+      return count;
+   }
+
+   public void handleInputs() {
+      if (KeyboardHelper.isKeyPressedThisFrame(Keyboard.KEY_TAB)) {
+         this.stepType(1);
+      }
+
+      boolean shifted = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT);
+      if (KeyboardHelper.repeatInput(GameSettings.KEY_FORWARD.getKeyCode(), 166, 150)
+         || KeyboardHelper.repeatInput(GameSettings.KEY_LOOK_UP.getKeyCode(), 166, 150)) {
+         this.scrollGroup(-1);
+      }
+
+      if (KeyboardHelper.repeatInput(GameSettings.KEY_BACK.getKeyCode(), 166, 150)
+         || KeyboardHelper.repeatInput(GameSettings.KEY_LOOK_DOWN.getKeyCode(), 166, 150)) {
+         this.scrollGroup(1);
+      }
+
+      if (KeyboardHelper.repeatInput(GameSettings.KEY_RIGHT.getKeyCode(), 166, 150)
+         || KeyboardHelper.repeatInput(GameSettings.KEY_LOOK_RIGHT.getKeyCode(), 166, 150)) {
+         if (shifted) {
+            this.scrollTab(1);
+         } else {
+            this.scrollSlot(1);
+         }
+      }
+
+      if (KeyboardHelper.repeatInput(GameSettings.KEY_LEFT.getKeyCode(), 166, 150)
+         || KeyboardHelper.repeatInput(GameSettings.KEY_LOOK_LEFT.getKeyCode(), 166, 150)) {
+         if (shifted) {
+            this.scrollTab(-1);
+         } else {
+            this.scrollSlot(-1);
+         }
+      }
+
+      if (shiftedPrev != shifted) {
+         KeyboardHelper.resetKey(GameSettings.KEY_JUMP.getKeyCode());
+      }
+
+      if (shifted) {
+         if (KeyboardHelper.repeatInput(GameSettings.KEY_JUMP.getKeyCode(), 50, 150)) {
+            this.craft(KeyboardHelper.isKeyPressedThisFrame(GameSettings.KEY_JUMP.getKeyCode()));
+         }
+      } else if (KeyboardHelper.repeatInput(GameSettings.KEY_JUMP.getKeyCode(), 100, 300)) {
+         this.craft(KeyboardHelper.isKeyPressedThisFrame(GameSettings.KEY_JUMP.getKeyCode()));
+      }
+
+      shiftedPrev = shifted;
+   }
+
+   public RecipeCategory currentCategory() {
+      return LegacyCategoryManager.getRecipeCategories().get(currentTab);
+   }
+
+   public boolean isSmall() {
+      return this.craftingSize <= 4;
+   }
+
+   public void init() {
+      super.init();
+      this.buttons.clear();
+      if (this.mc.controllerInput != null) {
+         this.mc.controllerInput.lockCursor = true;
+         this.mc.controllerInput.hideCursor = true;
+         this.mc.controllerInput.cursorX = -1000.0;
+         this.mc.controllerInput.cursorY = -1000.0;
+      }
+
+      LegacyCategoryManager.smallGrid = this.isSmall();
+      if (!LegacyCategoryManager.hasPanel(LegacyCategoryManager.craftingType)) {
+         LegacyCategoryManager.craftingType = 0;
+      }
+
+      tabsPerPage = this.isSmall() ? 7 : 8;
+      this.visibleSlots = this.isSmall() ? 12 : 14;
+      this.windowWidth = this.isSmall() ? 239 : 273;
+      this.xSize = this.windowWidth + 26;
+      this.ySize = 175;
+      this.GUIx = (this.width - this.xSize) / 2 + 26;
+      this.GUIy = (this.height - this.ySize) / 2;
+
+      for (int i = 0; i < this.typeButtons.length; i++) {
+         this.typeButtons[i] = new ButtonElement(this.buttons.size(), this.GUIx - 26, this.GUIy + 28 + 31 * panelSlot(i), 26, 30, "");
+         this.typeButtons[i].mute();
+         this.typeButtons[i].visible = false;
+         this.typeButtons[i].enabled = LegacyCategoryManager.hasPanel(i);
+         this.buttons.add(this.typeButtons[i]);
+      }
+
+      for (int i = 0; i < this.tabButtons.length; i++) {
+         this.tabButtons[i] = new ButtonElement(this.buttons.size(), this.GUIx + 34 * i, this.GUIy, 34, 24, "");
+         this.tabButtons[i].mute();
+         this.tabButtons[i].visible = false;
+         this.tabButtons[i].enabled = i < tabsPerPage;
+         this.buttons.add(this.tabButtons[i]);
+      }
+
+      int slotWidth = 18;
+
+      for (int i = 0; i < this.slotButtons.length; i++) {
+         this.slotButtons[i] = new ButtonElement(this.buttons.size(), this.GUIx + 11 + 18 * i, this.GUIy + 55, 18, 18, "");
+         this.slotButtons[i].mute();
+         this.slotButtons[i].visible = false;
+         this.slotButtons[i].enabled = i < this.visibleSlots;
+         this.buttons.add(this.slotButtons[i]);
+      }
+
+      this.scrollUp = new ButtonElement(this.buttons.size(), this.GUIx + 11, this.GUIy + 55 - 32, 18, 29, "");
+      this.scrollUp.visible = false;
+      this.scrollUp.mute();
+      this.buttons.add(this.scrollUp);
+      this.scrollDown = new ButtonElement(this.buttons.size(), this.GUIx + 11, this.GUIy + 55 + 21, 18, 29, "");
+      this.scrollDown.visible = false;
+      this.scrollDown.mute();
+      this.buttons.add(this.scrollDown);
+      this.craftingButton = new ButtonElement(this.buttons.size(), this.GUIx + (this.isSmall() ? 77 : 102), this.GUIy + 122, 26, 26, "");
+      this.craftingButton.visible = false;
+      this.craftingButton.mute();
+      this.buttons.add(this.craftingButton);
+      this.nextPageButton = new ButtonElement(this.buttons.size() + 1, this.GUIx + this.windowWidth + 2, this.GUIy + 4, 20, 20, ">");
+      this.nextPageButton.visible = !this.isSinglePanel() && LegacyCategoryManager.getRecipeCategories().size() > tabsPerPage;
+      this.buttons.add(this.nextPageButton);
+      this.lastPageButton = new ButtonElement(this.buttons.size() + 1, this.GUIx - 22, this.GUIy + 4, 20, 20, "<");
+      this.lastPageButton.visible = !this.isSinglePanel() && LegacyCategoryManager.getRecipeCategories().size() > tabsPerPage;
+      this.buttons.add(this.lastPageButton);
+      this.inventoryRegion = new GuiRegion(100, this.GUIx + (this.isSmall() ? 113 : 147), this.GUIy + 93, 116, 75);
+      this.craftingRegion = this.isSmall()
+         ? new GuiRegion(100, this.GUIx + 16, this.GUIy + 117, 36, 36)
+         : new GuiRegion(100, this.GUIx + 16, this.GUIy + 105, 60, 60);
+      I18n translator = I18n.getInstance();
+      this.prompts.clear();
+      this.prompts.add(new GuiButtonPrompt(101, 50, this.height - 30, 3, translator.translateKey("legacyui.prompt.craft"), new int[]{0}));
+      this.prompts
+         .add(
+            new GuiButtonPrompt(
+               102,
+               this.prompts.get(0).xPosition + this.prompts.get(0).width + 3,
+               this.height - 30,
+               3,
+               translator.translateKey("legacyui.prompt.back"),
+               new int[]{1}
+            )
+         );
+      this.prompts
+         .add(
+            new GuiButtonPrompt(
+               102,
+               this.prompts.get(1).xPosition + this.prompts.get(1).width + 3,
+               this.height - 30,
+               3,
+               translator.translateKey("legacyui.prompt.tabselect"),
+               new int[]{9, 10}
+            )
+         );
+      if (panelCount() > 1) {
+         GuiButtonPrompt previous = this.prompts.get(this.prompts.size() - 1);
+         this.prompts
+            .add(
+               new GuiButtonPrompt(
+                  104,
+                  previous.xPosition + previous.width + 3,
+                  this.height - 30,
+                  3,
+                  translator.translateKey("legacyui.prompt.crafting_type"),
+                  new int[]{11, 12}
+               )
+            );
+      }
+
+      this.prompts.add(this.createSmartSortingPrompt());
+      currentTab = 0;
+      currentScroll = 0;
+      currentSlot = 0;
+      rowOffset = 0;
+      this.setContainerRecipes();
+   }
+
+   public RecipeGroup[] displayGroups() {
+      return ((LegacyContainerCrafting)(Object)this.inventorySlots).getDisplayGroups();
+   }
+
+   private GuiButtonPrompt createSmartSortingPrompt() {
+      I18n translator = I18n.getInstance();
+      GuiButtonPrompt previous = this.prompts.get(this.prompts.size() - 1);
+      String state = translator.translateKey((Boolean)LegacySettings.SORT_CRAFTABLE_FIRST.value ? "options.on" : "options.off");
+      return new GuiButtonPrompt(
+         103,
+         previous.xPosition + previous.width + 3,
+         this.height - 30,
+         3,
+         translator.translateKeyAndFormat("legacyui.prompt.smartsorting", new Object[]{state}),
+         new int[]{8}
+      );
+   }
+
+   private void toggleSmartSorting() {
+      LegacySettings.SORT_CRAFTABLE_FIRST.set(!(Boolean)LegacySettings.SORT_CRAFTABLE_FIRST.value);
+      LegacySettings.SORT_CRAFTABLE_FIRST.onUpdate();
+      GameSettings.saveOptions();
+      LegacySoundManager.play.press(true);
+      this.prompts.remove(this.prompts.size() - 1);
+      this.prompts.add(this.createSmartSortingPrompt());
+      this.setContainerRecipes();
+   }
+
+   public void setContainerRecipes() {
+      ((LegacyContainerCrafting)(Object)this.inventorySlots).updateDisplayGroups(this.player);
+      RecipeGroup[] recipeGroups = this.displayGroups();
+      if (recipeGroups[currentSlot].getRecipes(this.isSmall()).size() > 1) {
+         this.scrollUp.enabled = true;
+         this.scrollDown.enabled = true;
+      } else {
+         this.scrollUp.enabled = false;
+         this.scrollDown.enabled = false;
+      }
+
+      this.scrollUp.xPosition = this.GUIx + 11 + 18 * visibleSlot();
+      this.scrollDown.xPosition = this.GUIx + 11 + 18 * visibleSlot();
+
+      for (int i = 0; i < this.slotButtons.length; i++) {
+         this.slotButtons[i].enabled = i < this.visibleSlots && rowOffset + i < recipeGroups.length;
+      }
+
+      for (int i = 0; i < this.tabButtons.length; i++) {
+         this.tabButtons[i].enabled = !this.isSinglePanel()
+            && i < tabsPerPage
+            && getPageNumber() * tabsPerPage + i < LegacyCategoryManager.getRecipeCategories().size();
+      }
+
+      ((LegacyContainerCrafting)(Object)this.inventorySlots).setRecipes(this.player, this.mc.statsCounter, showCraftDisplay);
+   }
+
+   public void craft(boolean isPressed) {
+      if (((LegacyContainerCrafting)(Object)this.inventorySlots).craft(this.mc, this.inventorySlots.containerId)) {
+         LegacySoundManager.play.craft(false);
+      } else if (isPressed) {
+         LegacySoundManager.play.craftfail(false);
+      }
+
+      this.setContainerRecipes();
+   }
+
+   public void removed() {
+      super.removed();
+      this.inventorySlots.onCraftGuiClosed(this.mc.thePlayer);
+      if (this.mc.controllerInput != null) {
+         this.mc.controllerInput.lockCursor = false;
+         this.mc.controllerInput.hideCursor = false;
+      }
+   }
+
+   public void render(int mx, int my, float partialTick) {
+      this.craftingButton.enabled = this.mc.inputType == InputType.KEYBOARD;
+      this.handleInputs();
+      this.handleMouseWheel(mx, my);
+      previousShowDisplay = showCraftDisplay;
+      this.renderCraftingDisplay(mx, my);
+      if (previousShowDisplay != showCraftDisplay) {
+         previousShowDisplay = showCraftDisplay;
+         this.setContainerRecipes();
+      }
+
+      super.render(mx, my, partialTick);
+
+      for (GuiButtonPrompt prompt : this.prompts) {
+         prompt.drawPrompt(this.mc, mx, my);
+      }
+   }
+
+   private void handleMouseWheel(int mx, int my) {
+      int wheel = Mouse.getDWheel();
+      if (wheel != 0 && this.mc.inputType != InputType.CONTROLLER) {
+         int columnX = this.GUIx + 11 + 18 * visibleSlot();
+         int top = this.scrollUp.yPosition;
+         int bottom = this.scrollDown.yPosition + this.scrollDown.height;
+         if (mx >= columnX && mx < columnX + 18 && my >= top && my < bottom) {
+            this.scrollGroup(-Integer.signum(wheel));
+         }
+      }
+   }
+
+   protected void drawGuiContainerForegroundLayer() {
+      GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      this.mc.textureManager.loadTexture(LegacySettings.guiTexture(this.texture())).bind();
+      this.drawSelectionCursorForeground();
+   }
+
+   protected void drawGuiContainerBackgroundLayer(float partialTick) {
+      GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      this.mc.textureManager.loadTexture(LegacySettings.guiTexture(this.texture())).bind();
+      int selectedType = LegacyCategoryManager.craftingType;
+
+      for (int i = 0; i < this.typeButtons.length; i++) {
+         if (i != selectedType && this.typeButtons[i].enabled) {
+            UtilGui.drawTexturedModalRect(this, (double)(this.GUIx - 23), (double)(this.GUIy + 28 + 31 * panelSlot(i)), 0.0, 262.0, 26.0, 30.0, 0.001953125);
+         }
+      }
+
+      boolean showTabs = !this.isSinglePanel();
+      int backgroundTop = showTabs ? 0 : 24;
+      UtilGui.drawTexturedModalRect(
+         this,
+         (double)(Object)this.GUIx,
+         (double)(this.GUIy + backgroundTop),
+         0.0,
+         (double)backgroundTop,
+         (double)(Object)this.windowWidth,
+         (double)(this.ySize - backgroundTop),
+         0.001953125
+      );
+      UtilGui.drawTexturedModalRect(
+         this, (double)(this.GUIx - 26), (double)(this.GUIy + 28 + 31 * panelSlot(selectedType)), 40.0, 262.0, 29.0, 30.0, 0.001953125
+      );
+      UtilGui.drawTexturedModalRect(
+         this,
+         (double)(this.GUIx + 34 * (currentTab % tabsPerPage)),
+         (double)(this.GUIy - 2),
+         (double)(35 * (currentTab % tabsPerPage)),
+         229.0,
+         35.0,
+         30.0,
+         0.001953125
+      );
+      RecipeEntryCrafting<?, ?> currentRecipe = this.displayGroups()[currentSlot].getRecipes(this.isSmall()).get(currentScroll);
+      if (InventoryHelper.getRecipeInput(currentRecipe).length <= 5 && showCraftDisplay && !this.isSmall()) {
+         UtilGui.drawTexturedModalRect(this, (double)(this.GUIx + 19), (double)(this.GUIy + 108), 61.0, 175.0, 54.0, 54.0, 0.001953125);
+      }
+
+      this.drawStringCenteredNoShadow(
+         this.fontRenderer,
+         I18n.getInstance().translateKey("legacyui.guilabel.inventory"),
+         this.GUIx + (this.isSmall() ? 170 : 204),
+         this.GUIy + 98,
+         LegacySettings.guiTextColor()
+      );
+      String craftingString;
+      if ((Boolean)LegacySettings.SHOW_CRAFTING_ITEM_NAME_PREVIEW.value && showCraftDisplay) {
+         craftingString = ((ItemStack)currentRecipe.getOutput()).getDisplayName();
+         if (!LegacyContainerCrafting.isDicovered((ItemStack)currentRecipe.getOutput(), this.mc.statsCounter, this.mc.thePlayer)) {
+            craftingString = craftingString.replaceAll("[^ ]", "?");
+         }
+
+         if (craftingString.length() > 21) {
+            craftingString = craftingString.substring(0, 18) + "...";
+         }
+
+         int maxLabelWidth = this.isSmall() ? 92 : 130;
+
+         while (this.fontRenderer.stringWidth(craftingString) > maxLabelWidth && craftingString.length() > 4) {
+            craftingString = craftingString.substring(0, craftingString.length() - 4) + "...";
+         }
+      } else {
+         craftingString = I18n.getInstance().translateKey("legacyui.guilabel.crafting");
+      }
+
+      this.drawStringCenteredNoShadow(this.fontRenderer, craftingString, this.GUIx + (this.isSmall() ? 59 : 73), this.GUIy + 98, LegacySettings.guiTextColor());
+      this.drawStringCenteredNoShadow(
+         this.fontRenderer,
+         LegacyCategoryManager.getRecipeCategories().get(currentTab).getTranslatedKey(),
+         this.GUIx + this.windowWidth / 2,
+         this.GUIy + 35,
+         LegacySettings.guiTextColor()
+      );
+      GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      this.mc.textureManager.loadTexture(LegacySettings.guiTexture(this.texture())).bind();
+      this.drawSelectionCursorBackground();
+      this.drawTypeIcons();
+      int iconAmountToDraw = Math.min(
+         LegacyCategoryManager.getRecipeCategories().size() - getPageNumber() * tabsPerPage, this.isSinglePanel() ? 1 : tabsPerPage
+      );
+
+      for (int ix = 0; ix < iconAmountToDraw; ix++) {
+         boolean isSelected = currentTab % tabsPerPage == ix;
+         if (isSelected) {
+            RecipeCategory category = LegacyCategoryManager.getRecipeCategories().get(getPageNumber() * tabsPerPage + ix);
+            double size = (double)(24.0F - category.iconShrink);
+            double x0 = (double)(Object)this.GUIx + 5.5 + (double)(34 * ix) + (double)(category.iconShrink / 2.0F);
+            double y0 = (double)((float)(this.GUIy + 2) + category.iconShrink / 2.0F);
+            this.drawTabIcon(category, x0, y0, size);
+         } else {
+            RecipeCategory category = LegacyCategoryManager.getRecipeCategories().get(getPageNumber() * tabsPerPage + ix);
+            double size = (double)(24.0F - category.iconShrink);
+            double x0 = (double)(Object)this.GUIx + 5.5 + (double)(34 * ix) + (double)(category.iconShrink / 2.0F);
+            double y0 = (double)((float)(this.GUIy + 2) + category.iconShrink / 2.0F);
+            this.drawTabIcon(category, x0, y0, size);
+         }
+      }
+   }
+
+   private void drawTabIcon(RecipeCategory category, double x0, double y0, double size) {
+      if (category.iconStack == null) {
+         IconCoordinate coordinate = category.iconCoordinate;
+         this.drawIconTextureDouble(x0, y0, x0 + size, y0 + size, 0.0, 0.0, (double)coordinate.width, (double)coordinate.height, coordinate);
+      } else {
+         if (typeIconRenderer == null) {
+            typeIconRenderer = new ItemElement(this.mc);
+         }
+
+         typeIconRenderer.render(category.iconStack, (int)Math.round(x0 + size / 2.0 - 8.0), (int)Math.round(y0 + size / 2.0 - 8.0));
+         GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      }
+   }
+
+   private String texture() {
+      return this.isSmall() ? "legacycrafting_small" : "legacycrafting";
+   }
+
+   private boolean isSinglePanel() {
+      return LegacyCategoryManager.craftingType != 0;
+   }
+
+   private void drawTypeIcons() {
+      if (typeIconRenderer == null) {
+         typeIconRenderer = new ItemElement(this.mc);
+      }
+
+      for (int i = 0; i < this.typeButtons.length; i++) {
+         if (this.typeButtons[i].enabled) {
+            int x = this.GUIx - 18;
+            int y = this.GUIy + 28 + 7 + 31 * panelSlot(i);
+            typeIconRenderer.render(PANEL_ICONS[i], x, y);
+         }
+      }
+
+      GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      this.mc.textureManager.loadTexture(LegacySettings.guiTexture(this.texture())).bind();
+   }
+
+   private void drawSelectionCursorForeground() {
+      int x = 34 + 18 * visibleSlot();
+      int y = 47;
+      if (this.displayGroups()[currentSlot].getRecipes(this.isSmall()).size() > 1) {
+         UtilGui.drawTexturedModalRect(this, (double)(x - 1), 47.0, 35.0, 175.0, 26.0, 24.0, 0.001953125);
+         UtilGui.drawTexturedModalRect(this, (double)(x - 1), 16.0, 115.0, 175.0, 26.0, 31.0, 0.001953125);
+         UtilGui.drawTexturedModalRect(this, (double)(x - 1), 71.0, 141.0, 175.0, 26.0, 31.0, 0.001953125);
+      } else {
+         UtilGui.drawTexturedModalRect(this, (double)x, 47.0, 36.0, 175.0, 24.0, 24.0, 0.001953125);
+      }
+   }
+
+   private void drawSelectionCursorBackground() {
+      int x = 12 + 18 * visibleSlot();
+      int y = 46;
+      if (this.displayGroups()[currentSlot].getRecipes(this.isSmall()).size() > 1) {
+         UtilGui.drawTexturedModalRect(this, (double)(this.GUIx + x - 1), (double)(this.GUIy + 46 - 17), 167.0, 175.0, 18.0, 18.0, 0.001953125);
+         UtilGui.drawTexturedModalRect(this, (double)(this.GUIx + x - 1), (double)(this.GUIy + 46 + 25), 167.0, 175.0, 18.0, 18.0, 0.001953125);
+      }
+   }
+
+   public void renderCraftingDisplay(int mouseX, int mouseY) {
+      boolean holdingItem = this.mc.thePlayer.inventory.getHeldItemStack() != null;
+      boolean isItem = false;
+
+      for (int i = 1; i < (this.craftingSize <= 4 ? 5 : 10); i++) {
+         isItem = isItem || this.inventorySlots.getSlot(i) != null && this.inventorySlots.getSlot(i).getItemStack() != null;
+      }
+
+      boolean result = (!holdingItem || this.inventoryRegion.isHovered(mouseX, mouseY)) && !isItem;
+      this.craftingButton.enabled = result;
+      showCraftDisplay = result;
+   }
+
+   public void guiSpecificControllerInput(ControllerInput controllerInput) {
+      super.guiSpecificControllerInput(controllerInput);
+      if (controllerInput.buttonRightShoulder.pressedThisFrame()
+         || controllerInput.buttonRightShoulder.isPressed()
+            && RepeatInputHandler.doRepeatInput(-2, 166)
+            && controllerInput.buttonRightShoulder.getHoldTime() > 3) {
+         RepeatInputHandler.manualSuccess(-2);
+         this.scrollTab(1);
+      }
+
+      if (controllerInput.buttonLeftShoulder.pressedThisFrame()
+         || controllerInput.buttonLeftShoulder.isPressed() && RepeatInputHandler.doRepeatInput(-2, 166) && controllerInput.buttonLeftShoulder.getHoldTime() > 3
+         )
+       {
+         RepeatInputHandler.manualSuccess(-2);
+         this.scrollTab(-1);
+      }
+
+      if (controllerInput.buttonLeftTrigger.pressedThisFrame()) {
+         this.stepType(-1);
+      }
+
+      if (controllerInput.joyRight.getButton().pressedThisFrame()) {
+         this.toggleSmartSorting();
+      }
+
+      if (controllerInput.buttonRightTrigger.pressedThisFrame()) {
+         this.stepType(1);
+      }
+
+      if (!this.inventoryRegion.isHovered((int)(Object)this.mc.controllerInput.cursorX, (int)(Object)this.mc.controllerInput.cursorY)
+         && (!this.craftingRegion.isHovered((int)(Object)this.mc.controllerInput.cursorX, (int)(Object)this.mc.controllerInput.cursorY) || showCraftDisplay)) {
+         float stickThreshold = 0.5F;
+         float stickX = controllerInput.joyLeft.getX();
+         float stickY = controllerInput.joyLeft.getY();
+         if (this.navStep(0, controllerInput.digitalPad.right.isPressed() || stickX > 0.5F)) {
+            this.scrollSlot(1);
+         }
+
+         if (this.navStep(1, controllerInput.digitalPad.left.isPressed() || stickX < -0.5F)) {
+            this.scrollSlot(-1);
+         }
+
+         if (this.navStep(2, controllerInput.digitalPad.up.isPressed() || stickY < -0.5F)) {
+            this.scrollGroup(-1);
+         }
+
+         if (this.navStep(3, controllerInput.digitalPad.down.isPressed() || stickY > 0.5F)) {
+            this.scrollGroup(1);
+         }
+
+         if (controllerInput.buttonA.pressedThisFrame()
+            || controllerInput.buttonA.isPressed() && controllerInput.buttonA.getHoldTime() >= 10 && RepeatInputHandler.doRepeatInput(-10, 50)) {
+            this.craft(controllerInput.buttonA.pressedThisFrame() && showCraftDisplay);
+         }
+      } else {
+         Arrays.fill(this.navHoldStart, 0L);
+      }
+   }
+
+   private boolean navStep(int direction, boolean held) {
+      long now = System.currentTimeMillis();
+      if (!held) {
+         this.navHoldStart[direction] = 0L;
+         return false;
+      } else if (this.navHoldStart[direction] == 0L) {
+         this.navHoldStart[direction] = now;
+         this.navLastStep[direction] = now;
+         return true;
+      } else {
+         long heldFor = now - this.navHoldStart[direction];
+         if (heldFor < 250L) {
+            return false;
+         } else {
+            long delay = Math.max(60L, 150L - (heldFor - 250L) / 8L);
+            if (now - this.navLastStep[direction] < delay) {
+               return false;
             } else {
-                scrollSlot(1);
+               this.navLastStep[direction] = now;
+               return true;
             }
-        }
-        if (repeatInput(GameSettings.KEY_LEFT.getKeyCode(), UtilGui.tabScrollRepeatDelay, UtilGui.tabScrollInitialDelay) || repeatInput(GameSettings.KEY_LOOK_LEFT.getKeyCode(), UtilGui.tabScrollRepeatDelay, UtilGui.tabScrollInitialDelay)){
-            if (shifted){
-                scrollTab(-1);
-            } else {
-                scrollSlot(-1);
-            }
-        }
-        if (shiftedPrev != shifted){
-            resetKey(GameSettings.KEY_JUMP.getKeyCode());
-        }
-        if (shifted){
-            if (repeatInput(GameSettings.KEY_JUMP.getKeyCode(), (int) (UtilGui.repeatCraftDelay * 0.5f), (int) (UtilGui.initialCraftDelay * 0.5f))){
-                craft(isKeyPressedThisFrame(GameSettings.KEY_JUMP.getKeyCode()));
-            }
-        } else {
-            if (repeatInput(GameSettings.KEY_JUMP.getKeyCode(), UtilGui.repeatCraftDelay, UtilGui.initialCraftDelay)){
-                craft(isKeyPressedThisFrame(GameSettings.KEY_JUMP.getKeyCode()));
-            }
-        }
-        shiftedPrev = shifted;
-    }
-    public RecipeCategory currentCategory(){
-        return LegacyCategoryManager.getRecipeCategories().get(currentTab);
-    }
-    public boolean isSmall(){
-        return this.craftingSize <= 4;
-    }
+         }
+      }
+   }
 
-    @Override
-    public void init() {
-        super.init();
-        this.buttons.clear();
-        if (this.mc.controllerInput != null){
-            this.mc.controllerInput.lockCursor = true;
-            this.mc.controllerInput.hideCursor = true;
-            // Also relocate the (now invisible) cursor off-screen so it can't be left
-            // sitting on top of some button (like a scroll arrow) from a previous real
-            // mouse position - otherwise the base controller-input handler's default
-            // "A = click whatever is under the cursor" behavior can silently steal the
-            // A press instead of our own craft() logic running.
-            this.mc.controllerInput.cursorX = -1000;
-            this.mc.controllerInput.cursorY = -1000;
-        }
+   @Override
+   public boolean playDefaultPressSound() {
+      return false;
+   }
 
-        // Setup size variables
-        this.xSize = 273; // width of Gui window
-        this.ySize = 175; // height of Gui window
-        GUIx = (this.width - this.xSize) / 2;
-        GUIy = (this.height - this.ySize) / 2;
+   @Override
+   public boolean enableDefaultSnapping() {
+      return this.inventoryRegion.isHovered((int)(Object)this.mc.controllerInput.cursorX, (int)(Object)this.mc.controllerInput.cursorY)
+         || this.craftingRegion.isHovered((int)(Object)this.mc.controllerInput.cursorX, (int)(Object)this.mc.controllerInput.cursorY) && !showCraftDisplay;
+   }
 
-        for (int i = 0; i < this.tabButtons.length; i++) {
-            this.tabButtons[i] = new ButtonElement(this.buttons.size(), GUIx + (tabWidth-1)*i, GUIy, tabWidth-1, 24, "");
-            this.tabButtons[i].mute();
-            this.tabButtons[i].visible = false;
-            this.buttons.add(this.tabButtons[i]);
-        }
-        final int slotWidth = 18;
-        for (int i = 0; i < this.slotButtons.length; i++) {
-            this.slotButtons[i] = new ButtonElement(this.buttons.size(), GUIx + 11 + (slotWidth)*i, GUIy + 55, slotWidth, slotWidth, "");
-            this.slotButtons[i].mute();
-            this.slotButtons[i].visible = false;
-            this.buttons.add(this.slotButtons[i]);
-        }
-        this.scrollUp = new ButtonElement(this.buttons.size(), GUIx + 11, GUIy + 55 - 32, slotWidth, 29, "");
-        this.scrollUp.visible = false;
-        this.scrollUp.mute();
-        this.buttons.add(this.scrollUp);
+   public static int getPageNumber() {
+      return currentTab / tabsPerPage;
+   }
 
-        this.scrollDown = new ButtonElement(this.buttons.size(), GUIx + 11, GUIy + 55 + 21, slotWidth, 29, "");
-        this.scrollDown.visible = false;
-        this.scrollDown.mute();
-        this.buttons.add(this.scrollDown);
+   public void selectPage(int pageNumber) {
+      int lastPage = (LegacyCategoryManager.getRecipeCategories().size() - 1) / tabsPerPage;
+      int desiredPage = pageNumber;
+      if (pageNumber < 0) {
+         desiredPage = lastPage;
+      }
 
-        this.craftingButton = new ButtonElement(this.buttons.size(), GUIx + 102, GUIy + 122, 26, 26, "");
-        this.craftingButton.visible = false;
-        this.craftingButton.mute();
-        this.buttons.add(this.craftingButton);
+      if (desiredPage > lastPage) {
+         desiredPage = 0;
+      }
 
-        this.nextPageButton = new ButtonElement(this.buttons.size() + 1, GUIx + this.xSize + 2, GUIy + 4, 20, 20, ">");
-        this.nextPageButton.visible = LegacyCategoryManager.getCreativeCategories().size() > 8;
-        this.buttons.add(this.nextPageButton);
-
-        this.lastPageButton = new ButtonElement(this.buttons.size() + 1, GUIx - 22, GUIy + 4, 20, 20, "<");
-        this.lastPageButton.visible = LegacyCategoryManager.getCreativeCategories().size() > 8;
-        this.buttons.add(this.lastPageButton);
-
-        this.inventoryRegion = new GuiRegion(100,GUIx + 147, GUIy + 93, 116, 75);
-        this.craftingRegion = new GuiRegion(100,GUIx + 16, GUIy + 105, 60, 60);
-
-        final I18n translator = I18n.getInstance();
-        this.prompts.clear();
-        this.prompts.add(new GuiButtonPrompt( 101, 50, this.height-30, 3,translator.translateKey("legacyui.prompt.craft"), new int[]{0}));
-        this.prompts.add(new GuiButtonPrompt( 102, this.prompts.get(0).xPosition + this.prompts.get(0).width + 3, this.height-30,  3,translator.translateKey("legacyui.prompt.back"), new int[]{1}));
-        this.prompts.add(new GuiButtonPrompt( 102, this.prompts.get(1).xPosition + this.prompts.get(1).width + 3, this.height-30,  3,translator.translateKey("legacyui.prompt.tabselect"), new int[]{9,10}));
-
-        // Static Initialization
-        currentTab = 0;
-        currentScroll = 0;
-        currentSlot = 0;
-        setContainerRecipes();
-    }
-    public void setContainerRecipes(){
-        final RecipeGroup[] recipeGroups = currentCategory().getRecipeGroups(isSmall());
-        if (recipeGroups[currentSlot].getRecipes(isSmall()).size() > 1){ // If scroll bar active
-            this.scrollUp.enabled = true;
-            this.scrollDown.enabled = true;
-        } else {
-            this.scrollUp.enabled = false;
-            this.scrollDown.enabled = false;
-        }
-        this.scrollUp.xPosition = GUIx + 11 + 18 * currentSlot;
-        this.scrollDown.xPosition = GUIx + 11 + 18 * currentSlot;
-
-        for (int i = 0; i < this.slotButtons.length; i++) { // Only enable buttons if there is a corresponding recipe group
-            this.slotButtons[i].enabled = i < recipeGroups.length;
-        }
-        for (int i = 0; i < this.tabButtons.length; i++) { // Only enable buttons if there is a corresponding recipe group
-            this.tabButtons[i].enabled = (getPageNumber() * 8 + i) < LegacyCategoryManager.getRecipeCategories().size();
-        }
-
-        ((LegacyContainerCrafting) this.inventorySlots).setRecipes(this.player, this.mc.statsCounter, showCraftDisplay);
-    }
-    public void craft(final boolean isPressed){
-        if(((LegacyContainerCrafting) this.inventorySlots).craft(this.mc, this.inventorySlots.containerId)){
-            LegacySoundManager.play.craft(false);
-        } else if (isPressed) {
-            LegacySoundManager.play.craftfail(false);
-        }
-        setContainerRecipes();
-    }
-    @Override
-    public void removed() {
-        super.removed();
-        this.inventorySlots.onCraftGuiClosed(this.mc.thePlayer);
-        if (this.mc.controllerInput != null){
-            this.mc.controllerInput.lockCursor = false;
-            this.mc.controllerInput.hideCursor = false;
-        }
-    }
-
-    @Override
-    public void render(final int mx, final int my, final float partialTick) {
-        this.craftingButton.enabled = this.mc.inputType == InputType.KEYBOARD;
-        handleInputs();
-        previousShowDisplay = showCraftDisplay;
-        renderCraftingDisplay(mx, my);
-        if (previousShowDisplay != showCraftDisplay){
-            previousShowDisplay = showCraftDisplay;
-            setContainerRecipes();
-        }
-        super.render(mx, my, partialTick);
-        for (final GuiButtonPrompt prompt: this.prompts) {
-            prompt.drawPrompt(this.mc, mx, my);
-        }
-    }
-    protected void drawGuiContainerForegroundLayer(){
-        net.minecraft.client.render.renderer.GLRenderer.setColor4f(1, 1, 1, 1);
-        mc.textureManager.loadTexture(useless.legacyui.settings.LegacySettings.guiTexture("legacycrafting")).bind();
-        drawSelectionCursorForeground();
-    }
-    @Override
-    protected void drawGuiContainerBackgroundLayer(final float partialTick) {
-        net.minecraft.client.render.renderer.GLRenderer.setColor4f(1, 1, 1, 1);
-        mc.textureManager.loadTexture(useless.legacyui.settings.LegacySettings.guiTexture("legacycrafting")).bind();
-        UtilGui.drawTexturedModalRect(this, GUIx, GUIy, 0,0, this.xSize, this.ySize, 1f/guiTextureWidth); // Render Background
-
-
-        UtilGui.drawTexturedModalRect(this, GUIx + (tabWidth-1) * (currentTab % 8), GUIy - 2, (tabWidth) * (currentTab % 8),229, tabWidth, 30, 1f/guiTextureWidth); // Render Selected Tab
-
-
-        final RecipeEntryCrafting<?, ?> currentRecipe = currentCategory().getRecipeGroups(isSmall())[currentSlot].getRecipes(isSmall()).get(currentScroll);
-        if ((InventoryHelper.getRecipeInput(currentRecipe).length <= 5 && showCraftDisplay) || isSmall()){ // 2x2 Crafting overlay
-            UtilGui.drawTexturedModalRect(this, GUIx + 19, GUIy + 108, 61, 175, 54, 54, 1f/guiTextureWidth);
-        }
-
-        drawStringCenteredNoShadow(this.fontRenderer, I18n.getInstance().translateKey("legacyui.guilabel.inventory"),GUIx + 204, GUIy + 98, useless.legacyui.settings.LegacySettings.guiTextColor());
-
-        String craftingString; // Text above crafting table
-        if (LegacySettings.SHOW_CRAFTING_ITEM_NAME_PREVIEW.value && showCraftDisplay){ // If crafting display rendered and render item names enabled
-            craftingString = ((ItemStack)currentRecipe.getOutput()).getDisplayName(); // Get Item name
-            if (!LegacyContainerCrafting.isDicovered((ItemStack) currentRecipe.getOutput(), this.mc.statsCounter, this.mc.thePlayer)){ // If undiscovered obscure it
-                craftingString = craftingString.replaceAll("[^ ]", "?");
-            }
-            if (craftingString.length() > 21){ // If too long then cap to 21 characters
-                craftingString = craftingString.substring(0, 18) + "...";
-            }
-            // Also make sure it actually fits in the available pixel width, regardless of
-            // GUI scale or how long the translated word is (e.g. German words can be longer).
-            final int maxLabelWidth = 130;
-            while (this.fontRenderer.stringWidth(craftingString) > maxLabelWidth && craftingString.length() > 4){
-                craftingString = craftingString.substring(0, craftingString.length() - 4) + "...";
-            }
-        } else { // Render default "Crafting" Text
-            craftingString = I18n.getInstance().translateKey("legacyui.guilabel.crafting");
-        }
-
-        drawStringCenteredNoShadow(this.fontRenderer, craftingString,GUIx + 73, GUIy + 98, useless.legacyui.settings.LegacySettings.guiTextColor());
-        drawStringCenteredNoShadow(this.fontRenderer, LegacyCategoryManager.getRecipeCategories().get(currentTab).getTranslatedKey(),GUIx + (this.xSize /2), GUIy + 35, useless.legacyui.settings.LegacySettings.guiTextColor());
-
-        net.minecraft.client.render.renderer.GLRenderer.setColor4f(1, 1, 1, 1);
-        mc.textureManager.loadTexture(useless.legacyui.settings.LegacySettings.guiTexture("legacycrafting")).bind();
-        drawSelectionCursorBackground();
-
-        final int iconAmountToDraw = Math.min(LegacyCategoryManager.getRecipeCategories().size() - (getPageNumber() * 8), 8);
-        for (int i = 0; i < iconAmountToDraw; i++) {
-            final boolean isSelected = (currentTab % 8) == i;
-            if (isSelected){
-                final double x0 = GUIx + 3 + (tabWidth - 1) * i;
-                final double y0 = GUIy - 1;
-                final IconCoordinate coordinate = LegacyCategoryManager.getRecipeCategories().get(getPageNumber()*8 + i).iconCoordinate;
-                drawIconTextureDouble(x0, y0, x0 + 32 * 0.9f, y0 + 32 * 0.9f, 0, 0, coordinate.width, coordinate.height, coordinate);
-            } else {
-                final double x0 = GUIx + 5.5 + (tabWidth - 1) * i;
-                final double y0 = GUIy + 2;
-                final IconCoordinate coordinate = LegacyCategoryManager.getRecipeCategories().get(getPageNumber()*8 + i).iconCoordinate;
-                drawIconTextureDouble(x0, y0, x0 + 32 * 0.75f, y0 + 32 * 0.75f, 0, 0, coordinate.width, coordinate.height, coordinate);
-            }
-        }
-    }
-    private void drawSelectionCursorForeground(){
-        final int x = 8 + 18*currentSlot;
-        final int y = 47;
-        if (currentCategory().getRecipeGroups(isSmall())[currentSlot].getRecipes(isSmall()).size() > 1){
-            UtilGui.drawTexturedModalRect(this, x - 1,y,35, 175, 26, 24, 1f/guiTextureWidth);
-            UtilGui.drawTexturedModalRect(this, x - 1,y - 31, 115, 175, 26,31, 1f/guiTextureWidth);
-            UtilGui.drawTexturedModalRect(this, x - 1,y + 24, 141, 175, 26,31, 1f/guiTextureWidth);
-        } else {
-            UtilGui.drawTexturedModalRect(this, x,y, 36, 175, 24, 24, 1f/guiTextureWidth);
-        }
-    }
-    private void drawSelectionCursorBackground(){
-        final int x = 12 + 18*currentSlot;
-        final int y = 46;
-        if (currentCategory().getRecipeGroups(isSmall())[currentSlot].getRecipes(isSmall()).size() > 1){
-            UtilGui.drawTexturedModalRect(this,GUIx + x - 1,GUIy + y - 17,167, 175, 18, 18, 1f/guiTextureWidth);
-            UtilGui.drawTexturedModalRect(this,GUIx + x - 1,GUIy + y + 25, 167, 175, 18,18, 1f/guiTextureWidth);
-        }
-    }
-    public void renderCraftingDisplay(final int mouseX, final int mouseY) {
-        final boolean holdingItem = this.mc.thePlayer.inventory.getHeldItemStack() != null;
-
-        boolean isItem = false;
-        for (int i = 1; i < ((this.craftingSize <=4) ? 5:10); i++) {
-            isItem = isItem || (this.inventorySlots.getSlot(i) != null && this.inventorySlots.getSlot(i).getItemStack() != null);
-        }
-        final boolean result = (!holdingItem || this.inventoryRegion.isHovered(mouseX, mouseY)) && !isItem;
-
-        this.craftingButton.enabled = result;
-
-        showCraftDisplay = result;
-    }
-
-    @Override
-    public void guiSpecificControllerInput(final ControllerInput controllerInput) {
-        super.guiSpecificControllerInput(controllerInput);
-        if (controllerInput.buttonRightShoulder.pressedThisFrame() || controllerInput.buttonRightShoulder.isPressed() && RepeatInputHandler.doRepeatInput(-2, UtilGui.tabScrollRepeatDelay) && controllerInput.buttonRightShoulder.getHoldTime() > 3){
-            RepeatInputHandler.manualSuccess(-2);
-            scrollTab(1);
-        }
-        if (controllerInput.buttonLeftShoulder.pressedThisFrame() || controllerInput.buttonLeftShoulder.isPressed() && RepeatInputHandler.doRepeatInput(-2, UtilGui.tabScrollRepeatDelay) && controllerInput.buttonLeftShoulder.getHoldTime() > 3){
-            RepeatInputHandler.manualSuccess(-2);
-            scrollTab(-1);
-        }
-        if (controllerInput.buttonLeftTrigger.pressedThisFrame()){
-            controllerInput.snapToSlot(this, 0);
-        }
-        if (controllerInput.buttonRightTrigger.pressedThisFrame()){
-            controllerInput.snapToSlot(this, LegacyContainerCrafting.inventorySlotsStart);
-        }
-        if (!this.inventoryRegion.isHovered((int) this.mc.controllerInput.cursorX, (int) this.mc.controllerInput.cursorY) && !(this.craftingRegion.isHovered((int) this.mc.controllerInput.cursorX, (int) this.mc.controllerInput.cursorY) && !showCraftDisplay)){
-            final float stickThreshold = 0.5f;
-            final float stickX = controllerInput.joyLeft.getX();
-            final float stickY = controllerInput.joyLeft.getY();
-            final boolean stickRightNow = stickX > stickThreshold;
-            final boolean stickLeftNow = stickX < -stickThreshold;
-            final boolean stickUpNow = stickY < -stickThreshold;
-            final boolean stickDownNow = stickY > stickThreshold;
-
-            if (controllerInput.digitalPad.right.pressedThisFrame() || controllerInput.digitalPad.right.isPressed() && RepeatInputHandler.doRepeatInput(-1, UtilGui.tabScrollRepeatDelay) && controllerInput.digitalPad.right.getHoldTime() > 3
-                    || stickRightNow && !stickWasRight || stickRightNow && RepeatInputHandler.doRepeatInput(-3, UtilGui.tabScrollRepeatDelay)){
-                RepeatInputHandler.manualSuccess(-1);
-                RepeatInputHandler.manualSuccess(-3);
-                scrollSlot(1);
-            }
-            if (controllerInput.digitalPad.left.pressedThisFrame() || controllerInput.digitalPad.left.isPressed() && RepeatInputHandler.doRepeatInput(-1, UtilGui.tabScrollRepeatDelay) && controllerInput.digitalPad.left.getHoldTime() > 3
-                    || stickLeftNow && !stickWasLeft || stickLeftNow && RepeatInputHandler.doRepeatInput(-4, UtilGui.tabScrollRepeatDelay)){
-                RepeatInputHandler.manualSuccess(-1);
-                RepeatInputHandler.manualSuccess(-4);
-                scrollSlot(-1);
-            }
-            if (controllerInput.digitalPad.up.pressedThisFrame() || controllerInput.digitalPad.up.isPressed() && RepeatInputHandler.doRepeatInput(-1, UtilGui.verticalScrollRepeatDelay) && controllerInput.digitalPad.up.getHoldTime() > 3
-                    || stickUpNow && !stickWasUp || stickUpNow && RepeatInputHandler.doRepeatInput(-5, UtilGui.verticalScrollRepeatDelay)){
-                RepeatInputHandler.manualSuccess(-1);
-                RepeatInputHandler.manualSuccess(-5);
-                scrollGroup(-1);
-            }
-            if (controllerInput.digitalPad.down.pressedThisFrame() || controllerInput.digitalPad.down.isPressed() && RepeatInputHandler.doRepeatInput(-1, UtilGui.verticalScrollRepeatDelay) && controllerInput.digitalPad.down.getHoldTime() > 3
-                    || stickDownNow && !stickWasDown || stickDownNow && RepeatInputHandler.doRepeatInput(-6, UtilGui.verticalScrollRepeatDelay)){
-                RepeatInputHandler.manualSuccess(-1);
-                RepeatInputHandler.manualSuccess(-6);
-                scrollGroup(1);
-            }
-            stickWasRight = stickRightNow;
-            stickWasLeft = stickLeftNow;
-            stickWasUp = stickUpNow;
-            stickWasDown = stickDownNow;
-            if ((controllerInput.buttonA.pressedThisFrame() || (controllerInput.buttonA.getHoldTime() >= 10 && RepeatInputHandler.doRepeatInput(-10, 50)))){
-                craft(controllerInput.buttonA.pressedThisFrame() && showCraftDisplay);
-            }
-        }
-    }
-    private boolean stickWasRight = false;
-    private boolean stickWasLeft = false;
-    private boolean stickWasUp = false;
-    private boolean stickWasDown = false;
-
-    @Override
-    public boolean playDefaultPressSound() {
-        return false;
-    }
-
-    @Override
-    public boolean enableDefaultSnapping() {
-        return this.inventoryRegion.isHovered((int) this.mc.controllerInput.cursorX, (int) this.mc.controllerInput.cursorY) || (this.craftingRegion.isHovered((int) this.mc.controllerInput.cursorX, (int) this.mc.controllerInput.cursorY) && !showCraftDisplay);
-    }
-    public static int getPageNumber(){
-        return currentTab/8;
-    }
-    public void selectPage(final int pageNumber){
-        int desiredPage = pageNumber;
-        if (desiredPage < 0){
-            desiredPage = LegacyCategoryManager.getRecipeCategories().size()/8;
-        }
-        if (desiredPage > LegacyCategoryManager.getRecipeCategories().size()/8){
-            desiredPage = 0;
-        }
-        selectTab(desiredPage * 8);
-    }
+      this.selectTab(desiredPage * tabsPerPage);
+   }
 }

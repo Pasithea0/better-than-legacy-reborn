@@ -13,21 +13,28 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import useless.legacyui.gui.slots.SlotCraftingDisplayLegacy;
 import useless.legacyui.gui.slots.SlotNull;
 
-@Mixin(value = MenuAbstract.class, remap = false)
+@Mixin(
+   value = {MenuAbstract.class},
+   remap = false
+)
 public class ContainerMixin {
-    @Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
-    private void dontInteractWithProtectedSlots(final InventoryAction action, final int[] args, final Player player, final CallbackInfoReturnable<ItemStack> cir){
-        if (action != InventoryAction.PICKUP_SIMILAR){
-            if (args == null){
-                cir.setReturnValue(null);
-            } else if (getSlot(args[0]) instanceof SlotCraftingDisplayLegacy || getSlot(args[0]) instanceof SlotNull){
-                cir.setReturnValue(null);
-            }
-        }
+   @Inject(
+      method = {"clicked"},
+      at = {@At("HEAD")},
+      cancellable = true
+   )
+   private void dontInteractWithProtectedSlots(InventoryAction action, int[] args, Player player, CallbackInfoReturnable<ItemStack> cir) {
+      if (action != InventoryAction.PICKUP_SIMILAR && action != InventoryAction.DROP_HELD_STACK && action != InventoryAction.DROP_HELD_SINGLE) {
+         if (args == null) {
+            cir.setReturnValue(null);
+         } else if (this.getSlot(args[0]) instanceof SlotCraftingDisplayLegacy || this.getSlot(args[0]) instanceof SlotNull) {
+            cir.setReturnValue(null);
+         }
+      }
+   }
 
-    }
-    @Shadow
-    public Slot getSlot(final int arg) {
-        return null;
-    }
+   @Shadow
+   public Slot getSlot(int arg) {
+      return null;
+   }
 }

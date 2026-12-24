@@ -1,196 +1,197 @@
 package useless.legacyui.sorting;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.core.block.Block;
 import net.minecraft.core.block.Blocks;
 import net.minecraft.core.data.registry.recipe.entry.RecipeEntryCrafting;
 import net.minecraft.core.item.ItemStack;
 import useless.legacyui.LegacyUI;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class UtilSorting {
-    public static boolean stackInClassList(final Iterable<Class<?>> classList, final ItemStack itemStack){
-
-        if (itemStack.itemID < Blocks.blocksList.length){
-            Block<?> b = Blocks.getBlock(itemStack.itemID);
-            for (final Class<?> clazz : classList){
-                if (Block.hasLogicClass(b, clazz)) {
-                    return true;
-                }
-            }
-        } else {
+   public static boolean stackInClassList(Iterable<Class<?>> classList, ItemStack itemStack) {
+      Block<?> b = itemStack.itemID < Blocks.blocksList.length ? Blocks.getBlock(itemStack.itemID) : null;
+      if (b == null) {
+         if (itemStack.getItem() == null) {
+            return false;
+         } else {
             Class<?> itemClass = itemStack.getItem().getClass();
-            for (final Class<?> clazz : classList){
-                if (clazz.isAssignableFrom(itemClass)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-    public static boolean stackInItemList(final Iterable<ItemStack> itemStackList, final ItemStack itemStack){
-        for (final ItemStack stack : itemStackList){
-            if (itemStack.itemID == stack.itemID && itemStack.getMetadata() == stack.getMetadata()){
-                return true;
-            }
-        }
-        return false;
-    }
-    public static boolean stackInKeywordList(final Iterable<String> keywordList, final ItemStack itemStack){
-        for (final String keyword : keywordList){
-            if (itemStack.getItem().getKey().contains(keyword)){
-                return true;
-            }
-        }
-        return false;
-    }
-    public static boolean recipeInRecipeList(final Iterable<? extends RecipeEntryCrafting<?, ?>> recipeList, final RecipeEntryCrafting<?,?> recipe){
-        for (final RecipeEntryCrafting<?,?> groupRecipe : recipeList){
-            if (groupRecipe.equals(recipe)){
-                return true;
-            }
-        }
-        return false;
-    }
-    public static void printRecipeList(final Iterable<? extends RecipeEntryCrafting<?, ?>> recipes){
-        for (final RecipeEntryCrafting<?,?> recipe : recipes){
-            LegacyUI.LOGGER.info("Output:{}", recipe.getOutput());
-        }
-    }
 
-    /**
-     * Returns a material-tier priority (lower = earlier) for tool/armor items so they can be
-     * displayed Wood/Leather -> Stone/Chainmail -> Iron -> Gold -> Diamond, matching the
-     * original console-edition ordering. Returns Integer.MAX_VALUE for anything that isn't a
-     * recognizable tiered tool/armor item, so non-tool/armor items are left completely untouched.
-     */
-    public static int getMaterialTierPriority(final ItemStack itemStack){
-        if (itemStack == null || itemStack.getItem() == null){
-            return Integer.MAX_VALUE;
-        }
-        final String key = itemStack.getItem().getKey();
-        if (key == null || !(key.startsWith("item.tool.") || key.startsWith("item.armor."))){
-            return Integer.MAX_VALUE;
-        }
-        if (key.endsWith(".wood") || key.endsWith(".leather")){
-            return 0;
-        }
-        if (key.endsWith(".stone") || key.endsWith(".chainmail")){
-            return 1;
-        }
-        if (key.endsWith(".iron")){
-            return 2;
-        }
-        if (key.endsWith(".gold")){
-            return 3;
-        }
-        if (key.endsWith(".diamond")){
-            return 4;
-        }
-        if (key.endsWith(".steel")){
-            return 5;
-        }
-        return Integer.MAX_VALUE;
-    }
-
-    /**
-     * Re-orders only the recognizable tiered tool/armor items within the given list by material
-     * tier (wood/leather first, then stone/chainmail, iron, gold, diamond, steel), leaving every
-     * other item exactly where it was.
-     */
-    public static void sortItemStacksByMaterialTierInPlace(final List<ItemStack> items){
-        final List<Integer> tieredIndices = new ArrayList<>();
-        for (int i = 0; i < items.size(); i++) {
-            if (getMaterialTierPriority(items.get(i)) != Integer.MAX_VALUE) {
-                tieredIndices.add(i);
+            for (Class<?> clazz : classList) {
+               if (clazz.isAssignableFrom(itemClass)) {
+                  return true;
+               }
             }
-        }
-        if (tieredIndices.size() < 2) {
-            return;
-        }
-        final List<ItemStack> tieredItems = new ArrayList<>();
-        for (final int idx : tieredIndices) {
+
+            return false;
+         }
+      } else {
+         for (Class<?> clazzx : classList) {
+            if (Block.hasLogicClass(b, clazzx) || clazzx.isAssignableFrom(b.getClass())) {
+               return true;
+            }
+         }
+
+         return false;
+      }
+   }
+
+   public static boolean stackInItemList(Iterable<ItemStack> itemStackList, ItemStack itemStack) {
+      for (ItemStack stack : itemStackList) {
+         if (itemStack.itemID == stack.itemID && itemStack.getMetadata() == stack.getMetadata()) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   public static boolean stackInKeywordList(Iterable<String> keywordList, ItemStack itemStack) {
+      for (String keyword : keywordList) {
+         if (itemStack.getItem().getKey().contains(keyword)) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   public static boolean recipeInRecipeList(Iterable<? extends RecipeEntryCrafting<?, ?>> recipeList, RecipeEntryCrafting<?, ?> recipe) {
+      for (RecipeEntryCrafting<?, ?> groupRecipe : recipeList) {
+         if (groupRecipe.equals(recipe)) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   public static void printRecipeList(Iterable<? extends RecipeEntryCrafting<?, ?>> recipes) {
+      for (RecipeEntryCrafting<?, ?> recipe : recipes) {
+         LegacyUI.LOGGER.info("Output:{}", recipe.getOutput());
+      }
+   }
+
+   public static int getMaterialTierPriority(ItemStack itemStack) {
+      if (itemStack != null && itemStack.getItem() != null) {
+         String key = itemStack.getItem().getKey();
+         if (key != null && (key.startsWith("item.tool.") || key.startsWith("item.armor."))) {
+            if (key.endsWith(".wood") || key.endsWith(".leather")) {
+               return 0;
+            } else if (key.endsWith(".stone") || key.endsWith(".chainmail")) {
+               return 1;
+            } else if (key.endsWith(".iron")) {
+               return 2;
+            } else if (key.endsWith(".gold")) {
+               return 3;
+            } else if (key.endsWith(".diamond")) {
+               return 4;
+            } else {
+               return key.endsWith(".steel") ? 5 : Integer.MAX_VALUE;
+            }
+         } else {
+            return Integer.MAX_VALUE;
+         }
+      } else {
+         return Integer.MAX_VALUE;
+      }
+   }
+
+   public static void sortItemStacksByMaterialTierInPlace(List<ItemStack> items) {
+      List<Integer> tieredIndices = new ArrayList<>();
+
+      for (int i = 0; i < items.size(); i++) {
+         if (getMaterialTierPriority(items.get(i)) != Integer.MAX_VALUE) {
+            tieredIndices.add(i);
+         }
+      }
+
+      if (tieredIndices.size() >= 2) {
+         List<ItemStack> tieredItems = new ArrayList<>();
+
+         for (int idx : tieredIndices) {
             tieredItems.add(items.get(idx));
-        }
-        tieredItems.sort((a, b) -> Integer.compare(getMaterialTierPriority(a), getMaterialTierPriority(b)));
-        for (int i = 0; i < tieredIndices.size(); i++) {
-            items.set(tieredIndices.get(i), tieredItems.get(i));
-        }
-    }
+         }
 
-    /**
-     * Same as {@link #sortItemStacksByMaterialTierInPlace(List)} but for a list of crafting
-     * recipes, comparing by each recipe's output item.
-     */
-    public static void sortRecipesByMaterialTierInPlace(final List<RecipeEntryCrafting<?,?>> recipes){
-        final List<Integer> tieredIndices = new ArrayList<>();
-        for (int i = 0; i < recipes.size(); i++) {
-            if (getMaterialTierPriority((ItemStack) recipes.get(i).getOutput()) != Integer.MAX_VALUE) {
-                tieredIndices.add(i);
-            }
-        }
-        if (tieredIndices.size() < 2) {
-            if (!recipes.isEmpty()) {
-                final ItemStack firstOut = (ItemStack) recipes.get(0).getOutput();
-                LegacyUI.LOGGER.info("[tierSort] group of {} recipes, only {} tiered (key of first item: '{}'), skipping reorder", recipes.size(), tieredIndices.size(), firstOut.getItem().getKey());
-            }
-            return;
-        }
-        final List<RecipeEntryCrafting<?,?>> tieredRecipes = new ArrayList<>();
-        for (final int idx : tieredIndices) {
+         tieredItems.sort((a, b) -> Integer.compare(getMaterialTierPriority(a), getMaterialTierPriority(b)));
+
+         for (int ix = 0; ix < tieredIndices.size(); ix++) {
+            items.set(tieredIndices.get(ix), tieredItems.get(ix));
+         }
+      }
+   }
+
+   public static void sortRecipesByMaterialTierInPlace(List<RecipeEntryCrafting<?, ?>> recipes) {
+      List<Integer> tieredIndices = new ArrayList<>();
+
+      for (int i = 0; i < recipes.size(); i++) {
+         if (getMaterialTierPriority((ItemStack)recipes.get(i).getOutput()) != Integer.MAX_VALUE) {
+            tieredIndices.add(i);
+         }
+      }
+
+      if (tieredIndices.size() < 2) {
+         if (!recipes.isEmpty()) {
+            ItemStack firstOut = (ItemStack)recipes.get(0).getOutput();
+            LegacyUI.LOGGER
+               .info(
+                  "[tierSort] group of {} recipes, only {} tiered (key of first item: '{}'), skipping reorder",
+                  new Object[]{recipes.size(), tieredIndices.size(), firstOut.getItem().getKey()}
+               );
+         }
+      } else {
+         List<RecipeEntryCrafting<?, ?>> tieredRecipes = new ArrayList<>();
+
+         for (int idx : tieredIndices) {
             tieredRecipes.add(recipes.get(idx));
-        }
-        LegacyUI.LOGGER.info("[tierSort] BEFORE: {}", tieredRecipes.stream().map(r -> ((ItemStack) r.getOutput()).getItem().getKey()).collect(java.util.stream.Collectors.joining(", ")));
-        tieredRecipes.sort((a, b) -> Integer.compare(getMaterialTierPriority((ItemStack) a.getOutput()), getMaterialTierPriority((ItemStack) b.getOutput())));
-        LegacyUI.LOGGER.info("[tierSort] AFTER:  {}", tieredRecipes.stream().map(r -> ((ItemStack) r.getOutput()).getItem().getKey()).collect(java.util.stream.Collectors.joining(", ")));
-        for (int i = 0; i < tieredIndices.size(); i++) {
-            recipes.set(tieredIndices.get(i), tieredRecipes.get(i));
-        }
-    }
+         }
 
-    /**
-     * Moves any items in {@code items} that also appear in {@code priorityOrder} to the front,
-     * in exactly the order given by {@code priorityOrder}. Everything else keeps its existing
-     * relative order after the prioritized items. Used so an explicit .addItem(...) call order
-     * (e.g. plain Oak Planks before the painted variants) is respected even though the
-     * underlying recipe/creative-item registries may list them in a different order.
-     */
-    public static void reorderItemStacksByExplicitPriority(final List<ItemStack> items, final List<ItemStack> priorityOrder){
-        if (priorityOrder.isEmpty()) {
-            return;
-        }
-        final List<ItemStack> front = new ArrayList<>();
-        for (final ItemStack want : priorityOrder) {
+         LegacyUI.LOGGER
+            .info("[tierSort] BEFORE: {}", tieredRecipes.stream().map(r -> ((ItemStack)r.getOutput()).getItem().getKey()).collect(Collectors.joining(", ")));
+         tieredRecipes.sort((a, b) -> Integer.compare(getMaterialTierPriority((ItemStack)a.getOutput()), getMaterialTierPriority((ItemStack)b.getOutput())));
+         LegacyUI.LOGGER
+            .info("[tierSort] AFTER:  {}", tieredRecipes.stream().map(r -> ((ItemStack)r.getOutput()).getItem().getKey()).collect(Collectors.joining(", ")));
+
+         for (int ix = 0; ix < tieredIndices.size(); ix++) {
+            recipes.set(tieredIndices.get(ix), tieredRecipes.get(ix));
+         }
+      }
+   }
+
+   public static void reorderItemStacksByExplicitPriority(List<ItemStack> items, List<ItemStack> priorityOrder) {
+      if (!priorityOrder.isEmpty()) {
+         List<ItemStack> front = new ArrayList<>();
+
+         for (ItemStack want : priorityOrder) {
             for (int i = 0; i < items.size(); i++) {
-                final ItemStack candidate = items.get(i);
-                if (candidate.itemID == want.itemID && candidate.getMetadata() == want.getMetadata()) {
-                    front.add(items.remove(i));
-                    break;
-                }
+               ItemStack candidate = items.get(i);
+               if (candidate.itemID == want.itemID && candidate.getMetadata() == want.getMetadata()) {
+                  front.add(items.remove(i));
+                  break;
+               }
             }
-        }
-        items.addAll(0, front);
-    }
+         }
 
-    /**
-     * Same as {@link #reorderItemStacksByExplicitPriority(List, List)} but for a list of crafting
-     * recipes, matching by each recipe's output item against the priority list.
-     */
-    public static void reorderRecipesByExplicitPriority(final List<RecipeEntryCrafting<?,?>> recipes, final List<ItemStack> priorityOrder){
-        if (priorityOrder.isEmpty()) {
-            return;
-        }
-        final List<RecipeEntryCrafting<?,?>> front = new ArrayList<>();
-        for (final ItemStack want : priorityOrder) {
+         items.addAll(0, front);
+      }
+   }
+
+   public static void reorderRecipesByExplicitPriority(List<RecipeEntryCrafting<?, ?>> recipes, List<ItemStack> priorityOrder) {
+      if (!priorityOrder.isEmpty()) {
+         List<RecipeEntryCrafting<?, ?>> front = new ArrayList<>();
+
+         for (ItemStack want : priorityOrder) {
             for (int i = 0; i < recipes.size(); i++) {
-                final ItemStack candidate = (ItemStack) recipes.get(i).getOutput();
-                if (candidate.itemID == want.itemID && candidate.getMetadata() == want.getMetadata()) {
-                    front.add(recipes.remove(i));
-                    break;
-                }
+               ItemStack candidate = (ItemStack)recipes.get(i).getOutput();
+               if (candidate.itemID == want.itemID && candidate.getMetadata() == want.getMetadata()) {
+                  front.add(recipes.remove(i));
+                  break;
+               }
             }
-        }
-        recipes.addAll(0, front);
-    }
+         }
+
+         recipes.addAll(0, front);
+      }
+   }
 }

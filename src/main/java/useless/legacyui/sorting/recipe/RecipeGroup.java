@@ -1,48 +1,41 @@
 package useless.legacyui.sorting.recipe;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.data.registry.recipe.entry.RecipeEntryCrafting;
 import net.minecraft.core.item.ItemStack;
 import useless.legacyui.helper.ArrayHelper;
 import useless.legacyui.helper.InventoryHelper;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class RecipeGroup {
-    private final List<RecipeEntryCrafting<?, ?>> recipes = new ArrayList<>();
-    private final List<RecipeEntryCrafting<?, ?>> smallRecipes = new ArrayList<>();
+   private final List<RecipeEntryCrafting<?, ?>> recipes = new ArrayList<>();
+   private final List<RecipeEntryCrafting<?, ?>> smallRecipes = new ArrayList<>();
 
-    public RecipeGroup(List<RecipeEntryCrafting<?,?>> recipes){
-        this.recipes.addAll(recipes);
-        for (RecipeEntryCrafting<?, ?> recipe : recipes){
-            if (InventoryHelper.getRecipeInput(recipe).length <= 4){
-                smallRecipes.add(recipe);
-            }
-        }
+   public RecipeGroup(List<RecipeEntryCrafting<?, ?>> recipes) {
+      this.recipes.addAll(recipes);
 
-    }
+      for (RecipeEntryCrafting<?, ?> recipe : recipes) {
+         if (InventoryHelper.getRecipeInput(recipe).length <= 4) {
+            this.smallRecipes.add(recipe);
+         }
+      }
+   }
 
-    public RecipeEntryCrafting<?, ?> getRecipe(int index, boolean isSmall){
-        if (isSmall){
-            return smallRecipes.get(ArrayHelper.wrapAroundIndex(index, smallRecipes.size()));
-        }
-        else {
-           return recipes.get(ArrayHelper.wrapAroundIndex(index, recipes.size()));
-        }
-    }
-    public ItemStack getOutputStack(int index, boolean isSmall){
-        return (ItemStack) getRecipe(index, isSmall).getOutput();
-    }
+   public RecipeEntryCrafting<?, ?> getRecipe(int index, boolean isSmall) {
+      return isSmall
+         ? this.smallRecipes.get(ArrayHelper.wrapAroundIndex(index, this.smallRecipes.size()))
+         : this.recipes.get(ArrayHelper.wrapAroundIndex(index, this.recipes.size()));
+   }
 
-    public int getSmallRecipesAmount(){
-        return smallRecipes.size();
-    }
+   public ItemStack getOutputStack(int index, boolean isSmall) {
+      return (ItemStack)(Object)this.getRecipe(index, isSmall).getOutput();
+   }
 
-    public List<RecipeEntryCrafting<?, ?>> getRecipes(boolean isSmall) {
-        if (isSmall){
-            return smallRecipes;
-        }
-        return recipes;
-    }
+   public int getSmallRecipesAmount() {
+      return this.smallRecipes.size();
+   }
+
+   public List<RecipeEntryCrafting<?, ?>> getRecipes(boolean isSmall) {
+      return isSmall ? this.smallRecipes : this.recipes;
+   }
 }
-

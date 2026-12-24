@@ -1,6 +1,5 @@
 package useless.legacyui.mixins;
 
-import useless.legacyui.settings.LegacySettings;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.player.PlayerLocal;
@@ -19,50 +18,73 @@ import useless.legacyui.api.LegacyUIPlugin;
 import useless.legacyui.gui.screens.GuiLegacyCrafting;
 import useless.legacyui.gui.screens.GuiLegacyCreative;
 import useless.legacyui.gui.screens.GuiLegacyInventory;
+import useless.legacyui.settings.LegacySettings;
 import useless.legacyui.sorting.LegacyCategoryManager;
 
-@Mixin(value = Minecraft.class, remap = false, priority = 1001)
+@Mixin(
+   value = {Minecraft.class},
+   remap = false,
+   priority = 1001
+)
 public class MinecraftMixin {
-    @Shadow
-    public PlayerLocal thePlayer;
+   @Shadow
+   public PlayerLocal thePlayer;
 
-    // BTA 8.0+ made GameSettings fully static: mod options must be registered with
-    // GameSettings.register(...) before GameSettings.init(...) runs inside startGame(),
-    // otherwise they won't have their saved values loaded from options.txt.
-    @Inject(method = "startGame", at = @At("HEAD"))
-    private void registerLegacySettings(final CallbackInfo ci){
-        LegacySettings.init();
-    }
+   @Inject(
+      method = {"startGame"},
+      at = {@At("HEAD")}
+   )
+   private void registerLegacySettings(CallbackInfo ci) {
+      LegacySettings.init();
+   }
 
-    @Inject(method = "getInventoryScreen", at = @At("RETURN"), cancellable = true)
-    private void useCustomInventoryGuis(final CallbackInfoReturnable<ScreenInventory> cir){
-        if (this.thePlayer.getGamemode() == Gamemodes.CREATIVE && LegacySettings.ENABLE_LEGACY_INVENTORY_CREATIVE.value){
-            cir.setReturnValue(new GuiLegacyCreative(this.thePlayer));
-        }
-        if (this.thePlayer.getGamemode() == Gamemodes.SURVIVAL && LegacySettings.ENABLE_LEGACY_INVENTORY_SURVIVAL.value){
-            cir.setReturnValue(new GuiLegacyInventory(this.thePlayer));
-        }
-    }
-    @Redirect(method = "handleControllerInput()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;displayScreen(Lnet/minecraft/client/gui/Screen;)V", ordinal = 0))
-    private void xToCraft(final Minecraft minecraft, final Screen guiscreen){
-        if (minecraft.controllerInput.buttonX.pressedThisFrame()){
-            minecraft.displayScreen(new GuiLegacyCrafting(minecraft.thePlayer, 4));
-        }
-        else {
-            minecraft.displayScreen(guiscreen);
-        }
-    }
+   @Inject(
+      method = {"getInventoryScreen"},
+      at = {@At("RETURN")},
+      cancellable = true
+   )
+   private void useCustomInventoryGuis(CallbackInfoReturnable<ScreenInventory> cir) {
+      if (this.thePlayer.getGamemode() == Gamemodes.CREATIVE && (Boolean)LegacySettings.ENABLE_LEGACY_INVENTORY_CREATIVE.value) {
+         cir.setReturnValue(new GuiLegacyCreative(this.thePlayer));
+      }
 
-    @Inject(method = "startGame", at = @At(value = "TAIL"))
-    private void startOfGameInit(final CallbackInfo ci){
-        new LegacyUIPlugin().register();
-        FabricLoader.getInstance().getEntrypoints("legacyui", LegacyUIApi.class).forEach(api -> {
-            try {
-                api.getClass().getDeclaredMethod("register"); // Make sure the method is implemented
-                api.register();
-            } catch (final NoSuchMethodException ignored) {
-            }
-        });
-        LegacyCategoryManager.build();
-    }
+      if (this.thePlayer.getGamemode() == Gamemodes.SURVIVAL && (Boolean)LegacySettings.ENABLE_LEGACY_INVENTORY_SURVIVAL.value) {
+         cir.setReturnValue(new GuiLegacyInventory(this.thePlayer));
+      }
+   }
+
+   @Redirect(
+      method = {"handleControllerInput()V"},
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/Minecraft;displayScreen(Lnet/minecraft/client/gui/Screen;)V",
+         ordinal = 0
+      )
+   )
+   private void xToCraft(Minecraft minecraft, Screen guiscreen) {
+      boolean creative = minecraft.thePlayer.getGamemode() == Gamemodes.CREATIVE;
+      if (minecraft.controllerInput.buttonX.pressedThisFrame() && !creative) {
+         minecraft.displayScreen(new GuiLegacyCrafting(minecraft.thePlayer, 4));
+      } else if (minecraft.controllerInput.buttonY.pressedThisFrame() && creative && (Boolean)LegacySettings.ENABLE_LEGACY_INVENTORY_SURVIVAL.value) {
+         minecraft.displayScreen(new GuiLegacyInventory(minecraft.thePlayer));
+      } else {
+         minecraft.displayScreen(guiscreen);
+      }
+   }
+
+   @Inject(
+      method = {"startGame"},
+      at = {@At("TAIL")}
+   )
+   private void startOfGameInit(CallbackInfo ci) {
+      new LegacyUIPlugin().register();
+      FabricLoader.getInstance().getEntrypoints("legacyui", LegacyUIApi.class).forEach(api -> {
+         try {
+            api.getClass().getDeclaredMethod("register");
+            api.register();
+         } catch (NoSuchMethodException var2) {
+         }
+      });
+      LegacyCategoryManager.build();
+   }
 }
