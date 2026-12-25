@@ -54,17 +54,7 @@ public class GuiLegacyCreative extends ScreenInventory implements ControllerNavi
     }
 
     public void scrollTab(int direction) {
-        if (direction > 0) {
-            while (direction > 0) {
-                this.selectTab(CreativeUiState.get().getTab() + 1);
-                direction--;
-            }
-        } else if (direction < 0) {
-            while (direction < 0) {
-                this.selectTab(CreativeUiState.get().getTab() - 1);
-                direction++;
-            }
-        }
+        TabPager.scroll(direction, CreativeUiState.get()::getTab, this::selectTab);
     }
 
     public void selectTab(int value) {
@@ -73,15 +63,7 @@ public class GuiLegacyCreative extends ScreenInventory implements ControllerNavi
             LegacySounds.focus(true);
         }
 
-        state.setTab(value);
-        int tabAmount = CategoryRegistry.getCreativeCategories().size();
-        if (state.getTab() > tabAmount - 1) {
-            state.setTab(state.getTab() - tabAmount);
-        } else if (state.getTab() < 0) {
-            state.setTab(state.getTab() + tabAmount);
-        }
-
-        state.setTab(Math.min(state.getTab(), tabAmount - 1));
+        state.setTab(TabPager.wrap(value, CategoryRegistry.getCreativeCategories().size()));
         this.selectRow(0);
         this.setContainerSlots();
     }
@@ -89,9 +71,8 @@ public class GuiLegacyCreative extends ScreenInventory implements ControllerNavi
     public void selectRow(int value) {
         CreativeUiState state = CreativeUiState.get();
         boolean doContainer = value != state.getRow();
-        state.setRow(value);
-        state.setRow(Math.min(state.getRow(), LegacyContainerPlayerCreative.getTotalRows() - 6));
-        state.setRow(Math.max(state.getRow(), 0));
+        state.setRow(
+                Math.max(0, Math.min(value, LegacyContainerPlayerCreative.getTotalRows() - 6)));
         if (doContainer) {
             this.setContainerSlots();
         }
@@ -246,68 +227,36 @@ public class GuiLegacyCreative extends ScreenInventory implements ControllerNavi
                         this.buttons.size() + 1, this.GUIx - 22, this.GUIy + 4, 20, 20, "<");
         this.lastPageButton.visible = CategoryRegistry.getCreativeCategories().size() > 8;
         this.buttons.add(this.lastPageButton);
-        I18n translator = I18n.getInstance();
         this.prompts.clear();
-        this.prompts.add(
-                new GuiButtonPrompt(
-                        101,
-                        50,
-                        this.height - 30,
-                        3,
-                        translator.translateKey("legacyui.prompt.select"),
-                        new int[] {0}));
-        this.prompts.add(
-                new GuiButtonPrompt(
-                        102,
-                        this.prompts.get(this.prompts.size() - 1).xPosition
-                                + this.prompts.get(this.prompts.size() - 1).width
-                                + 3,
-                        this.height - 30,
-                        3,
-                        translator.translateKey("legacyui.prompt.takestack"),
-                        new int[] {2}));
-        this.prompts.add(
-                new GuiButtonPrompt(
-                        103,
-                        this.prompts.get(this.prompts.size() - 1).xPosition
-                                + this.prompts.get(this.prompts.size() - 1).width
-                                + 3,
-                        this.height - 30,
-                        3,
-                        translator.translateKey("legacyui.prompt.back"),
-                        new int[] {1}));
-        this.prompts.add(
-                new GuiButtonPrompt(
-                        104,
-                        this.prompts.get(this.prompts.size() - 1).xPosition
-                                + this.prompts.get(this.prompts.size() - 1).width
-                                + 3,
-                        this.height - 30,
-                        3,
-                        translator.translateKey("legacyui.prompt.tabselect"),
-                        new int[] {9, 10}));
+        this.addPrompt(101, "legacyui.prompt.select", new int[] {0});
+        this.addPrompt(102, "legacyui.prompt.takestack", new int[] {2});
+        this.addPrompt(103, "legacyui.prompt.back", new int[] {1});
+        this.addPrompt(104, "legacyui.prompt.tabselect", new int[] {9, 10});
         this.selectTab(0);
         this.selectRow(0);
         this.setContainerSlots();
     }
 
+    /** Adds a prompt along the bottom edge, chained to the right of the previous one. */
+    private void addPrompt(int id, String key, int[] buttons) {
+        GuiButtonPrompt previous =
+                this.prompts.isEmpty() ? null : this.prompts.get(this.prompts.size() - 1);
+        int x = previous == null ? 50 : previous.xPosition + previous.width + 3;
+        this.prompts.add(
+                new GuiButtonPrompt(
+                        id,
+                        x,
+                        this.height - 30,
+                        3,
+                        I18n.getInstance().translateKey(key),
+                        buttons));
+    }
+
     public void render(int mx, int my, float partialTick) {
         this.handleInputs();
         if (this.scrollBar.isHovered(mx, my) && Mouse.isButtonDown(0)) {
-            scrollProgress =
-                    (float) (my - this.scrollBar.getY()) / (float) this.scrollBar.getHeight();
-            this.selectRow(
-                    Math.round(
-                            (float)
-                                            (LegacyContainerPlayerCreative.getTotalRows()
-                                                    - LegacyContainerPlayerCreative.slotsTall)
-                                    * scrollProgress));
-            if (LegacyContainerPlayerCreative.getTotalRows()
-                    <= LegacyContainerPlayerCreative.slotsTall) {
-                scrollProgress = 0.0F;
-            }
-
-            this.setContainerSlots();
+            this.dragScrollTo(
+                    (float) (my - this.scrollBar.getY()) / (float) this.scrollBar.getHeight());
         }
 
         if (this.mc.inputType == InputType.CONTROLLER
@@ -315,22 +264,10 @@ public class GuiLegacyCreative extends ScreenInventory implements ControllerNavi
                         (int) this.mc.controllerInput.cursorX,
                         (int) this.mc.controllerInput.cursorY)
                 && this.mc.controllerInput.buttonA.isPressed()) {
-            scrollProgress =
+            this.dragScrollTo(
                     (float)
                             ((this.mc.controllerInput.cursorY - (double) this.scrollBar.getY())
-                                    / (double) this.scrollBar.getHeight());
-            this.selectRow(
-                    Math.round(
-                            (float)
-                                            (LegacyContainerPlayerCreative.getTotalRows()
-                                                    - LegacyContainerPlayerCreative.slotsTall)
-                                    * scrollProgress));
-            if (LegacyContainerPlayerCreative.getTotalRows()
-                    <= LegacyContainerPlayerCreative.slotsTall) {
-                scrollProgress = 0.0F;
-            }
-
-            this.setContainerSlots();
+                                    / (double) this.scrollBar.getHeight()));
         }
 
         super.render(mx, my, partialTick);
@@ -368,6 +305,23 @@ public class GuiLegacyCreative extends ScreenInventory implements ControllerNavi
         for (GuiButtonPrompt prompt : this.prompts) {
             prompt.drawPrompt(this.mc, mx, my);
         }
+    }
+
+    /** Drags the row selection to the scrollbar track position {@code progress} (0 to 1). */
+    private void dragScrollTo(float progress) {
+        scrollProgress = progress;
+        this.selectRow(
+                Math.round(
+                        (float)
+                                        (LegacyContainerPlayerCreative.getTotalRows()
+                                                - LegacyContainerPlayerCreative.slotsTall)
+                                * scrollProgress));
+        if (LegacyContainerPlayerCreative.getTotalRows()
+                <= LegacyContainerPlayerCreative.slotsTall) {
+            scrollProgress = 0.0F;
+        }
+
+        this.setContainerSlots();
     }
 
     protected void drawGuiContainerForegroundLayer() {}
@@ -465,18 +419,12 @@ public class GuiLegacyCreative extends ScreenInventory implements ControllerNavi
 
     public void guiSpecificControllerInput(ControllerInput controllerInput) {
         super.guiSpecificControllerInput(controllerInput);
-        if (controllerInput.buttonRightShoulder.pressedThisFrame()
-                || controllerInput.buttonRightShoulder.isPressed()
-                        && RepeatInputHandler.doRepeatInput(-2, 166)
-                        && controllerInput.buttonRightShoulder.getHoldTime() > 3) {
+        if (RepeatInputHandler.held(controllerInput.buttonRightShoulder, -2, 166, 3)) {
             RepeatInputHandler.manualSuccess(-2);
             this.scrollTab(1);
         }
 
-        if (controllerInput.buttonLeftShoulder.pressedThisFrame()
-                || controllerInput.buttonLeftShoulder.isPressed()
-                        && RepeatInputHandler.doRepeatInput(-2, 166)
-                        && controllerInput.buttonLeftShoulder.getHoldTime() > 3) {
+        if (RepeatInputHandler.held(controllerInput.buttonLeftShoulder, -2, 166, 3)) {
             RepeatInputHandler.manualSuccess(-2);
             this.scrollTab(-1);
         }
