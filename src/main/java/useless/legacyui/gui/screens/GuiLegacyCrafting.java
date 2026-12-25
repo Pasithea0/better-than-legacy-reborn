@@ -20,8 +20,8 @@ import net.minecraft.core.util.helper.DyeColor;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import useless.legacyui.LegacySounds;
+import useless.legacyui.gui.ControllerNavigable;
 import useless.legacyui.gui.Draw;
-import useless.legacyui.gui.IGuiController;
 import useless.legacyui.gui.containers.LegacyContainerCrafting;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
 import useless.legacyui.gui.elements.GuiRegion;
@@ -33,14 +33,11 @@ import useless.legacyui.sorting.CategoryRegistry;
 import useless.legacyui.sorting.recipe.RecipeCategory;
 import useless.legacyui.sorting.recipe.RecipeGroup;
 
-public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiController {
+public class GuiLegacyCrafting extends ScreenContainerAbstract implements ControllerNavigable {
    protected int craftingSize;
    private int GUIx;
    private int GUIy;
    private final Player player;
-   public static int currentTab = 0;
-   public static int currentScroll = 0;
-   public static int currentSlot = 0;
    private static final int guiTextureWidth = 512;
    private static final int tabWidth = 35;
    public ButtonElement[] tabButtons = new ButtonElement[8];
@@ -48,7 +45,6 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    public ButtonElement[] typeButtons = new ButtonElement[3];
    private static int tabsPerPage = 8;
    private int visibleSlots = 14;
-   public static int rowOffset = 0;
    private static final int SIDE_TAB_STEP = 31;
    private static final int SIDE_TAB_TOP = 28;
    public static final int SIDE_PANEL_WIDTH = 26;
@@ -62,7 +58,6 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    public GuiRegion inventoryRegion;
    public GuiRegion craftingRegion;
    public List<GuiButtonPrompt> prompts = new ArrayList<>();
-   private static boolean showCraftDisplay = false;
    private static boolean previousShowDisplay = false;
    private static boolean shiftedPrev = false;
    private static ItemElement typeIconRenderer;
@@ -94,77 +89,80 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    public void scrollSlot(int direction) {
       if (direction > 0) {
          while (direction > 0) {
-            this.selectSlot(currentSlot + 1);
+            this.selectSlot(CraftingUiState.get().getSlot() + 1);
             direction--;
          }
       } else if (direction < 0) {
          while (direction < 0) {
-            this.selectSlot(currentSlot - 1);
+            this.selectSlot(CraftingUiState.get().getSlot() - 1);
             direction++;
          }
       }
    }
 
    public void selectSlot(int value) {
-      if (value == currentSlot) {
+      CraftingUiState state = CraftingUiState.get();
+      if (value == state.getSlot()) {
          this.craft(true);
       } else {
          LegacySounds.focus(true);
-         currentSlot = value;
+         state.setSlot(value);
          int groupSize = this.displayGroups().length;
-         if (currentSlot > groupSize - 1) {
-            currentSlot -= groupSize;
-         } else if (currentSlot < 0) {
-            currentSlot += groupSize;
+         if (state.getSlot() > groupSize - 1) {
+            state.setSlot(state.getSlot() - groupSize);
+         } else if (state.getSlot() < 0) {
+            state.setSlot(state.getSlot() + groupSize);
          }
 
-         currentScroll = 0;
+         state.setScroll(0);
          this.keepSlotVisible();
          this.setContainerRecipes();
       }
    }
 
    private void keepSlotVisible() {
-      if (currentSlot < rowOffset) {
-         rowOffset = currentSlot;
+      CraftingUiState state = CraftingUiState.get();
+      if (state.getSlot() < state.getRowOffset()) {
+         state.setRowOffset(state.getSlot());
       }
 
-      if (currentSlot >= rowOffset + this.visibleSlots) {
-         rowOffset = currentSlot - this.visibleSlots + 1;
+      if (state.getSlot() >= state.getRowOffset() + this.visibleSlots) {
+         state.setRowOffset(state.getSlot() - this.visibleSlots + 1);
       }
 
-      rowOffset = Math.max(0, rowOffset);
+      state.setRowOffset(Math.max(0, state.getRowOffset()));
    }
 
    public static int visibleSlot() {
-      return currentSlot - rowOffset;
+      return CraftingUiState.get().getSlot() - CraftingUiState.get().getRowOffset();
    }
 
    public void scrollGroup(int direction) {
       if (direction > 0) {
          while (direction > 0) {
-            this.selectScrollGroup(currentScroll + 1);
+            this.selectScrollGroup(CraftingUiState.get().getScroll() + 1);
             direction--;
          }
       } else if (direction < 0) {
          while (direction < 0) {
-            this.selectScrollGroup(currentScroll - 1);
+            this.selectScrollGroup(CraftingUiState.get().getScroll() - 1);
             direction++;
          }
       }
    }
 
    public void selectScrollGroup(int value) {
-      int initialScroll = currentScroll;
-      currentScroll = value;
-      int groupSize = this.displayGroups()[currentSlot].getRecipes(this.isSmall()).size();
-      if (currentScroll > groupSize - 1) {
-         currentScroll -= groupSize;
-      } else if (currentScroll < 0) {
-         currentScroll += groupSize;
+      CraftingUiState state = CraftingUiState.get();
+      int initialScroll = state.getScroll();
+      state.setScroll(value);
+      int groupSize = this.displayGroups()[state.getSlot()].getRecipes(this.isSmall()).size();
+      if (state.getScroll() > groupSize - 1) {
+         state.setScroll(state.getScroll() - groupSize);
+      } else if (state.getScroll() < 0) {
+         state.setScroll(state.getScroll() + groupSize);
       }
 
-      if (initialScroll != currentScroll) {
+      if (initialScroll != state.getScroll()) {
          LegacySounds.focus(true);
       }
 
@@ -174,34 +172,35 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    public void scrollTab(int direction) {
       if (direction > 0) {
          while (direction > 0) {
-            this.selectTab(currentTab + 1);
+            this.selectTab(CraftingUiState.get().getTab() + 1);
             direction--;
          }
       } else if (direction < 0) {
          while (direction < 0) {
-            this.selectTab(currentTab - 1);
+            this.selectTab(CraftingUiState.get().getTab() - 1);
             direction++;
          }
       }
    }
 
    public void selectTab(int value) {
-      if (currentTab != value) {
+      CraftingUiState state = CraftingUiState.get();
+      if (state.getTab() != value) {
          LegacySounds.focus(true);
       }
 
-      currentTab = value;
+      state.setTab(value);
       int tabAmount = CategoryRegistry.getRecipeCategories().size();
-      if (currentTab > tabAmount - 1) {
-         currentTab -= tabAmount;
-      } else if (currentTab < 0) {
-         currentTab += tabAmount;
+      if (state.getTab() > tabAmount - 1) {
+         state.setTab(state.getTab() - tabAmount);
+      } else if (state.getTab() < 0) {
+         state.setTab(state.getTab() + tabAmount);
       }
 
-      currentTab = Math.min(currentTab, tabAmount - 1);
-      currentScroll = 0;
-      currentSlot = 0;
-      rowOffset = 0;
+      state.setTab(Math.min(state.getTab(), tabAmount - 1));
+      state.setScroll(0);
+      state.setSlot(0);
+      state.setRowOffset(0);
       this.setContainerRecipes();
    }
 
@@ -216,7 +215,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
 
       for (int ix = 0; ix < this.slotButtons.length; ix++) {
          if (guibutton == this.slotButtons[ix]) {
-            this.selectSlot(rowOffset + ix);
+            this.selectSlot(CraftingUiState.get().getRowOffset() + ix);
          }
       }
 
@@ -235,7 +234,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       }
 
       if (guibutton == this.craftingButton) {
-         this.craft(showCraftDisplay);
+         this.craft(CraftingUiState.get().isShowCraftDisplay());
       }
 
       if (guibutton == this.nextPageButton) {
@@ -342,7 +341,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    }
 
    public RecipeCategory currentCategory() {
-      return CategoryRegistry.getRecipeCategories().get(currentTab);
+      return CategoryRegistry.getRecipeCategories().get(CraftingUiState.get().getTab());
    }
 
    public boolean isSmall() {
@@ -461,10 +460,11 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       }
 
       this.prompts.add(this.createSmartSortingPrompt());
-      currentTab = 0;
-      currentScroll = 0;
-      currentSlot = 0;
-      rowOffset = 0;
+      CraftingUiState state = CraftingUiState.get();
+      state.setTab(0);
+      state.setScroll(0);
+      state.setSlot(0);
+      state.setRowOffset(0);
       this.setContainerRecipes();
    }
 
@@ -499,7 +499,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    public void setContainerRecipes() {
       ((LegacyContainerCrafting)this.inventorySlots).updateDisplayGroups(this.player);
       RecipeGroup[] recipeGroups = this.displayGroups();
-      if (recipeGroups[currentSlot].getRecipes(this.isSmall()).size() > 1) {
+      if (recipeGroups[CraftingUiState.get().getSlot()].getRecipes(this.isSmall()).size() > 1) {
          this.scrollUp.enabled = true;
          this.scrollDown.enabled = true;
       } else {
@@ -511,7 +511,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       this.scrollDown.xPosition = this.GUIx + 11 + 18 * visibleSlot();
 
       for (int i = 0; i < this.slotButtons.length; i++) {
-         this.slotButtons[i].enabled = i < this.visibleSlots && rowOffset + i < recipeGroups.length;
+         this.slotButtons[i].enabled = i < this.visibleSlots && CraftingUiState.get().getRowOffset() + i < recipeGroups.length;
       }
 
       for (int i = 0; i < this.tabButtons.length; i++) {
@@ -520,7 +520,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
             && getPageNumber() * tabsPerPage + i < CategoryRegistry.getRecipeCategories().size();
       }
 
-      ((LegacyContainerCrafting)this.inventorySlots).setRecipes(this.player, this.mc.statsCounter, showCraftDisplay);
+      ((LegacyContainerCrafting)this.inventorySlots).setRecipes(this.player, this.mc.statsCounter, CraftingUiState.get().isShowCraftDisplay());
    }
 
    public void craft(boolean isPressed) {
@@ -546,10 +546,11 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       this.craftingButton.enabled = this.mc.inputType == InputType.KEYBOARD;
       this.handleInputs();
       this.handleMouseWheel(mx, my);
-      previousShowDisplay = showCraftDisplay;
+      CraftingUiState state = CraftingUiState.get();
+      previousShowDisplay = state.isShowCraftDisplay();
       this.renderCraftingDisplay(mx, my);
-      if (previousShowDisplay != showCraftDisplay) {
-         previousShowDisplay = showCraftDisplay;
+      if (previousShowDisplay != state.isShowCraftDisplay()) {
+         previousShowDisplay = state.isShowCraftDisplay();
          this.setContainerRecipes();
       }
 
@@ -582,6 +583,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
       this.mc.textureManager.loadTexture(LegacySettings.guiTexture(this.texture())).bind();
       int selectedType = CategoryRegistry.getCraftingType();
+      CraftingUiState state = CraftingUiState.get();
 
       for (int i = 0; i < this.typeButtons.length; i++) {
          if (i != selectedType && this.typeButtons[i].enabled) {
@@ -606,16 +608,16 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       );
       Draw.drawTexturedModalRect(
          this,
-         (double)(this.GUIx + 34 * (currentTab % tabsPerPage)),
+         (double)(this.GUIx + 34 * (state.getTab() % tabsPerPage)),
          (double)(this.GUIy - 2),
-         (double)(35 * (currentTab % tabsPerPage)),
+         (double)(35 * (state.getTab() % tabsPerPage)),
          229.0,
          35.0,
          30.0,
          0.001953125
       );
-      RecipeEntryCrafting<?, ?> currentRecipe = this.displayGroups()[currentSlot].getRecipes(this.isSmall()).get(currentScroll);
-      if (InventoryHelper.getRecipeInput(currentRecipe).length <= 5 && showCraftDisplay && !this.isSmall()) {
+      RecipeEntryCrafting<?, ?> currentRecipe = this.displayGroups()[state.getSlot()].getRecipes(this.isSmall()).get(state.getScroll());
+      if (InventoryHelper.getRecipeInput(currentRecipe).length <= 5 && state.isShowCraftDisplay() && !this.isSmall()) {
          Draw.drawTexturedModalRect(this, (double)(this.GUIx + 19), (double)(this.GUIy + 108), 61.0, 175.0, 54.0, 54.0, 0.001953125);
       }
 
@@ -627,7 +629,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
          LegacySettings.guiTextColor()
       );
       String craftingString;
-      if ((Boolean)LegacySettings.SHOW_CRAFTING_ITEM_NAME_PREVIEW.value && showCraftDisplay) {
+      if ((Boolean)LegacySettings.SHOW_CRAFTING_ITEM_NAME_PREVIEW.value && state.isShowCraftDisplay()) {
          craftingString = ((ItemStack)currentRecipe.getOutput()).getDisplayName();
          if (!LegacyContainerCrafting.isDicovered((ItemStack)currentRecipe.getOutput(), this.mc.statsCounter, this.mc.thePlayer)) {
             craftingString = craftingString.replaceAll("[^ ]", "?");
@@ -649,7 +651,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       this.drawStringCenteredNoShadow(this.fontRenderer, craftingString, this.GUIx + (this.isSmall() ? 59 : 73), this.GUIy + 98, LegacySettings.guiTextColor());
       this.drawStringCenteredNoShadow(
          this.fontRenderer,
-         CategoryRegistry.getRecipeCategories().get(currentTab).getTranslatedKey(),
+         CategoryRegistry.getRecipeCategories().get(state.getTab()).getTranslatedKey(),
          this.GUIx + this.windowWidth / 2,
          this.GUIy + 35,
          LegacySettings.guiTextColor()
@@ -663,7 +665,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       );
 
       for (int ix = 0; ix < iconAmountToDraw; ix++) {
-         boolean isSelected = currentTab % tabsPerPage == ix;
+         boolean isSelected = state.getTab() % tabsPerPage == ix;
          if (isSelected) {
             RecipeCategory category = CategoryRegistry.getRecipeCategories().get(getPageNumber() * tabsPerPage + ix);
             double size = (double)(24.0F - category.iconShrink);
@@ -722,7 +724,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    private void drawSelectionCursorForeground() {
       int x = 34 + 18 * visibleSlot();
       int y = 47;
-      if (this.displayGroups()[currentSlot].getRecipes(this.isSmall()).size() > 1) {
+      if (this.displayGroups()[CraftingUiState.get().getSlot()].getRecipes(this.isSmall()).size() > 1) {
          Draw.drawTexturedModalRect(this, (double)(x - 1), 47.0, 35.0, 175.0, 26.0, 24.0, 0.001953125);
          Draw.drawTexturedModalRect(this, (double)(x - 1), 16.0, 115.0, 175.0, 26.0, 31.0, 0.001953125);
          Draw.drawTexturedModalRect(this, (double)(x - 1), 71.0, 141.0, 175.0, 26.0, 31.0, 0.001953125);
@@ -734,7 +736,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    private void drawSelectionCursorBackground() {
       int x = 12 + 18 * visibleSlot();
       int y = 46;
-      if (this.displayGroups()[currentSlot].getRecipes(this.isSmall()).size() > 1) {
+      if (this.displayGroups()[CraftingUiState.get().getSlot()].getRecipes(this.isSmall()).size() > 1) {
          Draw.drawTexturedModalRect(this, (double)(this.GUIx + x - 1), (double)(this.GUIy + 46 - 17), 167.0, 175.0, 18.0, 18.0, 0.001953125);
          Draw.drawTexturedModalRect(this, (double)(this.GUIx + x - 1), (double)(this.GUIy + 46 + 25), 167.0, 175.0, 18.0, 18.0, 0.001953125);
       }
@@ -750,7 +752,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
 
       boolean result = (!holdingItem || this.inventoryRegion.isHovered(mouseX, mouseY)) && !isItem;
       this.craftingButton.enabled = result;
-      showCraftDisplay = result;
+      CraftingUiState.get().setShowCraftDisplay(result);
    }
 
    public void guiSpecificControllerInput(ControllerInput controllerInput) {
@@ -784,7 +786,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       }
 
       if (!this.inventoryRegion.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)
-         && (!this.craftingRegion.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY) || showCraftDisplay)) {
+         && (!this.craftingRegion.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY) || CraftingUiState.get().isShowCraftDisplay())) {
          float stickThreshold = 0.5F;
          float stickX = controllerInput.joyLeft.getX();
          float stickY = controllerInput.joyLeft.getY();
@@ -806,7 +808,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
 
          if (controllerInput.buttonA.pressedThisFrame()
             || controllerInput.buttonA.isPressed() && controllerInput.buttonA.getHoldTime() >= 10 && RepeatInputHandler.doRepeatInput(-10, 50)) {
-            this.craft(controllerInput.buttonA.pressedThisFrame() && showCraftDisplay);
+            this.craft(controllerInput.buttonA.pressedThisFrame() && CraftingUiState.get().isShowCraftDisplay());
          }
       } else {
          Arrays.fill(this.navHoldStart, 0L);
@@ -846,11 +848,11 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    @Override
    public boolean enableDefaultSnapping() {
       return this.inventoryRegion.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)
-         || this.craftingRegion.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY) && !showCraftDisplay;
+         || this.craftingRegion.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY) && !CraftingUiState.get().isShowCraftDisplay();
    }
 
    public static int getPageNumber() {
-      return currentTab / tabsPerPage;
+      return CraftingUiState.get().getTab() / tabsPerPage;
    }
 
    public void selectPage(int pageNumber) {

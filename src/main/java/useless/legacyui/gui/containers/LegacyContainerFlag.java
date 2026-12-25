@@ -13,7 +13,7 @@ import net.minecraft.core.player.inventory.container.Container;
 import net.minecraft.core.player.inventory.menu.MenuFlag;
 import net.minecraft.core.player.inventory.slot.Slot;
 import net.minecraft.core.player.inventory.slot.SlotDye;
-import useless.legacyui.gui.screens.GuiLegacyFlag;
+import useless.legacyui.gui.screens.FlagUiState;
 import useless.legacyui.gui.slots.SlotCraftingDisplayLegacy;
 import useless.legacyui.helper.ArrayHelper;
 
@@ -53,7 +53,7 @@ public class LegacyContainerFlag extends MenuFlag {
       for (int i = 0; i < 6; i++) {
          ItemStack stack = null;
          if (i < displayStacks.size()) {
-            stack = displayStacks.get(ArrayHelper.wrapAroundIndex(i + GuiLegacyFlag.dyeScroll, displayStacks.size()));
+            stack = displayStacks.get(ArrayHelper.wrapAroundIndex(i + FlagUiState.get().getDyeScroll(), displayStacks.size()));
          }
 
          this.addSlot(new SlotCraftingDisplayLegacy(100 + i, 15 + 18 * i, 38, stack, true, false, -1));
@@ -61,7 +61,7 @@ public class LegacyContainerFlag extends MenuFlag {
    }
 
    public void swapDye(int dyeSelected) {
-      if (GuiLegacyFlag.selectedColor < 3 && dyeSelected < dyesSlotsInventory.size()) {
+      if (FlagUiState.get().getSelectedColor() < 3 && dyeSelected < dyesSlotsInventory.size()) {
          int slotId = dyesSlotsInventory.get(dyeSelected);
          if (slotId < 9) {
             slotId += 27;
@@ -72,11 +72,11 @@ public class LegacyContainerFlag extends MenuFlag {
          slotId += 3;
          this.mc
             .playerController
-            .handleInventoryMouseClick(this.containerId, InventoryAction.MOVE_STACK, new int[]{GuiLegacyFlag.selectedColor}, this.mc.thePlayer);
+            .handleInventoryMouseClick(this.containerId, InventoryAction.MOVE_STACK, new int[]{FlagUiState.get().getSelectedColor()}, this.mc.thePlayer);
          this.mc.playerController.handleInventoryMouseClick(this.containerId, InventoryAction.CLICK_LEFT, new int[]{slotId}, this.mc.thePlayer);
          this.mc
             .playerController
-            .handleInventoryMouseClick(this.containerId, InventoryAction.CLICK_LEFT, new int[]{GuiLegacyFlag.selectedColor}, this.mc.thePlayer);
+            .handleInventoryMouseClick(this.containerId, InventoryAction.CLICK_LEFT, new int[]{FlagUiState.get().getSelectedColor()}, this.mc.thePlayer);
          this.mc.playerController.handleInventoryMouseClick(this.containerId, InventoryAction.CLICK_LEFT, new int[]{slotId}, this.mc.thePlayer);
       }
 

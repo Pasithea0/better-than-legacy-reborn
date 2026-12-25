@@ -24,7 +24,7 @@ import net.minecraft.core.player.inventory.slot.SlotResult;
 import net.minecraft.core.util.helper.Color;
 import net.minecraft.core.world.World;
 import useless.legacyui.LegacyUI;
-import useless.legacyui.gui.screens.GuiLegacyCrafting;
+import useless.legacyui.gui.screens.CraftingUiState;
 import useless.legacyui.gui.slots.SlotCraftingDisplayLegacy;
 import useless.legacyui.gui.slots.SlotNull;
 import useless.legacyui.gui.slots.SlotResizable;
@@ -121,10 +121,10 @@ public class LegacyContainerCrafting extends MenuAbstract {
 
    public void updateDisplayGroups(Player player) {
       boolean isInInventory = this.craftingSize <= 4;
-      RecipeCategory category = CategoryRegistry.getRecipeCategories().get(GuiLegacyCrafting.currentTab);
+      RecipeCategory category = CategoryRegistry.getRecipeCategories().get(CraftingUiState.get().getTab());
       RecipeEntryCrafting<?, ?> anchorRecipe = null;
-      if (category == this.displayCategory && GuiLegacyCrafting.currentSlot < this.displayGroups.length) {
-         anchorRecipe = this.displayGroups[GuiLegacyCrafting.currentSlot].getRecipe(GuiLegacyCrafting.currentScroll, isInInventory);
+      if (category == this.displayCategory && CraftingUiState.get().getSlot() < this.displayGroups.length) {
+         anchorRecipe = this.displayGroups[CraftingUiState.get().getSlot()].getRecipe(CraftingUiState.get().getScroll(), isInInventory);
       }
 
       RecipeGroup[] sourceGroups = category.getRecipeGroups(isInInventory);
@@ -149,15 +149,16 @@ public class LegacyContainerCrafting extends MenuAbstract {
       this.displayCategory = category;
       this.displayGroups = sortedGroups;
       if (anchorRecipe != null) {
-         GuiLegacyCrafting.currentScroll = Math.max(0, this.displayGroups[GuiLegacyCrafting.currentSlot].getRecipes(isInInventory).indexOf(anchorRecipe));
+         CraftingUiState.get()
+            .setScroll(Math.max(0, this.displayGroups[CraftingUiState.get().getSlot()].getRecipes(isInInventory).indexOf(anchorRecipe)));
       }
    }
 
    public void setRecipes(Player player, StatsCounter statCounter, boolean showCraftingPreview) {
       boolean isInInventory = this.craftingSize <= 4;
-      int currentSlotId = GuiLegacyCrafting.currentSlot;
-      int currentScrollAmount = GuiLegacyCrafting.currentScroll;
-      int categoryIndex = GuiLegacyCrafting.currentTab;
+      int currentSlotId = CraftingUiState.get().getSlot();
+      int currentScrollAmount = CraftingUiState.get().getScroll();
+      int categoryIndex = CraftingUiState.get().getTab();
       RecipeCategory category = CategoryRegistry.getRecipeCategories().get(categoryIndex);
 
       for (RecipeGroup group : this.displayGroups) {
@@ -172,7 +173,7 @@ public class LegacyContainerCrafting extends MenuAbstract {
       this.craftingSlots(showCraftingPreview);
       RecipeGroup[] craftingGroups = this.displayGroups;
       int visibleSlots = isInInventory ? 12 : 14;
-      int rowOffset = GuiLegacyCrafting.rowOffset;
+      int rowOffset = CraftingUiState.get().getRowOffset();
       int index = 0;
 
       for (RecipeGroup group : craftingGroups) {
@@ -308,8 +309,8 @@ public class LegacyContainerCrafting extends MenuAbstract {
 
    public boolean craft(Minecraft mc, int windowId) {
       boolean isInInventory = this.craftingSize <= 4;
-      int currentSlotId = GuiLegacyCrafting.currentSlot;
-      int currentScrollAmount = GuiLegacyCrafting.currentScroll;
+      int currentSlotId = CraftingUiState.get().getSlot();
+      int currentScrollAmount = CraftingUiState.get().getScroll();
       RecipeEntryCrafting<?, ?> recipe = this.displayGroups[currentSlotId].getRecipe(currentScrollAmount, isInInventory);
       RecipeCost recipeCost = new RecipeCost(recipe);
       RecipeSymbol[] recipeInput = InventoryHelper.getRecipeInput(recipe);

@@ -16,13 +16,13 @@ import net.minecraft.core.lang.I18n;
 import net.minecraft.core.player.gamemode.Gamemodes;
 import org.lwjgl.opengl.GL11;
 import useless.legacyui.LegacySounds;
-import useless.legacyui.gui.IGuiController;
+import useless.legacyui.gui.ControllerNavigable;
 import useless.legacyui.gui.console.MenuScale;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
 import useless.legacyui.mixins.gui.GuiInventoryAccessor;
 import useless.legacyui.settings.LegacySettings;
 
-public class GuiLegacyInventory extends ScreenInventory implements IGuiController {
+public class GuiLegacyInventory extends ScreenInventory implements ControllerNavigable {
    private static int GUIx;
    private static int GUIy;
    protected ButtonElement craftButton;
