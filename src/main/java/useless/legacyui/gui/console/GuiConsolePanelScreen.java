@@ -356,7 +356,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
    }
 
    private void cancelKeyWait() {
-      ControllerMapping.capturing = false;
+      ControllerMapping.setCapturing(false);
       if (this.waitingKeyEntry != null) {
          this.waitingKeyEntry.waitingForKey = false;
          this.waitingKeyEntry = null;
@@ -406,12 +406,12 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
          this.physicalDown[physical.ordinal()] = down;
       }
 
-      ControllerMapping.capturing = this.waitingKeyEntry != null;
+      ControllerMapping.setCapturing(this.waitingKeyEntry != null);
       if (this.waitingKeyEntry != null) {
          if (pressed != null) {
             this.waitingKeyEntry.bindController(pressed);
             this.waitingKeyEntry = null;
-            ControllerMapping.capturing = false;
+            ControllerMapping.setCapturing(false);
             LegacySounds.press(true);
             controller.cancelButtonPresses();
          }

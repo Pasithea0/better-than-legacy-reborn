@@ -1,9 +1,16 @@
-package useless.legacyui.gui.console;
+package useless.legacyui.controller;
 
 import net.minecraft.client.input.InputHandler;
 import net.minecraft.client.input.controller.Button;
 import net.minecraft.client.input.controller.ControllerInput;
 
+/**
+ * Decides whether the player's input recently came from a controller rather than the keyboard.
+ *
+ * <p>Remembers the last pressed controller button and whether the keyboard has been used at all.
+ * The duplicate-input and controller-mode mixins read this to drop the key/mouse events a mapped
+ * controller button generates, and to keep the controller highlights up while it is the active device.</p>
+ */
 public final class ControllerActivity {
    public static final int DUPLICATE_WINDOW = 400;
    private static long lastButtonTime = 0L;
@@ -46,6 +53,6 @@ public final class ControllerActivity {
    }
 
    public static boolean isRecent() {
-      return System.currentTimeMillis() - lastButtonTime < 400L;
+      return System.currentTimeMillis() - lastButtonTime < DUPLICATE_WINDOW;
    }
 }

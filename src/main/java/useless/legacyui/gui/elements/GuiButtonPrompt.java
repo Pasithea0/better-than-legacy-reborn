@@ -7,8 +7,8 @@ import net.minecraft.client.option.GameSettings;
 import net.minecraft.client.render.font.FontRenderer;
 import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.core.util.helper.Color;
+import useless.legacyui.controller.ControllerActivity;
 import useless.legacyui.gui.Draw;
-import useless.legacyui.gui.console.ControllerActivity;
 import useless.legacyui.gui.screens.options.ControllerType;
 import useless.legacyui.settings.LegacySettings;
 

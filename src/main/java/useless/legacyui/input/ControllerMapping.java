@@ -22,7 +22,7 @@ import org.lwjgl.glfw.GLFWMouseButtonCallback;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.Display;
 import useless.legacyui.LegacyUI;
-import useless.legacyui.gui.console.ControllerActivity;
+import useless.legacyui.controller.ControllerActivity;
 
 public final class ControllerMapping {
    public static final int NONE = -1;
@@ -39,13 +39,21 @@ public final class ControllerMapping {
    private static final Map<Button, ControllerMapping.Physical> functions = new WeakHashMap<>();
    private static final Map<Button, ControllerInput> owners = new WeakHashMap<>();
    private static final Map<ControllerInput, int[]> heldKeys = new WeakHashMap<>();
-   public static boolean capturing = false;
+   private static boolean capturing = false;
    private static int[] glfwKeys = null;
 
    private ControllerMapping() {
    }
 
    public static void init() {
+   }
+
+   public static void setCapturing(boolean value) {
+      capturing = value;
+   }
+
+   public static boolean isCapturing() {
+      return capturing;
    }
 
    private static void parse() {
@@ -274,7 +282,7 @@ public final class ControllerMapping {
                ControllerActivity.markActive();
             }
 
-            int key = !capturing && down ? inputFor(physical) : 0;
+            int key = !isCapturing() && down ? inputFor(physical) : 0;
             int previous = held[physical.ordinal()];
             if (key != previous) {
                if (previous != 0) {
