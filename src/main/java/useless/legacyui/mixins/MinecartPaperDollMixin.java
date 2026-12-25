@@ -6,7 +6,7 @@ import org.joml.Vector3dc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.PaperDoll;
 
 @Mixin(
    value = {EntityRendererMinecart.class},
@@ -21,6 +21,6 @@ public class MinecartPaperDollMixin {
       )
    )
    private Vector3dc legacyui$ignoreRailsInPaperDoll(EntityMinecart minecart, double x, double y, double z) {
-      return UtilGui.drawingPaperDoll ? null : minecart.getPos(x, y, z);
+      return PaperDoll.drawingPaperDoll ? null : minecart.getPos(x, y, z);
    }
 }

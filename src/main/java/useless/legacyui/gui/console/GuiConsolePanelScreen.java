@@ -16,12 +16,12 @@ import org.jetbrains.annotations.NotNull;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import useless.legacyui.LegacySounds;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
 import useless.legacyui.gui.elements.options.LegacyButtonEntry;
 import useless.legacyui.gui.elements.options.LegacyKeyBindingEntry;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
 import useless.legacyui.gui.elements.options.LegacyTextFieldEntry;
-import useless.legacyui.gui.screens.UtilGui;
 import useless.legacyui.input.ControllerMapping;
 import useless.legacyui.settings.LegacySettings;
 
@@ -659,7 +659,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
       ConsoleScreens.renderMenuBackground(this);
       this.drawTabs(false);
       LegacyOptionEntry.bindTexture();
-      UtilGui.drawNineSlice(this, this.panelX, this.panelY, this.panelWidth, this.panelHeight, 0, 0, 32, 32, 6, 0.00390625);
+      Draw.drawNineSlice(this, this.panelX, this.panelY, this.panelWidth, this.panelHeight, 0, 0, 32, 32, 6, 0.00390625);
       this.drawTabs(true);
       if (this.useRecessedList()) {
          this.drawRecess(this.list.x - 4, this.list.top - 4, this.list.width + 8, this.listAreaHeight + 8);
@@ -700,7 +700,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
 
    protected void drawRecess(int x, int y, int w, int h) {
       LegacyOptionEntry.bindTexture();
-      UtilGui.drawNineSlice(this, x, y, w, h, 32, 0, 16, 16, 1, 0.00390625);
+      Draw.drawNineSlice(this, x, y, w, h, 32, 0, 16, 16, 1, 0.00390625);
    }
 
    protected int listBottom() {
@@ -720,9 +720,9 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
             if (selected == isCurrent) {
                LegacyOptionEntry.bindTexture();
                if (isCurrent) {
-                  UtilGui.drawNineSlice(this, x, this.panelY - 24 - 2, tabWidth, 30, 0, 56, 35, 30, 4, 0.00390625);
+                  Draw.drawNineSlice(this, x, this.panelY - 24 - 2, tabWidth, 30, 0, 56, 35, 30, 4, 0.00390625);
                } else {
-                  UtilGui.drawNineSlice(this, x, this.panelY - 24, tabWidth, 24, 0, 32, 35, 24, 4, 0.00390625);
+                  Draw.drawNineSlice(this, x, this.panelY - 24, tabWidth, 24, 0, 32, 35, 24, 4, 0.00390625);
                }
 
                int color = !this.isTabEnabled(i) ? 8421504 : LegacySettings.guiTextColor();
@@ -736,7 +736,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
       this.drawRect(0, 0, this.width, this.height, Integer.MIN_VALUE);
       this.layoutDialog();
       LegacyOptionEntry.bindTexture();
-      UtilGui.drawNineSlice(this, this.dialog.x, this.dialog.y, this.dialog.width, this.dialog.height, 0, 0, 32, 32, 6, 0.00390625);
+      Draw.drawNineSlice(this, this.dialog.x, this.dialog.y, this.dialog.width, this.dialog.height, 0, 0, 32, 32, 6, 0.00390625);
       int textY = this.dialog.y + 10;
       if (this.dialog.title != null) {
          this.drawStringCenteredNoShadow(this.fontRenderer, this.dialog.title, this.width / 2, textY, LegacySettings.guiTextColor());

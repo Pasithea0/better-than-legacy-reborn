@@ -3,8 +3,8 @@ package useless.legacyui.gui.console;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Gui;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
-import useless.legacyui.gui.screens.UtilGui;
 
 public class ConsoleEntryList {
    public static final int SCROLLBAR_WIDTH = 8;
@@ -186,11 +186,11 @@ public class ConsoleEntryList {
          int trackTop = this.top + 2;
          int trackHeight = this.height() - 4;
          LegacyOptionEntry.bindTexture();
-         UtilGui.drawNineSlice(gui, this.scrollBarX(), trackTop, 8, trackHeight, 32, 0, 16, 16, 1, 0.00390625);
+         Draw.drawNineSlice(gui, this.scrollBarX(), trackTop, 8, trackHeight, 32, 0, 16, 16, 1, 0.00390625);
          int knobHeight = Math.max(12, trackHeight * this.visibleRows / this.entries.size());
          int maxScroll = this.entries.size() - this.visibleRows;
          int knobY = trackTop + (trackHeight - knobHeight) * this.scrollRow / Math.max(1, maxScroll);
-         UtilGui.drawNineSlice(gui, this.scrollBarX(), knobY, 8, knobHeight, 48, 0, 16, 16, 3, 0.00390625);
+         Draw.drawNineSlice(gui, this.scrollBarX(), knobY, 8, knobHeight, 48, 0, 16, 16, 3, 0.00390625);
       }
    }
 }

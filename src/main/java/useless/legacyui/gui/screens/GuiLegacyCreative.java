@@ -16,6 +16,7 @@ import net.minecraft.core.util.helper.Color;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import useless.legacyui.LegacySounds;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.IGuiController;
 import useless.legacyui.gui.containers.LegacyContainerPlayerCreative;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
@@ -286,7 +287,7 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
       super.render(mx, my, partialTick);
       GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
       this.mc.textureManager.loadTexture(LegacySettings.guiTexture("legacycreative")).bind();
-      UtilGui.drawTexturedModalRect(
+      Draw.drawTexturedModalRect(
          this,
          (double)this.craftButton.xPosition,
          (double)this.craftButton.yPosition,
@@ -296,7 +297,7 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
          (double)this.craftButton.height,
          0.001953125
       );
-      UtilGui.drawTexturedModalRect(
+      Draw.drawTexturedModalRect(
          this,
          (double)this.clearButton.xPosition,
          (double)this.clearButton.yPosition,
@@ -325,12 +326,12 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
    protected void drawGuiContainerBackgroundLayer(float renderPartialTick) {
       GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
       this.mc.textureManager.loadTexture(LegacySettings.guiTexture("legacycreative")).bind();
-      UtilGui.drawTexturedModalRect(this, (double)this.GUIx, (double)this.GUIy, 0.0, 0.0, (double)this.xSize, (double)this.ySize, 0.001953125);
-      UtilGui.drawTexturedModalRect(
+      Draw.drawTexturedModalRect(this, (double)this.GUIx, (double)this.GUIy, 0.0, 0.0, (double)this.xSize, (double)this.ySize, 0.001953125);
+      Draw.drawTexturedModalRect(
          this, (double)(this.GUIx + 34 * (currentTab % 8)), (double)(this.GUIy - 2), (double)(35 * (currentTab % 8)), 215.0, 35.0, 30.0, 0.001953125
       );
       float scrollProgressLimited = (float)currentRow / (float)(LegacyContainerPlayerCreative.getTotalRows() - LegacyContainerPlayerCreative.slotsTall);
-      UtilGui.drawTexturedModalRect(
+      Draw.drawTexturedModalRect(
          this,
          (double)this.scrollBar.xPosition,
          (double)(this.scrollBar.yPosition + (int)((float)(this.scrollBar.height - 15) * scrollProgressLimited)),

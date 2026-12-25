@@ -22,8 +22,8 @@ import net.minecraft.core.util.helper.LightIndexHelper;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.input.Keyboard;
 import useless.legacyui.LegacySounds;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
-import useless.legacyui.gui.screens.UtilGui;
 
 public class GuiConsoleAchievements extends GuiConsolePanelScreen {
    private static final int SLOT = 26;
@@ -296,12 +296,12 @@ public class GuiConsoleAchievements extends GuiConsolePanelScreen {
       GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
       if (unlocked) {
          LegacyOptionEntry.bindTexture();
-         UtilGui.drawTexturedStretched(this, (double)(x + 26 - 11), (double)(y + 26 - 11), 10.0, 10.0, 80.0, 0.0, 12.0, 12.0, 0.00390625);
+         Draw.drawTexturedStretched(this, (double)(x + 26 - 11), (double)(y + 26 - 11), 10.0, 10.0, 80.0, 0.0, 12.0, 12.0, 0.00390625);
       }
 
       if (focused) {
          LegacyOptionEntry.bindTexture();
-         UtilGui.drawNineSlice(this, x - 2, y - 2, 30, 30, 96, 0, 16, 16, 2, 0.00390625);
+         Draw.drawNineSlice(this, x - 2, y - 2, 30, 30, 96, 0, 16, 16, 2, 0.00390625);
       }
    }
 

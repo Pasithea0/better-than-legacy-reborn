@@ -47,13 +47,13 @@ import net.minecraft.core.world.save.LevelStorage;
 import net.minecraft.core.world.save.SaveFile;
 import net.minecraft.core.world.type.WorldType;
 import useless.legacyui.LegacyUI;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.elements.options.LegacyButtonEntry;
 import useless.legacyui.gui.elements.options.LegacyHeaderEntry;
 import useless.legacyui.gui.elements.options.LegacyListItemEntry;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
 import useless.legacyui.gui.elements.options.LegacyTextFieldEntry;
 import useless.legacyui.gui.elements.options.LegacyTickBoxEntry;
-import useless.legacyui.gui.screens.UtilGui;
 
 public class GuiConsolePlayGame extends GuiConsolePanelScreen {
    public static final int TAB_LOAD = 0;
@@ -218,7 +218,7 @@ public class GuiConsolePlayGame extends GuiConsolePanelScreen {
       if (texture != null && texture.bind()) {
          GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
          double squareWidth = 0.5625;
-         UtilGui.drawTexturedStretched(entry, (double)x, (double)y, (double)size, (double)size, 0.21875, 0.0, 0.5625, 1.0, 1.0);
+         Draw.drawTexturedStretched(entry, (double)x, (double)y, (double)size, (double)size, 0.21875, 0.0, 0.5625, 1.0, 1.0);
       } else {
          if (this.itemRenderer == null) {
             this.itemRenderer = new ItemElement(this.mc);

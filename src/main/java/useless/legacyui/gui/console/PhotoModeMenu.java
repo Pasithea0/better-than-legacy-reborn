@@ -16,11 +16,11 @@ import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.core.lang.I18n;
 import org.lwjgl.input.Mouse;
 import useless.legacyui.LegacySounds;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
 import useless.legacyui.gui.elements.options.LegacyButtonEntry;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
 import useless.legacyui.gui.elements.options.LegacySliderEntry;
-import useless.legacyui.gui.screens.UtilGui;
 
 public class PhotoModeMenu extends Gui {
    private static final int PANEL_X = 6;
@@ -215,7 +215,7 @@ public class PhotoModeMenu extends Gui {
          }
 
          LegacyOptionEntry.bindTexture();
-         UtilGui.drawNineSlice(this, 6, 6, 180, this.panelHeight, 0, 0, 32, 32, 6, 0.00390625);
+         Draw.drawNineSlice(this, 6, 6, 180, this.panelHeight, 0, 0, 32, 32, 6, 0.00390625);
          this.list.render(mouse ? mx : -1, mouse ? my : -1, true);
          this.list.renderScrollBar(this);
       }

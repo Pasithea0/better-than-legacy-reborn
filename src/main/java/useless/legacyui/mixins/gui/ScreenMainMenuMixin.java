@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.Panorama;
 import useless.legacyui.settings.LegacySettings;
 
 @Mixin(
@@ -22,8 +22,8 @@ public class ScreenMainMenuMixin extends Screen {
       at = {@At("TAIL")}
    )
    private void init(CallbackInfo ci) {
-      if (UtilGui.currentPano == null) {
-         UtilGui.newPanoramaSession();
+      if (Panorama.currentPano == null) {
+         Panorama.newPanoramaSession();
       }
    }
 
@@ -33,8 +33,8 @@ public class ScreenMainMenuMixin extends Screen {
       cancellable = true
    )
    private void panorama(CallbackInfo ci) {
-      if ((Boolean)LegacySettings.ENABLE_PANORAMA.value && UtilGui.currentPano != null && !(Boolean)GameSettings.ALPHA_MENU.value) {
-         UtilGui.drawPanorama(this);
+      if ((Boolean)LegacySettings.ENABLE_PANORAMA.value && Panorama.currentPano != null && !(Boolean)GameSettings.ALPHA_MENU.value) {
+         Panorama.drawPanorama(this);
          ci.cancel();
       }
    }
@@ -47,6 +47,6 @@ public class ScreenMainMenuMixin extends Screen {
       )
    )
    private void legacyui$fullScreenBackground(MainMenuBackground background) {
-      UtilGui.drawMainMenuBackground(this);
+      Panorama.drawMainMenuBackground(this);
    }
 }

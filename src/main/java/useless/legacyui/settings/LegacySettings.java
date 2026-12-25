@@ -12,7 +12,7 @@ import net.minecraft.client.option.OptionRange;
 import net.minecraft.core.player.gamemode.Gamemodes;
 import net.minecraft.core.player.inventory.menu.MenuInventory;
 import net.minecraft.core.util.helper.Color;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.Panorama;
 import useless.legacyui.gui.screens.options.ControllerType;
 import useless.legacyui.gui.screens.options.IntroSong;
 import useless.legacyui.gui.screens.options.LegacyPanoramaVersion;
@@ -209,9 +209,9 @@ public final class LegacySettings {
             mc.resize();
          }
       });
-      PANORAMA_SOURCE.addOnChangeCallback((mc, option) -> UtilGui.pickPanorama());
-      LEGACY_PANORAMA_VERSION.addOnChangeCallback((mc, option) -> UtilGui.pickPanorama());
-      LEGACY_PANORAMA_TIME.addOnChangeCallback((mc, option) -> UtilGui.pickPanorama());
+      PANORAMA_SOURCE.addOnChangeCallback((mc, option) -> Panorama.pickPanorama());
+      LEGACY_PANORAMA_VERSION.addOnChangeCallback((mc, option) -> Panorama.pickPanorama());
+      LEGACY_PANORAMA_TIME.addOnChangeCallback((mc, option) -> Panorama.pickPanorama());
    }
 
    private static void applyControllerSwaps() {

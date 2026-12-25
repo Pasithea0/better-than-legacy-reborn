@@ -9,7 +9,7 @@ import net.minecraft.client.option.GameSettings;
 import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.client.render.renderer.State;
 import net.minecraft.client.render.tessellator.TessellatorGeneral;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.Panorama;
 import useless.legacyui.settings.LegacySettings;
 
 public final class ConsoleLoadingScreen {
@@ -77,7 +77,7 @@ public final class ConsoleLoadingScreen {
    }
 
    private static void drawBackground(Minecraft mc, int width, int height, String backgroundPath) {
-      if ((Boolean)LegacySettings.ENABLE_PANORAMA.value && UtilGui.currentPano != null && !(Boolean)GameSettings.ALPHA_MENU.value) {
+      if ((Boolean)LegacySettings.ENABLE_PANORAMA.value && Panorama.currentPano != null && !(Boolean)GameSettings.ALPHA_MENU.value) {
          if (panoramaScreen == null) {
             panoramaScreen = new Screen() {
             };
@@ -85,7 +85,7 @@ public final class ConsoleLoadingScreen {
 
          panoramaScreen.width = width;
          panoramaScreen.height = height;
-         UtilGui.drawPanorama(panoramaScreen);
+         Panorama.drawPanorama(panoramaScreen);
          GUI.drawRect(0, 0, width, height, 1610612736);
       } else {
          TessellatorGeneral t = GLRenderer.getTessellator();

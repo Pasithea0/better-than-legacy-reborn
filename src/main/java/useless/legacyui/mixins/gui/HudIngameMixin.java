@@ -15,7 +15,8 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.Draw;
+import useless.legacyui.gui.PaperDoll;
 import useless.legacyui.settings.LegacySettings;
 
 @Mixin(
@@ -77,12 +78,12 @@ public class HudIngameMixin {
             boolean drawRight = clock && (Boolean)GameSettings.TIME_IN_OVERLAY.value;
             drawRight = drawRight || compass && ((Boolean)GameSettings.COORDS_IN_OVERLAY.value || (Boolean)GameSettings.DIRECTION_IN_OVERLAY.value);
             drawRight = drawRight || rotaryCalendar && ((Boolean)GameSettings.SEASON_IN_OVERLAY.value || (Boolean)GameSettings.WEATHER_IN_OVERLAY.value);
-            UtilGui.drawPaperDoll(drawRight, partialTicks);
+            PaperDoll.drawPaperDoll(drawRight, partialTicks);
          }
 
          GLRenderer.disableState(State.BLEND);
          GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-         UtilGui.blockAlpha = 1.0F;
+         Draw.blockAlpha = 1.0F;
       }
    }
 }
