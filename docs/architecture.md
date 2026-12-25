@@ -17,12 +17,19 @@ useless/legacyui/
   settings/                 legacy option registration (LegacySettings) and the option enums
   controller/               controller mapping, stuck-pad guard, diagnostics
   gui/                      theme, drawing primitives, panorama, paper doll, HUD fade
-    screens/                the four legacy screens, their session state, options page
+    screens/                the four legacy screens, their session state, options page, and the
+                            collaborators that keep them small: CraftingLayout (geometry),
+                            CraftingRenderer (all crafting drawing), CraftingWidgets (button and
+                            prompt construction), TabPager (shared tab wrap/clamp), FlagCanvas
+                            (paint canvas), FlagToolStrip (palette and tools)
     containers/             the menu containers behind those screens
     elements/               buttons, prompts, regions, option list entries
     slots/                  slot subclasses
     console/                the console-edition variants of vanilla screens (main menu, pause,
-                            achievements, stats, packs, world settings, options, photo mode)
+                            achievements, stats, packs, world settings, options, photo mode) plus
+                            ConsoleDialog (modal), ConsoleTabStrip, ConsolePanelInput (controller
+                            dispatch), ConsoleRepeat (axis repeat cadence), WorldListPresenter and
+                            ServerListPresenter (Play Game rows), TutorialInstaller
   sorting/                  category registry (CategoryRegistry) and its content
                             (CreativeCategories, RecipeCategories)
   helper/                   small utilities shared by several packages
@@ -64,9 +71,10 @@ useless/legacyui/
 
 ## Known remaining debt
 
-- `GuiConsolePanelScreen` (~580 lines) is still the largest console class: it is the base of every
-  console screen and carries list layout, scrolling, and mouse and keyboard handling. Controller
-  dispatch lives in `ConsolePanelInput`, dialogs in `ConsoleDialog`, tabs in `ConsoleTabStrip`.
+- Largest classes left: `LegacyContainerCrafting` (~620 lines of recipe matching), `GuiConsolePanelScreen`
+  (~580, the base of every console screen), `GuiLegacyCrafting` (~570), `GuiLegacyFlag` (~550) and
+  `ConsoleNavigator` (~520). `RecipeCategories` is ~630 lines but it is a declarative table of 97
+  builders, not logic.
 - `LegacySettings` registers ~60 options in one class. They are grouped by comment, not by feature.
 - Three reflective lookups remain, and one of them has to: paulscode's `SoundSystem` is only inside the
   runtime client jar, never on the compile classpath, so `SoundEngineNonPositionalMixin` and

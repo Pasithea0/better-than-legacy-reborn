@@ -53,8 +53,7 @@ final class ConsoleDialog {
                         }));
         entries.add(
                 new LegacyButtonEntry(
-                        GuiConsolePanelScreen.translate("legacyui.options.reset.no"),
-                        this::close));
+                        GuiConsolePanelScreen.translate("legacyui.options.reset.no"), this::close));
         this.open(null, wrap(this.screen.fontRenderer, message, 280), entries);
         this.list.setFocus(1);
     }
@@ -83,9 +82,7 @@ final class ConsoleDialog {
             int contentWidth = MIN_WIDTH;
             if (this.title != null) {
                 contentWidth =
-                        Math.max(
-                                contentWidth,
-                                this.screen.fontRenderer.stringWidth(this.title));
+                        Math.max(contentWidth, this.screen.fontRenderer.stringWidth(this.title));
             }
 
             for (String line : this.lines) {
@@ -108,17 +105,7 @@ final class ConsoleDialog {
         this.layout();
         LegacyOptionEntry.bindTexture();
         Draw.drawNineSlice(
-                this.screen,
-                this.x,
-                this.y,
-                this.width,
-                this.height,
-                0,
-                0,
-                32,
-                32,
-                6,
-                0.00390625);
+                this.screen, this.x, this.y, this.width, this.height, 0, 0, 32, 32, 6, 0.00390625);
         int textY = this.y + 10;
         if (this.title != null) {
             this.screen.drawStringCenteredNoShadow(

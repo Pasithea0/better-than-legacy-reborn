@@ -92,7 +92,8 @@ final class CraftingRenderer {
                 30.0,
                 0.001953125);
         RecipeEntryCrafting<?, ?> currentRecipe =
-                this.gui.displayGroups()[state.getSlot()]
+                this.gui
+                        .displayGroups()[state.getSlot()]
                         .getRecipes(this.gui.isSmall())
                         .get(state.getScroll());
         if (InventoryHelper.getRecipeInput(currentRecipe).length <= 5
@@ -165,9 +166,7 @@ final class CraftingRenderer {
         for (int ix = 0; ix < iconAmountToDraw; ix++) {
             RecipeCategory category =
                     CategoryRegistry.getRecipeCategories()
-                            .get(
-                                    GuiLegacyCrafting.getPageNumber() * this.layout.tabsPerPage
-                                            + ix);
+                            .get(GuiLegacyCrafting.getPageNumber() * this.layout.tabsPerPage + ix);
             double size = (double) (24.0F - category.iconShrink);
             double x0 =
                     (double) this.layout.guiX

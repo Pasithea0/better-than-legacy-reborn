@@ -244,12 +244,7 @@ public class GuiLegacyCreative extends ScreenInventory implements ControllerNavi
         int x = previous == null ? 50 : previous.xPosition + previous.width + 3;
         this.prompts.add(
                 new GuiButtonPrompt(
-                        id,
-                        x,
-                        this.height - 30,
-                        3,
-                        I18n.getInstance().translateKey(key),
-                        buttons));
+                        id, x, this.height - 30, 3, I18n.getInstance().translateKey(key), buttons));
     }
 
     public void render(int mx, int my, float partialTick) {

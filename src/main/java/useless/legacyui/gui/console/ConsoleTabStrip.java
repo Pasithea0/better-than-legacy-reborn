@@ -34,9 +34,7 @@ final class ConsoleTabStrip {
         if (!this.labels.isEmpty()) {
             int newTab = Math.floorMod(tab, this.labels.size());
 
-            for (int i = 0;
-                    i < this.labels.size() && !this.screen.isTabEnabled(newTab);
-                    i++) {
+            for (int i = 0; i < this.labels.size() && !this.screen.isTabEnabled(newTab); i++) {
                 newTab =
                         Math.floorMod(
                                 newTab + (tab < this.screen.currentTab ? -1 : 1),

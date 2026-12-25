@@ -41,12 +41,7 @@ final class CraftingWidgets {
         for (int i = 0; i < gui.tabButtons.length; i++) {
             gui.tabButtons[i] =
                     new ButtonElement(
-                            buttons.size(),
-                            layout.guiX + 34 * i,
-                            layout.guiY,
-                            34,
-                            24,
-                            "");
+                            buttons.size(), layout.guiX + 34 * i, layout.guiY, 34, 24, "");
             gui.tabButtons[i].mute();
             gui.tabButtons[i].visible = false;
             gui.tabButtons[i].enabled = i < layout.tabsPerPage;
@@ -70,23 +65,13 @@ final class CraftingWidgets {
 
         gui.scrollUp =
                 new ButtonElement(
-                        buttons.size(),
-                        layout.guiX + 11,
-                        layout.guiY + 55 - 32,
-                        18,
-                        29,
-                        "");
+                        buttons.size(), layout.guiX + 11, layout.guiY + 55 - 32, 18, 29, "");
         gui.scrollUp.visible = false;
         gui.scrollUp.mute();
         buttons.add(gui.scrollUp);
         gui.scrollDown =
                 new ButtonElement(
-                        buttons.size(),
-                        layout.guiX + 11,
-                        layout.guiY + 55 + 21,
-                        18,
-                        29,
-                        "");
+                        buttons.size(), layout.guiX + 11, layout.guiY + 55 + 21, 18, 29, "");
         gui.scrollDown.visible = false;
         gui.scrollDown.mute();
         buttons.add(gui.scrollDown);
@@ -118,11 +103,7 @@ final class CraftingWidgets {
         buttons.add(gui.lastPageButton);
         gui.inventoryRegion =
                 new GuiRegion(
-                        100,
-                        layout.guiX + (gui.isSmall() ? 113 : 147),
-                        layout.guiY + 93,
-                        116,
-                        75);
+                        100, layout.guiX + (gui.isSmall() ? 113 : 147), layout.guiY + 93, 116, 75);
         gui.craftingRegion =
                 gui.isSmall()
                         ? new GuiRegion(100, layout.guiX + 16, layout.guiY + 117, 36, 36)

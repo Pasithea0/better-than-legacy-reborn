@@ -36,9 +36,9 @@ import java.util.function.Supplier;
 
 /**
  * Turns the loaded save list into the rows the Play Game screen shows on its Load tab: the world
- * name, the file/date/size line, the description, the thumbnail (or the gamemode icon fallback)
- * and the row actions, which the screen passes in as callbacks. The save list, the player tags and
- * the date format stay owned by the screen; this class only reads them.
+ * name, the file/date/size line, the description, the thumbnail (or the gamemode icon fallback) and
+ * the row actions, which the screen passes in as callbacks. The save list, the player tags and the
+ * date format stay owned by the screen; this class only reads them.
  */
 final class WorldListPresenter {
     private final GuiConsolePlayGame screen;
