@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import useless.legacyui.api.LegacyUIApi;
-import useless.legacyui.api.LegacyUIPlugin;
 import useless.legacyui.gui.screens.GuiLegacyCrafting;
 import useless.legacyui.gui.screens.GuiLegacyCreative;
 import useless.legacyui.gui.screens.GuiLegacyInventory;
@@ -77,14 +76,7 @@ public class MinecraftMixin {
       at = {@At("TAIL")}
    )
    private void startOfGameInit(CallbackInfo ci) {
-      new LegacyUIPlugin().register();
-      FabricLoader.getInstance().getEntrypoints("legacyui", LegacyUIApi.class).forEach(api -> {
-         try {
-            api.getClass().getDeclaredMethod("register");
-            api.register();
-         } catch (NoSuchMethodException var2) {
-         }
-      });
+      FabricLoader.getInstance().getEntrypoints("legacyui", LegacyUIApi.class).forEach(LegacyUIApi::register);
       LegacyCategoryManager.build();
    }
 }
