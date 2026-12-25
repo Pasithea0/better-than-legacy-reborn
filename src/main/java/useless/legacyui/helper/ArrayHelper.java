@@ -1,15 +1,15 @@
 package useless.legacyui.helper;
 
 public class ArrayHelper {
-   public static int wrapAroundIndex(int index, int arrayLength) {
-      while (index > arrayLength - 1) {
-         index -= arrayLength;
-      }
+    public static int wrapAroundIndex(int index, int arrayLength) {
+        while (index > arrayLength - 1) {
+            index -= arrayLength;
+        }
 
-      while (index < 0) {
-         index += arrayLength;
-      }
+        while (index < 0) {
+            index += arrayLength;
+        }
 
-      return index;
-   }
+        return index;
+    }
 }

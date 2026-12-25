@@ -8,39 +8,38 @@ package useless.legacyui.gui.screens;
  * on the same color and dye row. {@link #get()} is the single shared instance.
  */
 public final class FlagUiState {
-   private static final FlagUiState INSTANCE = new FlagUiState();
-   private int selectedColor = 0;
-   private int dyeScroll = 0;
-   private int cursorX = 0;
+    private static final FlagUiState INSTANCE = new FlagUiState();
+    private int selectedColor = 0;
+    private int dyeScroll = 0;
+    private int cursorX = 0;
 
-   private FlagUiState() {
-   }
+    private FlagUiState() {}
 
-   public static FlagUiState get() {
-      return INSTANCE;
-   }
+    public static FlagUiState get() {
+        return INSTANCE;
+    }
 
-   public int getSelectedColor() {
-      return this.selectedColor;
-   }
+    public int getSelectedColor() {
+        return this.selectedColor;
+    }
 
-   public void setSelectedColor(int selectedColor) {
-      this.selectedColor = selectedColor;
-   }
+    public void setSelectedColor(int selectedColor) {
+        this.selectedColor = selectedColor;
+    }
 
-   public int getDyeScroll() {
-      return this.dyeScroll;
-   }
+    public int getDyeScroll() {
+        return this.dyeScroll;
+    }
 
-   public void setDyeScroll(int dyeScroll) {
-      this.dyeScroll = dyeScroll;
-   }
+    public void setDyeScroll(int dyeScroll) {
+        this.dyeScroll = dyeScroll;
+    }
 
-   public int getCursorX() {
-      return this.cursorX;
-   }
+    public int getCursorX() {
+        return this.cursorX;
+    }
 
-   public void setCursorX(int cursorX) {
-      this.cursorX = cursorX;
-   }
+    public void setCursorX(int cursorX) {
+        this.cursorX = cursorX;
+    }
 }

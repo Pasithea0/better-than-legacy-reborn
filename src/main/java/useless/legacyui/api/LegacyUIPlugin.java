@@ -11,28 +11,28 @@ import useless.legacyui.sorting.RecipeCategories;
  * {@link #register()} exactly once per game start. No extra guard is needed inside this class.
  */
 public class LegacyUIPlugin implements LegacyUIApi {
-   @Override
-   public String getModId() {
-      return "legacyui";
-   }
+    @Override
+    public String getModId() {
+        return "legacyui";
+    }
 
-   @Override
-   public void register() {
-      CategoryRegistry.addRecipeCategory(RecipeCategories.basicsCategory);
-      CategoryRegistry.addRecipeCategory(RecipeCategories.bricksCategory);
-      CategoryRegistry.addRecipeCategory(RecipeCategories.toolsCategory);
-      CategoryRegistry.addRecipeCategory(RecipeCategories.armourCategory);
-      CategoryRegistry.addRecipeCategory(RecipeCategories.foodCategory);
-      CategoryRegistry.addRecipeCategory(RecipeCategories.redstoneCategory);
-      CategoryRegistry.addRecipeCategory(RecipeCategories.transitCategory);
-      CategoryRegistry.addRecipeCategory(RecipeCategories.miscCategory);
-      CategoryRegistry.addRecipeCategory(RecipeCategories.dyesCategory);
-      CategoryRegistry.addCreativeCategory(CreativeCategories.natural);
-      CategoryRegistry.addCreativeCategory(CreativeCategories.otherBlocks);
-      CategoryRegistry.addCreativeCategory(CreativeCategories.equipment);
-      CategoryRegistry.addCreativeCategory(CreativeCategories.food);
-      CategoryRegistry.addCreativeCategory(CreativeCategories.redstoneTransit);
-      CategoryRegistry.addCreativeCategory(CreativeCategories.misc);
-      CategoryRegistry.addCreativeCategory(CreativeCategories.modded);
-   }
+    @Override
+    public void register() {
+        CategoryRegistry.addRecipeCategory(RecipeCategories.basicsCategory);
+        CategoryRegistry.addRecipeCategory(RecipeCategories.bricksCategory);
+        CategoryRegistry.addRecipeCategory(RecipeCategories.toolsCategory);
+        CategoryRegistry.addRecipeCategory(RecipeCategories.armourCategory);
+        CategoryRegistry.addRecipeCategory(RecipeCategories.foodCategory);
+        CategoryRegistry.addRecipeCategory(RecipeCategories.redstoneCategory);
+        CategoryRegistry.addRecipeCategory(RecipeCategories.transitCategory);
+        CategoryRegistry.addRecipeCategory(RecipeCategories.miscCategory);
+        CategoryRegistry.addRecipeCategory(RecipeCategories.dyesCategory);
+        CategoryRegistry.addCreativeCategory(CreativeCategories.natural);
+        CategoryRegistry.addCreativeCategory(CreativeCategories.otherBlocks);
+        CategoryRegistry.addCreativeCategory(CreativeCategories.equipment);
+        CategoryRegistry.addCreativeCategory(CreativeCategories.food);
+        CategoryRegistry.addCreativeCategory(CreativeCategories.redstoneTransit);
+        CategoryRegistry.addCreativeCategory(CreativeCategories.misc);
+        CategoryRegistry.addCreativeCategory(CreativeCategories.modded);
+    }
 }

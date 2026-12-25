@@ -9,57 +9,56 @@ package useless.legacyui.gui.screens;
  * and writes them while the screen is open. {@link #get()} is the single shared instance.
  */
 public final class CraftingUiState {
-   private static final CraftingUiState INSTANCE = new CraftingUiState();
-   private int tab = 0;
-   private int slot = 0;
-   private int scroll = 0;
-   private int rowOffset = 0;
-   private boolean showCraftDisplay = false;
+    private static final CraftingUiState INSTANCE = new CraftingUiState();
+    private int tab = 0;
+    private int slot = 0;
+    private int scroll = 0;
+    private int rowOffset = 0;
+    private boolean showCraftDisplay = false;
 
-   private CraftingUiState() {
-   }
+    private CraftingUiState() {}
 
-   public static CraftingUiState get() {
-      return INSTANCE;
-   }
+    public static CraftingUiState get() {
+        return INSTANCE;
+    }
 
-   public int getTab() {
-      return this.tab;
-   }
+    public int getTab() {
+        return this.tab;
+    }
 
-   public void setTab(int tab) {
-      this.tab = tab;
-   }
+    public void setTab(int tab) {
+        this.tab = tab;
+    }
 
-   public int getSlot() {
-      return this.slot;
-   }
+    public int getSlot() {
+        return this.slot;
+    }
 
-   public void setSlot(int slot) {
-      this.slot = slot;
-   }
+    public void setSlot(int slot) {
+        this.slot = slot;
+    }
 
-   public int getScroll() {
-      return this.scroll;
-   }
+    public int getScroll() {
+        return this.scroll;
+    }
 
-   public void setScroll(int scroll) {
-      this.scroll = scroll;
-   }
+    public void setScroll(int scroll) {
+        this.scroll = scroll;
+    }
 
-   public int getRowOffset() {
-      return this.rowOffset;
-   }
+    public int getRowOffset() {
+        return this.rowOffset;
+    }
 
-   public void setRowOffset(int rowOffset) {
-      this.rowOffset = rowOffset;
-   }
+    public void setRowOffset(int rowOffset) {
+        this.rowOffset = rowOffset;
+    }
 
-   public boolean isShowCraftDisplay() {
-      return this.showCraftDisplay;
-   }
+    public boolean isShowCraftDisplay() {
+        return this.showCraftDisplay;
+    }
 
-   public void setShowCraftDisplay(boolean showCraftDisplay) {
-      this.showCraftDisplay = showCraftDisplay;
-   }
+    public void setShowCraftDisplay(boolean showCraftDisplay) {
+        this.showCraftDisplay = showCraftDisplay;
+    }
 }

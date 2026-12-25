@@ -9,7 +9,7 @@ package useless.legacyui.api;
  * from {@code register()} is present when categories are resolved.
  */
 public interface LegacyUIApi {
-   String getModId();
+    String getModId();
 
-   void register();
+    void register();
 }

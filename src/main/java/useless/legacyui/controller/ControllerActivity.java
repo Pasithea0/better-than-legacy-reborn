@@ -9,50 +9,50 @@ import net.minecraft.client.input.controller.ControllerInput;
  *
  * <p>Remembers the last pressed controller button and whether the keyboard has been used at all.
  * The duplicate-input and controller-mode mixins read this to drop the key/mouse events a mapped
- * controller button generates, and to keep the controller highlights up while it is the active device.</p>
+ * controller button generates, and to keep the controller highlights up while it is the active
+ * device.
  */
 public final class ControllerActivity {
-   public static final int DUPLICATE_WINDOW = 400;
-   private static long lastButtonTime = 0L;
-   private static boolean keyboardUsed = false;
+    public static final int DUPLICATE_WINDOW = 400;
+    private static long lastButtonTime = 0L;
+    private static boolean keyboardUsed = false;
 
-   private ControllerActivity() {
-   }
+    private ControllerActivity() {}
 
-   public static void update(ControllerInput controller) {
-      if (controller != null) {
-         for (Button button : controller.buttons) {
-            if (button.isPressed()) {
-               lastButtonTime = System.currentTimeMillis();
-               return;
+    public static void update(ControllerInput controller) {
+        if (controller != null) {
+            for (Button button : controller.buttons) {
+                if (button.isPressed()) {
+                    lastButtonTime = System.currentTimeMillis();
+                    return;
+                }
             }
-         }
-      }
-   }
+        }
+    }
 
-   public static void markActive() {
-      lastButtonTime = System.currentTimeMillis();
-   }
+    public static void markActive() {
+        lastButtonTime = System.currentTimeMillis();
+    }
 
-   public static void markKeyboardUsed() {
-      keyboardUsed = true;
-   }
+    public static void markKeyboardUsed() {
+        keyboardUsed = true;
+    }
 
-   public static boolean isStartupControllerMode() {
-      if (!keyboardUsed && InputHandler.controllers != null) {
-         for (ControllerInput controller : InputHandler.controllers) {
-            if (controller != null) {
-               return true;
+    public static boolean isStartupControllerMode() {
+        if (!keyboardUsed && InputHandler.controllers != null) {
+            for (ControllerInput controller : InputHandler.controllers) {
+                if (controller != null) {
+                    return true;
+                }
             }
-         }
 
-         return false;
-      } else {
-         return false;
-      }
-   }
+            return false;
+        } else {
+            return false;
+        }
+    }
 
-   public static boolean isRecent() {
-      return System.currentTimeMillis() - lastButtonTime < DUPLICATE_WINDOW;
-   }
+    public static boolean isRecent() {
+        return System.currentTimeMillis() - lastButtonTime < DUPLICATE_WINDOW;
+    }
 }

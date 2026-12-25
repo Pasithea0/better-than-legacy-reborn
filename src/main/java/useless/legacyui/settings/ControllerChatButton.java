@@ -6,15 +6,15 @@ import net.minecraft.core.util.helper.ITranslatable;
 
 /**
  * Controller buttons that can be bound to opening chat.
- * <p>
- * BTA has no controller path to chat at all, and every controller button already has an
- * in game action (see Minecraft.handleControllerInput), so this option is OFF by default
- * and the chosen button has to have its press cancelled for the frame chat opens, or its
- * default action would fire as well.
- * <p>
- * The display string is resolved by OptionEnum as "options.legacyui.controllerChatButton"
- * plus the lower case constant name, which is why this implements ITranslatable the same
- * way ControllerType does.
+ *
+ * <p>BTA has no controller path to chat at all, and every controller button already has an in game
+ * action (see Minecraft.handleControllerInput), so this option is OFF by default and the chosen
+ * button has to have its press cancelled for the frame chat opens, or its default action would fire
+ * as well.
+ *
+ * <p>The display string is resolved by OptionEnum as "options.legacyui.controllerChatButton" plus
+ * the lower case constant name, which is why this implements ITranslatable the same way
+ * ControllerType does.
  */
 public enum ControllerChatButton implements ITranslatable {
     OFF,
@@ -38,8 +38,8 @@ public enum ControllerChatButton implements ITranslatable {
     }
 
     /**
-     * Returns the controller button this option is bound to, or null when the option is OFF
-     * or no controller is connected.
+     * Returns the controller button this option is bound to, or null when the option is OFF or no
+     * controller is connected.
      */
     public IButton getButton(ControllerInput controller) {
         if (controller == null) {
