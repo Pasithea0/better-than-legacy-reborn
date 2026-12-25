@@ -167,7 +167,7 @@ public class SoundEngineNonPositionalMixin {
                 reflectionFailed = true;
                 LegacyUI.LOGGER.warn(
                         "Could not read sound listener position, non-positional sounds stay at the"
-                            + " world origin",
+                                + " world origin",
                         var5);
                 return fallback;
             }

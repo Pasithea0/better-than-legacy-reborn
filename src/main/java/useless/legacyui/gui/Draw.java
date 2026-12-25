@@ -117,7 +117,15 @@ public final class Draw {
         double right = u + uWidth - (double) corner;
         double bottom = v + vHeight - (double) corner;
         drawTexturedStretched(
-                gui, (double) x, (double) y, (double) c, (double) c, u, v, (double) c, (double) c,
+                gui,
+                (double) x,
+                (double) y,
+                (double) c,
+                (double) c,
+                u,
+                v,
+                (double) c,
+                (double) c,
                 scale);
         drawTexturedStretched(
                 gui,

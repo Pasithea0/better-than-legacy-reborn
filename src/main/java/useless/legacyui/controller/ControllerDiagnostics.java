@@ -200,7 +200,7 @@ public final class ControllerDiagnostics {
                 } else {
                     LegacyUI.LOGGER.info(
                             "{}no controller bound at world start, no pads present."
-                                + " selectedController={}",
+                                    + " selectedController={}",
                             PREFIX,
                             quote(selected));
                 }
@@ -260,7 +260,7 @@ public final class ControllerDiagnostics {
             lastFailureTime = now;
             LegacyUI.LOGGER.error(
                     "{}ControllerInput.update() threw {} - BTA is about to disable controller input"
-                        + " for this session.{} state: {}",
+                            + " for this session.{} state: {}",
                     PREFIX,
                     thrown,
                     repeat,

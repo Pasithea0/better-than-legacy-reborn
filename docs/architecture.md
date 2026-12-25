@@ -29,6 +29,7 @@ useless/legacyui/
   input/                    ControllerMapping: physical button to key binding translation
   mixins/                   every mixin, grouped by the area it touches
     accessors/              @Accessor/@Invoker interfaces only
+    vanilla/                dark-mode and label-colour patches for vanilla container screens
     components/             HUD component mixins
     console/                mixins that power the console screens
     gui/                    screen and HUD mixins that are not console specific
@@ -66,11 +67,10 @@ useless/legacyui/
 - `GuiConsolePanelScreen` (~800 lines) is still the largest class: it is the base of every console
   screen and carries list layout, scrolling, dialog and input at once.
 - `LegacySettings` registers ~60 options in one class. They are grouped by comment, not by feature.
-- A few reflective lookups remain where no accessor exists yet: `SoundEngineNonPositionalMixin`,
-  `GuiLegacyIntro` (SoundEngine via reflection) and `ConsoleNavigator` (field scan for text fields).
+- Three reflective lookups remain, and one of them has to: paulscode's `SoundSystem` is only inside the
+  runtime client jar, never on the compile classpath, so `SoundEngineNonPositionalMixin` and
+  `GuiLegacyIntro` reach it through `SoundEngine.getSoundSystem()`. `ConsoleNavigator` still scans
+  fields for text fields and could use accessors.
 - `drawingPaperDoll`, `Draw.blockAlpha` and `GuiLegacyCreative.container` are still mutable statics.
-- `gui/slots/IHighlightable`, `gui/slots/IResizable`, `gui/console/ISelfNavigatingScreen` and
-  `gui/console/IConsoleScreenOptions` still carry the `I` prefix.
-- The `modmodules` package name predates the `compat` convention.
 - There are no automated tests. The gate is `./gradlew build` plus a dev-client launch that must
   reach the main menu without mixin apply failures.

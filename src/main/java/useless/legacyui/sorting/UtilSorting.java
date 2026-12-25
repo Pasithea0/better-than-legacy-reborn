@@ -148,7 +148,7 @@ public class UtilSorting {
                 ItemStack firstOut = (ItemStack) recipes.get(0).getOutput();
                 LegacyUI.LOGGER.info(
                         "[tierSort] group of {} recipes, only {} tiered (key of first item: '{}'),"
-                            + " skipping reorder",
+                                + " skipping reorder",
                         new Object[] {
                             recipes.size(), tieredIndices.size(), firstOut.getItem().getKey()
                         });
