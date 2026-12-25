@@ -1,6 +1,8 @@
 package useless.legacyui.api;
 
-import useless.legacyui.sorting.LegacyCategoryManager;
+import useless.legacyui.sorting.CategoryRegistry;
+import useless.legacyui.sorting.CreativeCategories;
+import useless.legacyui.sorting.RecipeCategories;
 
 /**
  * Built-in Legacy UI addon: registers the mod's own recipe and creative category builders.
@@ -16,21 +18,21 @@ public class LegacyUIPlugin implements LegacyUIApi {
 
    @Override
    public void register() {
-      LegacyCategoryManager.recipeCategoryBuilders.add(LegacyCategoryManager.recipeBasics.category);
-      LegacyCategoryManager.recipeCategoryBuilders.add(LegacyCategoryManager.recipeBricks.category);
-      LegacyCategoryManager.recipeCategoryBuilders.add(LegacyCategoryManager.recipeTools.category);
-      LegacyCategoryManager.recipeCategoryBuilders.add(LegacyCategoryManager.recipeArmour.category);
-      LegacyCategoryManager.recipeCategoryBuilders.add(LegacyCategoryManager.recipeFood.category);
-      LegacyCategoryManager.recipeCategoryBuilders.add(LegacyCategoryManager.recipeRedstone.category);
-      LegacyCategoryManager.recipeCategoryBuilders.add(LegacyCategoryManager.recipeTransit.category);
-      LegacyCategoryManager.recipeCategoryBuilders.add(LegacyCategoryManager.recipeMisc.category);
-      LegacyCategoryManager.recipeCategoryBuilders.add(LegacyCategoryManager.recipeDyes.category);
-      LegacyCategoryManager.creativeCategoriesBuilders.add(LegacyCategoryManager.creative.natural);
-      LegacyCategoryManager.creativeCategoriesBuilders.add(LegacyCategoryManager.creative.otherBlocks);
-      LegacyCategoryManager.creativeCategoriesBuilders.add(LegacyCategoryManager.creative.equipment);
-      LegacyCategoryManager.creativeCategoriesBuilders.add(LegacyCategoryManager.creative.food);
-      LegacyCategoryManager.creativeCategoriesBuilders.add(LegacyCategoryManager.creative.redstoneTransit);
-      LegacyCategoryManager.creativeCategoriesBuilders.add(LegacyCategoryManager.creative.misc);
-      LegacyCategoryManager.creativeCategoriesBuilders.add(LegacyCategoryManager.creative.modded);
+      CategoryRegistry.addRecipeCategory(RecipeCategories.basicsCategory);
+      CategoryRegistry.addRecipeCategory(RecipeCategories.bricksCategory);
+      CategoryRegistry.addRecipeCategory(RecipeCategories.toolsCategory);
+      CategoryRegistry.addRecipeCategory(RecipeCategories.armourCategory);
+      CategoryRegistry.addRecipeCategory(RecipeCategories.foodCategory);
+      CategoryRegistry.addRecipeCategory(RecipeCategories.redstoneCategory);
+      CategoryRegistry.addRecipeCategory(RecipeCategories.transitCategory);
+      CategoryRegistry.addRecipeCategory(RecipeCategories.miscCategory);
+      CategoryRegistry.addRecipeCategory(RecipeCategories.dyesCategory);
+      CategoryRegistry.addCreativeCategory(CreativeCategories.natural);
+      CategoryRegistry.addCreativeCategory(CreativeCategories.otherBlocks);
+      CategoryRegistry.addCreativeCategory(CreativeCategories.equipment);
+      CategoryRegistry.addCreativeCategory(CreativeCategories.food);
+      CategoryRegistry.addCreativeCategory(CreativeCategories.redstoneTransit);
+      CategoryRegistry.addCreativeCategory(CreativeCategories.misc);
+      CategoryRegistry.addCreativeCategory(CreativeCategories.modded);
    }
 }

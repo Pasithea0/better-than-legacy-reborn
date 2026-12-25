@@ -30,7 +30,7 @@ import useless.legacyui.gui.slots.SlotNull;
 import useless.legacyui.gui.slots.SlotResizable;
 import useless.legacyui.helper.InventoryHelper;
 import useless.legacyui.settings.LegacySettings;
-import useless.legacyui.sorting.LegacyCategoryManager;
+import useless.legacyui.sorting.CategoryRegistry;
 import useless.legacyui.sorting.recipe.RecipeCategory;
 import useless.legacyui.sorting.recipe.RecipeCost;
 import useless.legacyui.sorting.recipe.RecipeGroup;
@@ -121,7 +121,7 @@ public class LegacyContainerCrafting extends MenuAbstract {
 
    public void updateDisplayGroups(Player player) {
       boolean isInInventory = this.craftingSize <= 4;
-      RecipeCategory category = LegacyCategoryManager.getRecipeCategories().get(GuiLegacyCrafting.currentTab);
+      RecipeCategory category = CategoryRegistry.getRecipeCategories().get(GuiLegacyCrafting.currentTab);
       RecipeEntryCrafting<?, ?> anchorRecipe = null;
       if (category == this.displayCategory && GuiLegacyCrafting.currentSlot < this.displayGroups.length) {
          anchorRecipe = this.displayGroups[GuiLegacyCrafting.currentSlot].getRecipe(GuiLegacyCrafting.currentScroll, isInInventory);
@@ -158,7 +158,7 @@ public class LegacyContainerCrafting extends MenuAbstract {
       int currentSlotId = GuiLegacyCrafting.currentSlot;
       int currentScrollAmount = GuiLegacyCrafting.currentScroll;
       int categoryIndex = GuiLegacyCrafting.currentTab;
-      RecipeCategory category = LegacyCategoryManager.getRecipeCategories().get(categoryIndex);
+      RecipeCategory category = CategoryRegistry.getRecipeCategories().get(categoryIndex);
 
       for (RecipeGroup group : this.displayGroups) {
          LegacyUI.LOGGER.debug("CategoryGroup: " + group.getOutputStack(0, isInInventory).getItem().namespaceID);
