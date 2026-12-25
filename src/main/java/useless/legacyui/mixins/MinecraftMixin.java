@@ -18,7 +18,7 @@ import useless.legacyui.gui.screens.GuiLegacyCrafting;
 import useless.legacyui.gui.screens.GuiLegacyCreative;
 import useless.legacyui.gui.screens.GuiLegacyInventory;
 import useless.legacyui.settings.LegacySettings;
-import useless.legacyui.sorting.LegacyCategoryManager;
+import useless.legacyui.sorting.CategoryRegistry;
 
 @Mixin(
    value = {Minecraft.class},
@@ -77,6 +77,6 @@ public class MinecraftMixin {
    )
    private void startOfGameInit(CallbackInfo ci) {
       FabricLoader.getInstance().getEntrypoints("legacyui", LegacyUIApi.class).forEach(LegacyUIApi::register);
-      LegacyCategoryManager.build();
+      CategoryRegistry.build();
    }
 }

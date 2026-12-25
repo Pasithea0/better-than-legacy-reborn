@@ -29,7 +29,7 @@ import useless.legacyui.helper.InventoryHelper;
 import useless.legacyui.helper.KeyboardHelper;
 import useless.legacyui.helper.RepeatInputHandler;
 import useless.legacyui.settings.LegacySettings;
-import useless.legacyui.sorting.LegacyCategoryManager;
+import useless.legacyui.sorting.CategoryRegistry;
 import useless.legacyui.sorting.recipe.RecipeCategory;
 import useless.legacyui.sorting.recipe.RecipeGroup;
 
@@ -79,7 +79,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       super(new LegacyContainerCrafting(player.inventory, craftingSize));
       this.craftingSize = craftingSize;
       this.player = player;
-      LegacyCategoryManager.craftingType = 0;
+      CategoryRegistry.setCraftingType(0);
       this.init();
    }
 
@@ -87,7 +87,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       super(new LegacyContainerCrafting(player.inventory, player.world, x, y, z, craftingSize));
       this.craftingSize = craftingSize;
       this.player = player;
-      LegacyCategoryManager.craftingType = 0;
+      CategoryRegistry.setCraftingType(0);
       this.init();
    }
 
@@ -191,7 +191,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       }
 
       currentTab = value;
-      int tabAmount = LegacyCategoryManager.getRecipeCategories().size();
+      int tabAmount = CategoryRegistry.getRecipeCategories().size();
       if (currentTab > tabAmount - 1) {
          currentTab -= tabAmount;
       } else if (currentTab < 0) {
@@ -248,19 +248,19 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    }
 
    public void selectType(int type) {
-      if (type != LegacyCategoryManager.craftingType && LegacyCategoryManager.hasPanel(type)) {
-         LegacyCategoryManager.craftingType = type;
+      if (type != CategoryRegistry.getCraftingType() && CategoryRegistry.hasPanel(type)) {
+         CategoryRegistry.setCraftingType(type);
          LegacySounds.focus(true);
          this.init();
       }
    }
 
    public void stepType(int direction) {
-      int type = LegacyCategoryManager.craftingType;
+      int type = CategoryRegistry.getCraftingType();
 
       for (int i = 0; i < 3; i++) {
          type = Math.floorMod(type + direction, 3);
-         if (LegacyCategoryManager.hasPanel(type)) {
+         if (CategoryRegistry.hasPanel(type)) {
             break;
          }
       }
@@ -272,7 +272,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       int slot = 0;
 
       for (int i = 0; i < type; i++) {
-         if (LegacyCategoryManager.hasPanel(i)) {
+         if (CategoryRegistry.hasPanel(i)) {
             slot++;
          }
       }
@@ -284,7 +284,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       int count = 0;
 
       for (int i = 0; i < 3; i++) {
-         if (LegacyCategoryManager.hasPanel(i)) {
+         if (CategoryRegistry.hasPanel(i)) {
             count++;
          }
       }
@@ -342,7 +342,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    }
 
    public RecipeCategory currentCategory() {
-      return LegacyCategoryManager.getRecipeCategories().get(currentTab);
+      return CategoryRegistry.getRecipeCategories().get(currentTab);
    }
 
    public boolean isSmall() {
@@ -359,9 +359,9 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
          this.mc.controllerInput.cursorY = -1000.0;
       }
 
-      LegacyCategoryManager.smallGrid = this.isSmall();
-      if (!LegacyCategoryManager.hasPanel(LegacyCategoryManager.craftingType)) {
-         LegacyCategoryManager.craftingType = 0;
+      CategoryRegistry.setSmallGrid(this.isSmall());
+      if (!CategoryRegistry.hasPanel(CategoryRegistry.getCraftingType())) {
+         CategoryRegistry.setCraftingType(0);
       }
 
       tabsPerPage = this.isSmall() ? 7 : 8;
@@ -376,7 +376,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
          this.typeButtons[i] = new ButtonElement(this.buttons.size(), this.GUIx - 26, this.GUIy + 28 + 31 * panelSlot(i), 26, 30, "");
          this.typeButtons[i].mute();
          this.typeButtons[i].visible = false;
-         this.typeButtons[i].enabled = LegacyCategoryManager.hasPanel(i);
+         this.typeButtons[i].enabled = CategoryRegistry.hasPanel(i);
          this.buttons.add(this.typeButtons[i]);
       }
 
@@ -411,10 +411,10 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       this.craftingButton.mute();
       this.buttons.add(this.craftingButton);
       this.nextPageButton = new ButtonElement(this.buttons.size() + 1, this.GUIx + this.windowWidth + 2, this.GUIy + 4, 20, 20, ">");
-      this.nextPageButton.visible = !this.isSinglePanel() && LegacyCategoryManager.getRecipeCategories().size() > tabsPerPage;
+      this.nextPageButton.visible = !this.isSinglePanel() && CategoryRegistry.getRecipeCategories().size() > tabsPerPage;
       this.buttons.add(this.nextPageButton);
       this.lastPageButton = new ButtonElement(this.buttons.size() + 1, this.GUIx - 22, this.GUIy + 4, 20, 20, "<");
-      this.lastPageButton.visible = !this.isSinglePanel() && LegacyCategoryManager.getRecipeCategories().size() > tabsPerPage;
+      this.lastPageButton.visible = !this.isSinglePanel() && CategoryRegistry.getRecipeCategories().size() > tabsPerPage;
       this.buttons.add(this.lastPageButton);
       this.inventoryRegion = new GuiRegion(100, this.GUIx + (this.isSmall() ? 113 : 147), this.GUIy + 93, 116, 75);
       this.craftingRegion = this.isSmall()
@@ -517,7 +517,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       for (int i = 0; i < this.tabButtons.length; i++) {
          this.tabButtons[i].enabled = !this.isSinglePanel()
             && i < tabsPerPage
-            && getPageNumber() * tabsPerPage + i < LegacyCategoryManager.getRecipeCategories().size();
+            && getPageNumber() * tabsPerPage + i < CategoryRegistry.getRecipeCategories().size();
       }
 
       ((LegacyContainerCrafting)this.inventorySlots).setRecipes(this.player, this.mc.statsCounter, showCraftDisplay);
@@ -581,7 +581,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    protected void drawGuiContainerBackgroundLayer(float partialTick) {
       GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
       this.mc.textureManager.loadTexture(LegacySettings.guiTexture(this.texture())).bind();
-      int selectedType = LegacyCategoryManager.craftingType;
+      int selectedType = CategoryRegistry.getCraftingType();
 
       for (int i = 0; i < this.typeButtons.length; i++) {
          if (i != selectedType && this.typeButtons[i].enabled) {
@@ -649,7 +649,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       this.drawStringCenteredNoShadow(this.fontRenderer, craftingString, this.GUIx + (this.isSmall() ? 59 : 73), this.GUIy + 98, LegacySettings.guiTextColor());
       this.drawStringCenteredNoShadow(
          this.fontRenderer,
-         LegacyCategoryManager.getRecipeCategories().get(currentTab).getTranslatedKey(),
+         CategoryRegistry.getRecipeCategories().get(currentTab).getTranslatedKey(),
          this.GUIx + this.windowWidth / 2,
          this.GUIy + 35,
          LegacySettings.guiTextColor()
@@ -659,19 +659,19 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       this.drawSelectionCursorBackground();
       this.drawTypeIcons();
       int iconAmountToDraw = Math.min(
-         LegacyCategoryManager.getRecipeCategories().size() - getPageNumber() * tabsPerPage, this.isSinglePanel() ? 1 : tabsPerPage
+         CategoryRegistry.getRecipeCategories().size() - getPageNumber() * tabsPerPage, this.isSinglePanel() ? 1 : tabsPerPage
       );
 
       for (int ix = 0; ix < iconAmountToDraw; ix++) {
          boolean isSelected = currentTab % tabsPerPage == ix;
          if (isSelected) {
-            RecipeCategory category = LegacyCategoryManager.getRecipeCategories().get(getPageNumber() * tabsPerPage + ix);
+            RecipeCategory category = CategoryRegistry.getRecipeCategories().get(getPageNumber() * tabsPerPage + ix);
             double size = (double)(24.0F - category.iconShrink);
             double x0 = (double)this.GUIx + 5.5 + (double)(34 * ix) + (double)(category.iconShrink / 2.0F);
             double y0 = (double)((float)(this.GUIy + 2) + category.iconShrink / 2.0F);
             this.drawTabIcon(category, x0, y0, size);
          } else {
-            RecipeCategory category = LegacyCategoryManager.getRecipeCategories().get(getPageNumber() * tabsPerPage + ix);
+            RecipeCategory category = CategoryRegistry.getRecipeCategories().get(getPageNumber() * tabsPerPage + ix);
             double size = (double)(24.0F - category.iconShrink);
             double x0 = (double)this.GUIx + 5.5 + (double)(34 * ix) + (double)(category.iconShrink / 2.0F);
             double y0 = (double)((float)(this.GUIy + 2) + category.iconShrink / 2.0F);
@@ -699,7 +699,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    }
 
    private boolean isSinglePanel() {
-      return LegacyCategoryManager.craftingType != 0;
+      return CategoryRegistry.getCraftingType() != 0;
    }
 
    private void drawTypeIcons() {
@@ -854,7 +854,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    }
 
    public void selectPage(int pageNumber) {
-      int lastPage = (LegacyCategoryManager.getRecipeCategories().size() - 1) / tabsPerPage;
+      int lastPage = (CategoryRegistry.getRecipeCategories().size() - 1) / tabsPerPage;
       int desiredPage = pageNumber;
       if (pageNumber < 0) {
          desiredPage = lastPage;

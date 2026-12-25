@@ -24,7 +24,7 @@ import useless.legacyui.gui.elements.GuiRegion;
 import useless.legacyui.helper.KeyboardHelper;
 import useless.legacyui.helper.RepeatInputHandler;
 import useless.legacyui.settings.LegacySettings;
-import useless.legacyui.sorting.LegacyCategoryManager;
+import useless.legacyui.sorting.CategoryRegistry;
 
 public class GuiLegacyCreative extends ScreenInventory implements IGuiController {
    private final Player player;
@@ -72,7 +72,7 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
       }
 
       currentTab = value;
-      int tabAmount = LegacyCategoryManager.getCreativeCategories().size();
+      int tabAmount = CategoryRegistry.getCreativeCategories().size();
       if (currentTab > tabAmount - 1) {
          currentTab -= tabAmount;
       } else if (currentTab < 0) {
@@ -177,7 +177,7 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
 
    public void setContainerSlots() {
       for (int i = 0; i < this.tabButtons.length; i++) {
-         this.tabButtons[i].enabled = getPageNumber() * 8 + i < LegacyCategoryManager.getCreativeCategories().size();
+         this.tabButtons[i].enabled = getPageNumber() * 8 + i < CategoryRegistry.getCreativeCategories().size();
       }
 
       container.setSlots();
@@ -214,10 +214,10 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
       this.craftButton.visible = false;
       this.buttons.add(this.craftButton);
       this.nextPageButton = new ButtonElement(this.buttons.size() + 1, this.GUIx + this.xSize + 2, this.GUIy + 4, 20, 20, ">");
-      this.nextPageButton.visible = LegacyCategoryManager.getCreativeCategories().size() > 8;
+      this.nextPageButton.visible = CategoryRegistry.getCreativeCategories().size() > 8;
       this.buttons.add(this.nextPageButton);
       this.lastPageButton = new ButtonElement(this.buttons.size() + 1, this.GUIx - 22, this.GUIy + 4, 20, 20, "<");
-      this.lastPageButton.visible = LegacyCategoryManager.getCreativeCategories().size() > 8;
+      this.lastPageButton.visible = CategoryRegistry.getCreativeCategories().size() > 8;
       this.buttons.add(this.lastPageButton);
       I18n translator = I18n.getInstance();
       this.prompts.clear();
@@ -341,26 +341,26 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
          15.0,
          0.001953125
       );
-      int iconAmountToDraw = Math.min(LegacyCategoryManager.getCreativeCategories().size() - getPageNumber() * 8, 8);
+      int iconAmountToDraw = Math.min(CategoryRegistry.getCreativeCategories().size() - getPageNumber() * 8, 8);
 
       for (int i = 0; i < iconAmountToDraw; i++) {
          boolean isSelected = currentTab % 8 == i;
          if (isSelected) {
             double x0 = (double)(this.GUIx + 3 + 34 * i);
             double y0 = (double)(this.GUIy - 1);
-            IconCoordinate coordinate = LegacyCategoryManager.getCreativeCategories().get(getPageNumber() * 8 + i).iconCoordinate;
+            IconCoordinate coordinate = CategoryRegistry.getCreativeCategories().get(getPageNumber() * 8 + i).iconCoordinate;
             this.drawIconTextureDouble(x0, y0, x0 + 28.8F, y0 + 28.8F, 0.0, 0.0, (double)coordinate.width, (double)coordinate.height, coordinate);
          } else {
             double x0 = (double)this.GUIx + 5.5 + (double)(34 * i);
             double y0 = (double)(this.GUIy + 2);
-            IconCoordinate coordinate = LegacyCategoryManager.getCreativeCategories().get(getPageNumber() * 8 + i).iconCoordinate;
+            IconCoordinate coordinate = CategoryRegistry.getCreativeCategories().get(getPageNumber() * 8 + i).iconCoordinate;
             this.drawIconTextureDouble(x0, y0, x0 + 24.0, y0 + 24.0, 0.0, 0.0, (double)coordinate.width, (double)coordinate.height, coordinate);
          }
       }
 
       this.drawStringCenteredNoShadow(
          this.fontRenderer,
-         LegacyCategoryManager.getCreativeCategories().get(currentTab).getTranslatedKey(),
+         CategoryRegistry.getCreativeCategories().get(currentTab).getTranslatedKey(),
          this.GUIx + this.xSize / 2,
          this.GUIy + 32,
          LegacySettings.guiTextColor()
@@ -428,10 +428,10 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
    public void selectPage(int pageNumber) {
       int desiredPage = pageNumber;
       if (pageNumber < 0) {
-         desiredPage = LegacyCategoryManager.getCreativeCategories().size() / 8;
+         desiredPage = CategoryRegistry.getCreativeCategories().size() / 8;
       }
 
-      if (desiredPage > LegacyCategoryManager.getCreativeCategories().size() / 8) {
+      if (desiredPage > CategoryRegistry.getCreativeCategories().size() / 8) {
          desiredPage = 0;
       }
 
