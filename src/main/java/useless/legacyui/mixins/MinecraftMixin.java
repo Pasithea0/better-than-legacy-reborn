@@ -61,13 +61,13 @@ public class MinecraftMixin {
                                     "Lnet/minecraft/client/Minecraft;displayScreen(Lnet/minecraft/client/gui/Screen;)V",
                             ordinal = 0))
     private void xToCraft(Minecraft minecraft, Screen guiscreen) {
+        // BTA opens the inventory on either X or Y. On console editions X is the crafting
+        // table and Y is the inventory, so in survival X is redirected to the legacy
+        // crafting screen and Y falls through to the inventory the game already asked for.
+        // In creative both buttons fall through, so they open the creative inventory.
         boolean creative = minecraft.thePlayer.getGamemode() == Gamemodes.CREATIVE;
         if (minecraft.controllerInput.buttonX.pressedThisFrame() && !creative) {
             minecraft.displayScreen(new GuiLegacyCrafting(minecraft.thePlayer, 4));
-        } else if (minecraft.controllerInput.buttonY.pressedThisFrame()
-                && creative
-                && (Boolean) LegacySettings.ENABLE_LEGACY_INVENTORY_SURVIVAL.value) {
-            minecraft.displayScreen(new GuiLegacyInventory(minecraft.thePlayer));
         } else {
             minecraft.displayScreen(guiscreen);
         }
