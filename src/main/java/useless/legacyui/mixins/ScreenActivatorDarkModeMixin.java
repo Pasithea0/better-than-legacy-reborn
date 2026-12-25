@@ -4,7 +4,7 @@ import net.minecraft.client.gui.container.ScreenActivator;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import useless.legacyui.settings.LegacySettings;
+import useless.legacyui.gui.LegacyTheme;
 
 @Mixin(
    value = {ScreenActivator.class},
@@ -19,6 +19,6 @@ public class ScreenActivatorDarkModeMixin {
       )
    )
    private String legacyui$darkModeActivatorTexture(String name) {
-      return (Boolean)LegacySettings.ENABLE_LEGACY_DARK_MODE.value ? "/assets/legacyui/textures/gui/vanilla_dark/activator.png" : name;
+      return LegacyTheme.darkMode() ? LegacyTheme.darkGuiTexture("activator") : name;
    }
 }
