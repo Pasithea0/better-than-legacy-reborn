@@ -20,7 +20,7 @@ switch (OperatingSystem.current()) {
 }
 
 group = project.mod_group
-archivesBaseName = project.mod_name
+archivesBaseName = project.mod_jar_name
 version = project.mod_version
 
 loom {
