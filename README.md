@@ -57,13 +57,14 @@ On Windows use `gradlew.bat build`. The mod jar ends up in `build/libs`.
 
 ## Releasing
 
-1. Bump `mod_version` in `gradle.properties` and commit it to `main`.
-2. Pushing to `main` rewrites the draft release with everything since the last tag.
-3. Open the draft and set its tag to the full version, `v2.1.2-8.0.1`, not `v2.1.2`. The drafter
-   cannot work out the BTA suffix on its own.
-4. Publish the draft. `release.yml` checks the tag against `mod_version`, builds, and attaches
-   `TU-BTA-<version>.jar`, the sources jar and `sha256sums.txt`, then reads the release back to
-   confirm the assets are there.
+1. Pushing to `main` rewrites the draft release with everything since the last tag. Edit its
+   notes if you want to.
+2. Publish the draft, tagged `v2.2.0`. That is the whole release.
+
+`release.yml` takes the version from the tag, writes `mod_version=2.2.0-8.0.1` into
+`gradle.properties` (the BTA version comes from `bta_version`, so it never has to be typed into a
+tag), builds, attaches `TU-BTA-<version>.jar`, the sources jar and `sha256sums.txt`, reads the
+release back to confirm the assets landed, and commits the version bump to `main`.
 
 To rebuild a release's jars (for example after a failed run), run the **Release** workflow by hand
 with that tag as the input.

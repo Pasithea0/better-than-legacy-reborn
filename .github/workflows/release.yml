@@ -1,18 +1,14 @@
 # Builds the mod and attaches the jars to a GitHub Release.
 #
-# Runs on one event: a published release. Publishing the draft from release-draft.yml creates
-# the tag, this checks that tag out, builds, and uploads. Ordinary pushes to main build nothing
-# here -- build.yml already compiles every push, and a mod jar per commit is noise nobody
-# downloads.
+# The tag is the version, and it is all you set. Publish a draft release tagged v2.2.0 and this
+# reads the tag, writes mod_version into gradle.properties as <tag>-<bta_version>, builds,
+# uploads the jar plus a sources jar and checksums, reads the release back to confirm the
+# assets are there, then commits that mod_version to the default branch so the next local
+# build starts from what was released.
 #
 # workflow_dispatch is the manual door: give it a tag to rebuild that release's jars and
-# replace them (recovering from a failed release build), or leave it empty to build main and
-# download the jar from the run's artifacts without touching any release.
-#
-# The tag is the source of truth for the version, and gradle.properties is the source of truth
-# for the artefact. They are compared before building: a release tagged v2.1.2-8.0.1 whose
-# gradle.properties still says 2.1.1-8.0.1 fails here rather than shipping a jar that reports
-# the wrong version in the mod list.
+# replace them (recovering from a failed release build), or leave it empty to build the
+# default branch and download the jar from the run's artifacts without touching any release.
 
 name: Release
 
@@ -23,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing release tag to rebuild and re-attach (empty builds main)'
+        description: 'Existing release tag to rebuild and re-attach (empty builds the default branch)'
         required: false
         type: string
 
@@ -42,6 +38,8 @@ jobs:
   release:
     name: Build and attach jars
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.full }}
     steps:
       - name: checkout ${{ github.event.release.tag_name || inputs.tag || 'main' }}
         uses: actions/checkout@v6
@@ -61,22 +59,29 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
-      # A tag and a gradle.properties that disagree mean someone published the draft without
-      # bumping mod_version, or bumped it after tagging. Either way the jar would be
-      # mislabelled, so stop before the build.
-      - name: check tag against mod_version
+      # Tags are plain semver (v2.2.0). The BTA version is not part of the tag; it comes from
+      # bta_version in gradle.properties and is appended here, so a mod that is only ever
+      # tagged v2.2.0 still ships as 2.2.0-8.0.1 in the mod list.
+      - name: version from tag
+        id: version
         if: ${{ github.event.release.tag_name || inputs.tag }}
         env:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           set -euo pipefail
-          declared="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
-          tagged="${TAG#v}"
-          echo "tag=${TAG} gradle.properties mod_version=${declared}"
-          if [ "${tagged}" != "${declared}" ]; then
-            echo "::error file=gradle.properties::release tag ${TAG} does not match mod_version=${declared}. Bump gradle.properties and re-tag, or correct the draft."
+          version="${TAG#v}"
+          if ! printf '%s' "${version}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::release tag ${TAG} is not vMAJOR.MINOR.PATCH"
             exit 1
           fi
+          bta="$(sed -n 's/^bta_version *= *//p' gradle.properties | tr -d '\r')"
+          full="${version}"
+          [ -n "${bta}" ] && full="${version}-${bta}"
+          # Keep whatever spacing the file already uses around the '='.
+          sep="$(sed -n 's/^mod_version\([[:space:]]*=[[:space:]]*\).*/\1/p' gradle.properties | head -1)"
+          sed -i -E "s/^mod_version[[:space:]]*=.*/mod_version${sep:-=}${full}/" gradle.properties
+          grep -n '^mod_version' gradle.properties
+          echo "full=${full}" >> "$GITHUB_OUTPUT"
 
       - name: build
         run: ./gradlew build --stacktrace --console=plain
@@ -85,17 +90,22 @@ jobs:
         id: collect
         run: |
           set -euo pipefail
-          version="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
-          jar="build/libs/TU-BTA-${version}.jar"
-          sources="build/libs/TU-BTA-${version}-sources.jar"
+          version="$(sed -n 's/^mod_version *= *//p' gradle.properties | tr -d '\r')"
+          name="$(sed -n 's/^mod_jar_name *= *//p' gradle.properties | tr -d '\r')"
+          # mod_jar_name exists where the jar name and the maven artifact differ.
+          if [ -z "${name}" ]; then
+            name="$(sed -n 's/^mod_name *= *//p' gradle.properties | tr -d '\r')"
+          fi
+          jar="build/libs/${name}-${version}.jar"
+          sources="build/libs/${name}-${version}-sources.jar"
           test -f "${jar}" || { echo "::error::missing ${jar}"; ls -l build/libs; exit 1; }
           # Same directory as the jars so the checksums travel with them.
-          ( cd build/libs && sha256sum "TU-BTA-${version}.jar" > sha256sums.txt )
+          ( cd build/libs && sha256sum "${name}-${version}.jar" > sha256sums.txt )
           if [ -f "${sources}" ]; then
-            ( cd build/libs && sha256sum "TU-BTA-${version}-sources.jar" >> sha256sums.txt )
+            ( cd build/libs && sha256sum "${name}-${version}-sources.jar" >> sha256sums.txt )
           fi
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "jar=${jar}" >> "$GITHUB_OUTPUT"
           cat build/libs/sha256sums.txt
 
       # Manual runs without a tag stop here: the jar is on the run, which is all a test build
@@ -104,7 +114,7 @@ jobs:
         if: ${{ !github.event.release.tag_name && !inputs.tag }}
         uses: actions/upload-artifact@v6
         with:
-          name: TU-BTA-${{ steps.collect.outputs.version }}
+          name: ${{ steps.collect.outputs.name }}-${{ steps.collect.outputs.version }}
           path: |
             build/libs/*.jar
             build/libs/sha256sums.txt
@@ -114,15 +124,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          JAR: build/libs/${{ steps.collect.outputs.name }}-${{ steps.collect.outputs.version }}.jar
+          SOURCES: build/libs/${{ steps.collect.outputs.name }}-${{ steps.collect.outputs.version }}-sources.jar
         run: |
           set -euo pipefail
-          gh release upload "${TAG}" \
-            "build/libs/TU-BTA-${{ steps.collect.outputs.version }}.jar" \
-            "build/libs/sha256sums.txt" \
-            --clobber
+          gh release upload "${TAG}" "${JAR}" build/libs/sha256sums.txt --clobber
           # Sources jar is a convenience for addon authors; a release without it is still fine.
-          if [ -f "build/libs/TU-BTA-${{ steps.collect.outputs.version }}-sources.jar" ]; then
-            gh release upload "${TAG}" "build/libs/TU-BTA-${{ steps.collect.outputs.version }}-sources.jar" --clobber
+          if [ -f "${SOURCES}" ]; then
+            gh release upload "${TAG}" "${SOURCES}" --clobber
           fi
 
       # An upload that reported success is not proof the asset list is what a downloader will
@@ -132,10 +141,46 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
-          JAR_NAME: TU-BTA-${{ steps.collect.outputs.version }}.jar
+          JAR_NAME: ${{ steps.collect.outputs.name }}-${{ steps.collect.outputs.version }}.jar
         run: |
           set -euo pipefail
           gh release view "${TAG}" --json tagName,isDraft,assets \
             --jq '"\(.tagName) (draft: \(.isDraft)): " + ([.assets[] | "\(.name) \(.size)B"] | join(", "))'
           gh release view "${TAG}" --json assets --jq '.assets[].name' | grep -Fxq "${JAR_NAME}" \
             || { echo "::error::jar ${JAR_NAME} missing from release ${TAG}"; exit 1; }
+
+  # Keeps the repository in step with the release. The build above had mod_version rewritten in
+  # its working tree only; this writes the same value to the branch so checking out main and
+  # running ./gradlew build gives you what was released. A failure here is reported but does
+  # not undo a release whose jars are already attached.
+  record-version:
+    name: Record mod_version on ${{ github.event.repository.default_branch }}
+    needs: release
+    if: ${{ (github.event.release.tag_name || inputs.tag) && needs.release.outputs.version }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout ${{ github.event.repository.default_branch }}
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: set mod_version and commit
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          sep="$(sed -n 's/^mod_version\([[:space:]]*=[[:space:]]*\).*/\1/p' gradle.properties | head -1)"
+          sed -i -E "s/^mod_version[[:space:]]*=.*/mod_version${sep:-=}${VERSION}/" gradle.properties
+          if git diff --quiet -- gradle.properties; then
+            echo "gradle.properties already at ${VERSION}"
+            exit 0
+          fi
+          git add gradle.properties
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Set mod_version to ${VERSION} [skip ci]"
+          # Another push may have landed while the release built; report that instead of
+          # forcing the branch.
+          git push origin "HEAD:${BRANCH}" \
+            || echo "::warning::could not push the version bump to ${BRANCH}; set mod_version by hand"

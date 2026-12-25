@@ -1,15 +1,13 @@
 # Release Drafter configuration -- https://github.com/release-drafter/release-drafter
 #
 # Every push to main rewrites a single draft release with the PRs and commits since the last
-# release. Publishing that draft is what tags the version and gives release.yml something to
-# attach the jars to; nothing here publishes on its own.
+# release. Publishing that draft is the whole release: release.yml reads the tag as the version,
+# writes mod_version into gradle.properties, builds and attaches the jars, then commits the
+# version back to main. Nothing here publishes on its own.
 #
-# The mod's version embeds the BTA version it targets (`2.1.1-8.0.1`), so the drafter cannot
-# compute a correct tag by itself: its semver resolver has no idea that the `-8.0.1` suffix is
-# part of the scheme, not a prerelease. It therefore proposes `v$RESOLVED_VERSION` as a plain
-# `X.Y.Z` and the maintainer edits the tag to `vX.Y.Z-<bta>` in the draft before publishing.
-# release.yml refuses to upload if the tag and `mod_version` in gradle.properties disagree,
-# so a forgotten edit fails the release instead of shipping a mislabelled jar.
+# Tags are plain semver (`v2.2.0`). The BTA version is not part of the tag -- release.yml appends
+# bta_version from gradle.properties, so the mod still reports `2.2.0-8.0.1` in game without the
+# suffix ever being typed into a tag.
 
 tag-prefix: v
 name-template: 'v$RESOLVED_VERSION'
