@@ -19,7 +19,7 @@
       "useless.legacyui.LegacyUI"
     ],
     "modmenu": [
-      "useless.legacyui.modmodules.ModMenuModule"
+      "useless.legacyui.compat.ModMenuModule"
     ],
     "legacyui": [
       "useless.legacyui.api.LegacyUIPlugin"

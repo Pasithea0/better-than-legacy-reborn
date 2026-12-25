@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import useless.legacyui.gui.slots.IResizable;
+import useless.legacyui.gui.slots.Resizable;
 
 @Mixin(
         value = {ItemDragHandler.class},
@@ -48,8 +48,8 @@ public class ItemDragHandlerMixin extends Gui {
             int y,
             @Local(name = {"slot"}) Slot slot) {
         float renderScale = 1.0F;
-        if (slot instanceof IResizable) {
-            int slotSize = ((IResizable) slot).getWidth();
+        if (slot instanceof Resizable) {
+            int slotSize = ((Resizable) slot).getWidth();
             renderScale = (float) slotSize / 18.0F;
         }
 
@@ -80,8 +80,8 @@ public class ItemDragHandlerMixin extends Gui {
             int argb,
             @Local(name = {"slot"}) Slot slot) {
         int slotSize = 18;
-        if (slot instanceof IResizable) {
-            slotSize = ((IResizable) slot).getWidth();
+        if (slot instanceof Resizable) {
+            slotSize = ((Resizable) slot).getWidth();
         }
 
         this.drawRectWidthHeight(x, y, slotSize - 2, slotSize - 2, argb);

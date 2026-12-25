@@ -1,6 +1,6 @@
-package useless.legacyui.mixins;
+package useless.legacyui.mixins.vanilla;
 
-import net.minecraft.client.gui.container.ScreenContainer;
+import net.minecraft.client.gui.container.ScreenFurnaceBlast;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -9,9 +9,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import useless.legacyui.gui.LegacyTheme;
 
 @Mixin(
-        value = {ScreenContainer.class},
+        value = {ScreenFurnaceBlast.class},
         remap = false)
-public class ScreenContainerDarkModeMixin {
+public class ScreenFurnaceBlastDarkModeMixin {
     @ModifyArg(
             method = {"drawGuiContainerBackgroundLayer(F)V"},
             at =
@@ -19,7 +19,7 @@ public class ScreenContainerDarkModeMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/client/render/TextureManager;loadTexture(Ljava/lang/String;)Lnet/minecraft/client/render/texture/Texture;"))
-    private String legacyui$darkModeContainerTexture(String name) {
-        return LegacyTheme.darkMode() ? LegacyTheme.darkGuiTexture("container") : name;
+    private String legacyui$darkModeBlastFurnaceTexture(String name) {
+        return LegacyTheme.darkMode() ? LegacyTheme.darkGuiTexture("blastfurnace") : name;
     }
 }

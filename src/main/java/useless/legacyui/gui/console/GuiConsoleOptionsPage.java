@@ -81,7 +81,7 @@ public class GuiConsoleOptionsPage extends GuiConsolePanelScreen {
 
     private void openClassicView() {
         ScreenOptions classic = new ScreenOptions(this, this.page);
-        ((IConsoleScreenOptions) classic).legacyui$setClassic();
+        ((ConsoleScreenOptions) classic).legacyui$setClassic();
         this.mc.displayScreen(classic);
     }
 

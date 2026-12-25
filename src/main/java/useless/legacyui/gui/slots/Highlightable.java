@@ -1,6 +1,6 @@
 package useless.legacyui.gui.slots;
 
-public interface IHighlightable {
+public interface Highlightable {
     boolean isHighlighted();
 
     int getHighlightColor();
