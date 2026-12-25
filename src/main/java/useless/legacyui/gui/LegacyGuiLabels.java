@@ -1,8 +1,8 @@
 package useless.legacyui.gui;
 
 import net.minecraft.client.gui.Screen;
+import net.minecraft.client.gui.container.ScreenContainerAbstract;
 import net.minecraft.core.lang.I18n;
-import useless.legacyui.settings.LegacySettings;
 
 /**
  * Shared label drawing for the dark-mode container screen mixins: the title row at the
@@ -17,7 +17,7 @@ public final class LegacyGuiLabels {
       int color = LegacyTheme.textColor();
       screen.drawStringNoShadow(screen.fontRenderer, i18n.translateKey(titleKey), titleX, 6, color);
       screen.drawStringNoShadow(
-         screen.fontRenderer, i18n.translateKey(inventoryKey), 8, LegacySettings.readYSize(screen) - 96 + 2, color
+         screen.fontRenderer, i18n.translateKey(inventoryKey), 8, ((ScreenContainerAbstract)screen).ySize - 96 + 2, color
       );
    }
 }

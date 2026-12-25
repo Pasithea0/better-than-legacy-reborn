@@ -8,10 +8,10 @@ import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.client.render.tessellator.TessellatorGeneral;
 import org.lwjgl.opengl.GL11;
 import useless.legacyui.gui.console.MenuScale;
-import useless.legacyui.gui.screens.options.LegacyPanoramaVersion;
-import useless.legacyui.gui.screens.options.PanoramaSource;
-import useless.legacyui.gui.screens.options.PanoramaTime;
+import useless.legacyui.settings.LegacyPanoramaVersion;
 import useless.legacyui.settings.LegacySettings;
+import useless.legacyui.settings.PanoramaSource;
+import useless.legacyui.settings.PanoramaTime;
 
 /** Owns the panorama/main-menu background: session picking, scrolling and fade state, and the background draw calls. */
 public final class Panorama {
@@ -26,6 +26,16 @@ public final class Panorama {
    private static boolean night = random.nextBoolean();
 
    private Panorama() {
+   }
+
+   /**
+    * Registers the panorama option change hooks. Called once from the mod entrypoint so the settings
+    * package stays free of any GUI dependency.
+    */
+   public static void installPanoramaHooks() {
+      LegacySettings.PANORAMA_SOURCE.addOnChangeCallback((mc, option) -> pickPanorama());
+      LegacySettings.LEGACY_PANORAMA_VERSION.addOnChangeCallback((mc, option) -> pickPanorama());
+      LegacySettings.LEGACY_PANORAMA_TIME.addOnChangeCallback((mc, option) -> pickPanorama());
    }
 
    public static void newPanoramaSession() {
