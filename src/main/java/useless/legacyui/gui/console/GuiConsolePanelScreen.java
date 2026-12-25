@@ -17,7 +17,6 @@ import org.lwjgl.input.Mouse;
 import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
-import useless.legacyui.gui.elements.options.LegacyButtonEntry;
 import useless.legacyui.gui.elements.options.LegacyKeyBindingEntry;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
 import useless.legacyui.gui.elements.options.LegacyTextFieldEntry;
@@ -25,34 +24,20 @@ import useless.legacyui.input.ControllerMapping;
 import useless.legacyui.settings.LegacySettings;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public abstract class GuiConsolePanelScreen extends Screen implements SelfNavigatingScreen {
     protected static final double TEX_SCALE = 0.00390625;
-    private static final int PANEL_CORNER = 6;
-    private static final int TITLE_HEIGHT = 22;
-    private static final int SIDE_PADDING = 12;
-    private static final int TOP_PADDING = 10;
-    private static final int BOTTOM_PADDING = 8;
-    private static final int TAB_HEIGHT = 24;
-    private static final int SELECTED_TAB_HEIGHT = 30;
-    private static final int TOP_MARGIN = 8;
-    private static final int RECESS_PADDING = 4;
-    private static final int REPEAT_INITIAL_DELAY = 350;
-    private static final int REPEAT_DELAY = 100;
-    private static final int DIALOG_MIN_WIDTH = 200;
-    private static final int STANDARD_PANEL_HEIGHT = 196;
     protected final ConsoleEntryList list = new ConsoleEntryList();
     protected final List<GuiButtonPrompt> prompts = new ArrayList<>();
-    private final List<String> tabs = new ArrayList<>();
+    private final ConsoleTabStrip tabs = new ConsoleTabStrip(this);
     protected int currentTab = 0;
     protected int panelX;
     protected int panelY;
     protected int panelWidth;
     protected int panelHeight;
     protected int listAreaHeight;
-    private GuiConsolePanelScreen.Dialog dialog = null;
+    private final ConsoleDialog dialog = new ConsoleDialog(this);
     private boolean aPressedHere = false;
     private LegacyKeyBindingEntry waitingKeyEntry = null;
     private final boolean[] physicalDown = new boolean[ControllerMapping.Physical.values().length];
@@ -104,8 +89,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
     }
 
     protected void setTabs(String... labels) {
-        this.tabs.clear();
-        this.tabs.addAll(Arrays.asList(labels));
+        this.tabs.setTabs(labels);
     }
 
     protected boolean isTabEnabled(int tab) {
@@ -159,119 +143,31 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
     }
 
     protected void selectTab(int tab, boolean playSound) {
-        if (!this.tabs.isEmpty()) {
-            int newTab = Math.floorMod(tab, this.tabs.size());
-
-            for (int i = 0; i < this.tabs.size() && !this.isTabEnabled(newTab); i++) {
-                newTab = Math.floorMod(newTab + (tab < this.currentTab ? -1 : 1), this.tabs.size());
-            }
-
-            if (this.isTabEnabled(newTab) && newTab != this.currentTab) {
-                if (playSound) {
-                    LegacySounds.focus(true);
-                }
-
-                this.currentTab = newTab;
-                this.list.focusedIndex = -1;
-                this.list.scrollRow = 0;
-                this.onTabChanged();
-                this.refreshEntries();
-            }
-        }
+        this.tabs.select(tab, playSound);
     }
 
     protected void openDialog(String title, List<String> lines, List<LegacyOptionEntry> entries) {
-        this.dialog = new GuiConsolePanelScreen.Dialog(title, lines, entries);
-        this.layoutDialog();
+        this.dialog.open(title, lines, entries);
     }
 
     protected void closeDialog() {
-        if (this.dialog != null) {
-            LegacyOptionEntry focused = this.dialog.list.focused();
-            if (focused != null) {
-                focused.onFocusLost();
-            }
-        }
-
-        this.dialog = null;
+        this.dialog.close();
     }
 
     protected boolean hasDialog() {
-        return this.dialog != null;
+        return this.dialog.isOpen();
     }
 
     protected void openConfirm(String message, String yesLabel, Runnable onYes) {
-        List<LegacyOptionEntry> entries = new ArrayList<>();
-        entries.add(
-                new LegacyButtonEntry(
-                        yesLabel,
-                        () -> {
-                            this.closeDialog();
-                            onYes.run();
-                        }));
-        entries.add(
-                new LegacyButtonEntry(translate("legacyui.options.reset.no"), this::closeDialog));
-        this.openDialog(null, this.wrap(message, 280), entries);
-        this.dialog.list.setFocus(1);
+        this.dialog.openConfirm(message, yesLabel, onYes);
     }
 
     protected List<String> wrap(String text, int maxWidth) {
-        List<String> lines = new ArrayList<>();
-        if (text == null) {
-            return lines;
-        } else {
-            for (String paragraph : text.split("\n")) {
-                StringBuilder line = new StringBuilder();
-
-                for (String word : paragraph.split(" ")) {
-                    String candidate = line.length() == 0 ? word : line + " " + word;
-                    if (line.length() > 0 && this.fontRenderer.stringWidth(candidate) > maxWidth) {
-                        lines.add(line.toString());
-                        line = new StringBuilder(word);
-                    } else {
-                        line = new StringBuilder(candidate);
-                    }
-                }
-
-                lines.add(line.toString());
-            }
-
-            return lines;
-        }
-    }
-
-    private void layoutDialog() {
-        if (this.dialog != null) {
-            int contentWidth = 200;
-            if (this.dialog.title != null) {
-                contentWidth =
-                        Math.max(contentWidth, this.fontRenderer.stringWidth(this.dialog.title));
-            }
-
-            for (String line : this.dialog.lines) {
-                contentWidth = Math.max(contentWidth, this.fontRenderer.stringWidth(line));
-            }
-
-            this.dialog.width = Math.min(this.width - 16, contentWidth + 24 + 8 + 4);
-            int textHeight =
-                    (this.dialog.title != null ? 14 : 0) + this.dialog.lines.size() * 10 + 6;
-            int rowPitch = 22;
-            int maxRows = Math.max(1, (this.height - 40 - textHeight - 20) / 22);
-            int rows = Math.min(this.dialog.list.entries.size(), maxRows);
-            this.dialog.height = 10 + textHeight + rows * 22 + 8;
-            this.dialog.x = (this.width - this.dialog.width) / 2;
-            this.dialog.y = (this.height - this.dialog.height) / 2;
-            this.dialog.list.setBounds(
-                    this.dialog.x + 12,
-                    this.dialog.y + 10 + textHeight,
-                    this.dialog.width - 24,
-                    rows,
-                    22);
-        }
+        return ConsoleDialog.wrap(this.fontRenderer, text, maxWidth);
     }
 
     private ConsoleEntryList activeList() {
-        return this.dialog != null ? this.dialog.list : this.list;
+        return this.dialog.isOpen() ? this.dialog.list() : this.list;
     }
 
     public void init() {
@@ -284,7 +180,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
         this.buildEntries(entries);
         this.list.setEntries(entries);
         this.layoutPanel();
-        this.layoutDialog();
+        this.dialog.layout();
     }
 
     private void layoutPanel() {
@@ -345,8 +241,8 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
     public void tick() {
         super.tick();
         tickFields(this.list);
-        if (this.dialog != null) {
-            tickFields(this.dialog.list);
+        if (this.dialog.isOpen()) {
+            tickFields(this.dialog.list());
         }
     }
 
@@ -386,7 +282,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
     }
 
     private void back() {
-        if (this.dialog != null) {
+        if (this.dialog.isOpen()) {
             LegacySounds.back(true);
             this.closeDialog();
         } else {
@@ -495,7 +391,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
                 this.back();
             }
 
-            if (this.dialog == null) {
+            if (!this.dialog.isOpen()) {
                 if (controller.buttonX.pressedThisFrame() && this.onButtonX(this.list.focused())) {
                     LegacySounds.press(true);
                 }
@@ -569,23 +465,23 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
                     } else if (isKey(eventKey, Keyboard.KEY_DOWN, GameSettings.KEY_BACK)) {
                         this.move(target, 1);
                     } else if (isKey(eventKey, Keyboard.KEY_LEFT, GameSettings.KEY_LEFT)) {
-                        if (shifted && this.dialog == null) {
+                        if (shifted && !this.dialog.isOpen()) {
                             this.selectTab(this.currentTab - 1, true);
                         } else {
                             this.adjust(target, -1);
                         }
                     } else if (isKey(eventKey, Keyboard.KEY_RIGHT, GameSettings.KEY_RIGHT)) {
-                        if (shifted && this.dialog == null) {
+                        if (shifted && !this.dialog.isOpen()) {
                             this.selectTab(this.currentTab + 1, true);
                         } else {
                             this.adjust(target, 1);
                         }
-                    } else if (eventKey == Keyboard.KEY_TAB && this.dialog == null) {
+                    } else if (eventKey == Keyboard.KEY_TAB && !this.dialog.isOpen()) {
                         this.selectTab(this.currentTab + (shifted ? -1 : 1), true);
                     } else if (eventKey != Keyboard.KEY_RETURN && eventKey != Keyboard.KEY_SPACE) {
-                        if (this.dialog != null
+                        if (this.dialog.isOpen()
                                 || eventKey != Keyboard.KEY_X && eventKey != Keyboard.KEY_DELETE) {
-                            if (this.dialog == null
+                            if (!this.dialog.isOpen()
                                     && (eventKey == Keyboard.KEY_Y || eventKey == Keyboard.KEY_R)
                                     && this.onButtonY(this.list.focused())) {
                                 LegacySounds.press(true);
@@ -607,7 +503,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
             this.waitingKeyEntry = null;
         } else {
             ConsoleEntryList target = this.activeList();
-            if (this.dialog != null || buttonNum != 0 || !this.clickTab(mx, my)) {
+            if (this.dialog.isOpen() || buttonNum != 0 || !this.clickTab(mx, my)) {
                 if (buttonNum == 0 && target.isOverScrollBar(mx, my)) {
                     this.draggingScrollBar = true;
                     target.scrollToMouse(my);
@@ -620,7 +516,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
                         if (entry.isFocusable() && entry.y >= 0 && entry.isHovered(mx, my)) {
                             target.setFocus(i);
                             if (buttonNum == 1) {
-                                if (this.dialog == null && this.onButtonX(entry)) {
+                                if (!this.dialog.isOpen() && this.onButtonX(entry)) {
                                     LegacySounds.press(true);
                                 }
 
@@ -655,17 +551,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
     }
 
     private boolean clickTab(int mx, int my) {
-        if (!this.tabs.isEmpty() && my >= this.panelY - 24 && my < this.panelY) {
-            int tabWidth = this.panelWidth / this.tabs.size();
-            if (mx >= this.panelX && mx < this.panelX + tabWidth * this.tabs.size()) {
-                this.selectTab((mx - this.panelX) / tabWidth, true);
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            return false;
-        }
+        return this.tabs.click(mx, my);
     }
 
     public void mouseReleased(int mx, int my, int buttonNum) {
@@ -684,7 +570,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
         } else {
             int wheel = Mouse.getDWheel();
             if (wheel != 0) {
-                if (this.dialog == null) {
+                if (!this.dialog.isOpen()) {
                     this.onMouseWheel(-Integer.signum(wheel));
                 } else {
                     target.scroll(-Integer.signum(wheel));
@@ -722,7 +608,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
         this.handleMouse(mx, my);
         this.list.layout();
         ConsoleScreens.renderMenuBackground(this);
-        this.drawTabs(false);
+        this.tabs.draw(false);
         LegacyOptionEntry.bindTexture();
         Draw.drawNineSlice(
                 this,
@@ -736,7 +622,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
                 32,
                 6,
                 0.00390625);
-        this.drawTabs(true);
+        this.tabs.draw(true);
         if (this.useRecessedList()) {
             this.drawRecess(
                     this.list.x - 4,
@@ -756,7 +642,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
         }
 
         this.renderPanelExtras(mx, my);
-        boolean interactive = this.dialog == null;
+        boolean interactive = !this.dialog.isOpen();
         boolean mouse = this.mc.inputType != InputType.CONTROLLER;
         int hoverX = mouse ? mx : -1;
         int hoverY = mouse ? my : -1;
@@ -777,8 +663,8 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
             }
         }
 
-        if (this.dialog != null) {
-            this.renderDialog(mx, my);
+        if (this.dialog.isOpen()) {
+            this.dialog.render(mx, my);
         }
 
         GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -798,108 +684,4 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
     }
 
     protected void renderPanelExtras(int mx, int my) {}
-
-    private void drawTabs(boolean selected) {
-        if (!this.tabs.isEmpty()) {
-            int tabWidth = this.panelWidth / this.tabs.size();
-
-            for (int i = 0; i < this.tabs.size(); i++) {
-                int x = this.panelX + tabWidth * i;
-                boolean isCurrent = i == this.currentTab;
-                if (selected == isCurrent) {
-                    LegacyOptionEntry.bindTexture();
-                    if (isCurrent) {
-                        Draw.drawNineSlice(
-                                this,
-                                x,
-                                this.panelY - 24 - 2,
-                                tabWidth,
-                                30,
-                                0,
-                                56,
-                                35,
-                                30,
-                                4,
-                                0.00390625);
-                    } else {
-                        Draw.drawNineSlice(
-                                this,
-                                x,
-                                this.panelY - 24,
-                                tabWidth,
-                                24,
-                                0,
-                                32,
-                                35,
-                                24,
-                                4,
-                                0.00390625);
-                    }
-
-                    int color = !this.isTabEnabled(i) ? 8421504 : LegacySettings.guiTextColor();
-                    this.drawStringCenteredNoShadow(
-                            this.fontRenderer,
-                            this.tabs.get(i),
-                            x + tabWidth / 2,
-                            this.panelY - 24 + (isCurrent ? 7 : 9),
-                            color);
-                }
-            }
-        }
-    }
-
-    private void renderDialog(int mx, int my) {
-        this.drawRect(0, 0, this.width, this.height, Integer.MIN_VALUE);
-        this.layoutDialog();
-        LegacyOptionEntry.bindTexture();
-        Draw.drawNineSlice(
-                this,
-                this.dialog.x,
-                this.dialog.y,
-                this.dialog.width,
-                this.dialog.height,
-                0,
-                0,
-                32,
-                32,
-                6,
-                0.00390625);
-        int textY = this.dialog.y + 10;
-        if (this.dialog.title != null) {
-            this.drawStringCenteredNoShadow(
-                    this.fontRenderer,
-                    this.dialog.title,
-                    this.width / 2,
-                    textY,
-                    LegacySettings.guiTextColor());
-            textY += 14;
-        }
-
-        for (String line : this.dialog.lines) {
-            this.drawStringCenteredNoShadow(
-                    this.fontRenderer, line, this.width / 2, textY, LegacySettings.guiTextColor());
-            textY += 10;
-        }
-
-        this.dialog.list.layout();
-        boolean mouse = this.mc.inputType != InputType.CONTROLLER;
-        this.dialog.list.render(mouse ? mx : -1, mouse ? my : -1, true);
-        this.dialog.list.renderScrollBar(this);
-    }
-
-    protected static final class Dialog {
-        final String title;
-        final List<String> lines;
-        final ConsoleEntryList list = new ConsoleEntryList();
-        int x;
-        int y;
-        int width;
-        int height;
-
-        Dialog(String title, List<String> lines, List<LegacyOptionEntry> entries) {
-            this.title = title;
-            this.lines = lines;
-            this.list.setEntries(entries);
-        }
-    }
 }
