@@ -15,7 +15,7 @@ import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.lang.I18n;
 import net.minecraft.core.player.gamemode.Gamemodes;
 import org.lwjgl.opengl.GL11;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.IGuiController;
 import useless.legacyui.gui.console.MenuScale;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
@@ -113,17 +113,17 @@ public class GuiLegacyInventory extends ScreenInventory implements IGuiControlle
    }
 
    protected void openCrafting() {
-      LegacySoundManager.volume = 0.0F;
+      LegacySounds.setVolume(0.0F);
       this.removed();
       this.mc.displayScreen(new GuiLegacyCrafting(this.player, 4));
-      LegacySoundManager.volume = 1.0F;
+      LegacySounds.setVolume(1.0F);
    }
 
    protected void openCreative() {
-      LegacySoundManager.volume = 0.0F;
+      LegacySounds.setVolume(0.0F);
       this.removed();
       this.mc.displayScreen(new GuiLegacyCreative(this.player));
-      LegacySoundManager.volume = 1.0F;
+      LegacySounds.setVolume(1.0F);
    }
 
    public void render(int mx, int my, float partialTick) {

@@ -15,7 +15,7 @@ import net.minecraft.core.lang.I18n;
 import net.minecraft.core.util.helper.Color;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.IGuiController;
 import useless.legacyui.gui.containers.LegacyContainerPlayerCreative;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
@@ -67,7 +67,7 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
 
    public void selectTab(int value) {
       if (currentTab != value) {
-         LegacySoundManager.play.focus(true);
+         LegacySounds.focus(true);
       }
 
       currentTab = value;
@@ -168,10 +168,10 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
    }
 
    protected void openInventory() {
-      LegacySoundManager.volume = 0.0F;
+      LegacySounds.setVolume(0.0F);
       this.removed();
       this.mc.displayScreen(new GuiLegacyInventory(this.player));
-      LegacySoundManager.volume = 1.0F;
+      LegacySounds.setVolume(1.0F);
    }
 
    public void setContainerSlots() {

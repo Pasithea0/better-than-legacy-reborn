@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.console.ConsoleNavigator;
 import useless.legacyui.settings.LegacySettings;
 
@@ -51,7 +51,7 @@ public abstract class ScreenNavigationMixin {
       } else {
          if (this.legacyui$navigator != null && this.legacyui$navigator.isActive()) {
             if (controller.buttonB.pressedThisFrame()) {
-               LegacySoundManager.play.back(true);
+               LegacySounds.back(true);
             }
 
             ci.cancel();

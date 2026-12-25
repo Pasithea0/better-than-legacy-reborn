@@ -19,7 +19,7 @@ import net.minecraft.core.lang.I18n;
 import net.minecraft.core.util.helper.DyeColor;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.IGuiController;
 import useless.legacyui.gui.containers.LegacyContainerCrafting;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
@@ -108,7 +108,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       if (value == currentSlot) {
          this.craft(true);
       } else {
-         LegacySoundManager.play.focus(true);
+         LegacySounds.focus(true);
          currentSlot = value;
          int groupSize = this.displayGroups().length;
          if (currentSlot > groupSize - 1) {
@@ -164,7 +164,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       }
 
       if (initialScroll != currentScroll) {
-         LegacySoundManager.play.focus(true);
+         LegacySounds.focus(true);
       }
 
       this.setContainerRecipes();
@@ -186,7 +186,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
 
    public void selectTab(int value) {
       if (currentTab != value) {
-         LegacySoundManager.play.focus(true);
+         LegacySounds.focus(true);
       }
 
       currentTab = value;
@@ -249,7 +249,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
    public void selectType(int type) {
       if (type != LegacyCategoryManager.craftingType && LegacyCategoryManager.hasPanel(type)) {
          LegacyCategoryManager.craftingType = type;
-         LegacySoundManager.play.focus(true);
+         LegacySounds.focus(true);
          this.init();
       }
    }
@@ -489,7 +489,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       LegacySettings.SORT_CRAFTABLE_FIRST.set(!(Boolean)LegacySettings.SORT_CRAFTABLE_FIRST.value);
       LegacySettings.SORT_CRAFTABLE_FIRST.onUpdate();
       GameSettings.saveOptions();
-      LegacySoundManager.play.press(true);
+      LegacySounds.press(true);
       this.prompts.remove(this.prompts.size() - 1);
       this.prompts.add(this.createSmartSortingPrompt());
       this.setContainerRecipes();
@@ -524,9 +524,9 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
 
    public void craft(boolean isPressed) {
       if (((LegacyContainerCrafting)this.inventorySlots).craft(this.mc, this.inventorySlots.containerId)) {
-         LegacySoundManager.play.craft(false);
+         LegacySounds.craft(false);
       } else if (isPressed) {
-         LegacySoundManager.play.craftfail(false);
+         LegacySounds.craftFail(false);
       }
 
       this.setContainerRecipes();

@@ -23,7 +23,7 @@ import net.minecraft.core.net.packet.PacketCustomPayload;
 import net.minecraft.core.util.helper.MathHelper;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.IGuiController;
 import useless.legacyui.gui.containers.LegacyContainerFlag;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
@@ -516,13 +516,13 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
       if (index < LegacyContainerFlag.dyesMetaAtSlot.size()) {
          int dye = ArrayHelper.wrapAroundIndex(index + dyeScroll, LegacyContainerFlag.dyesMetaAtSlot.size());
          this.containerFlag.swapDye(dye);
-         LegacySoundManager.play.craft(false);
+         LegacySounds.craft(false);
       }
    }
 
    private void selectDyeOffset(int newDyeScroll) {
       if (newDyeScroll != dyeScroll) {
-         LegacySoundManager.play.scroll(true);
+         LegacySounds.scroll(true);
       }
 
       if (LegacyContainerFlag.dyesMetaAtSlot.size() > 6) {
@@ -548,7 +548,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
    }
 
    private void setActiveTool(int value) {
-      LegacySoundManager.play.focus(true);
+      LegacySounds.focus(true);
       this.toolBtns[this.activeTool].enabled = true;
       this.activeTool = ArrayHelper.wrapAroundIndex(value, 6);
       this.toolBtns[this.activeTool].enabled = false;
@@ -565,7 +565,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
       }
 
       if (value == cursorX) {
-         LegacySoundManager.play.scroll(true);
+         LegacySounds.scroll(true);
       }
 
       if (this.mc.inputType == InputType.CONTROLLER) {
@@ -575,7 +575,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
 
    private void selectColor(int color) {
       if (color != selectedColor) {
-         LegacySoundManager.play.focus(true);
+         LegacySounds.focus(true);
       }
 
       selectedColor = color;
