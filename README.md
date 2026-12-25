@@ -1,58 +1,71 @@
-# Better Than Legacy (BTA 8.0.1 Port)
+# TU-BTA
 
-A GUI overhaul mod for **Better Than Adventure!** that brings back the look, feel, and controller-friendly navigation of the Legacy Console Editions of Minecraft.
+**Title Update: Better Than Adventure** is a UI overhaul for **Better Than Adventure! 8.0.1** that
+rebuilds the game's menus in the style of the Legacy Console Edition *Title Update* builds: the
+survival inventory, crafting table, creative menu and banner editor, plus a controller layer designed
+around a gamepad rather than a mouse.
+
+Formerly released as *Better Than Legacy*.
 
 ## Credits
 
-This mod was originally created by **[UselessBullets](https://modrinth.com/user/UselessBullets)** for BTA 7.3.3. This release is a community port/continuation, updated to work with **BTA 8.0.1**, with the help of AI-assisted development for the porting process. All credit for the original design, concept, and codebase goes to **[UselessBullets](https://modrinth.com/user/UselessBullets)**!
+- **UselessBullets** created the original Better Than Legacy for BTA 7.3.3. The design, the GUI
+  concept and most of the codebase are his.
+- **Altryen** carried the mod through BTA 8.0.1 as Better Than Legacy: Reborn, including the port to
+  the new rendering, container and recipe APIs.
+- **Pasithea0** maintains TU-BTA, continuing the mod after both previous authors stepped away.
 
 ## What's included
 
-- Legacy-style Survival Inventory GUI
-- Legacy-style Crafting GUI
-- Legacy-style Creative Mode GUI
-- Legacy-style Flag/Banner Editor GUI
-- Full controller support, designed to feel like the console editions
+- Legacy Console style Survival inventory, Crafting table, Creative menu and Banner editor
+- Controller support throughout: d-pad and left stick navigation, shoulder buttons for tab paging,
+  legacy button prompts instead of key names
+- Optional dark mode for every legacy screen, and for the vanilla Furnace, Blast Furnace, Trommel,
+  Activator, Dispenser and Chest screens
+- Legacy main menu and pause menu, with panorama, splash text and the original intro sequence
+- Optional HUD fade-out, HUD paper doll and legacy tooltips
+- Multi-language support, English and German included
 
-## What changed in this 8.0.1 port
+## Controller
 
-**Compatibility & Stability**
-- Full rebuild against BTA 8.0.1's updated APIs (rendering, textures, containers, inventory, recipes)
-- Fixed numerous rendering glitches caused by BTA 8.0.1's move to a modern OpenGL Core Profile (old-style direct OpenGL calls don't work anymore — these have all been replaced)
+- **X** opens the crafting table in survival
+- **Y** opens the inventory, and so does **X** in creative
+- **B** goes back
+- **Shoulder buttons** page through tabs and scroll listings
+- **Left stick or d-pad** moves the cursor between slots, with hold-to-repeat
 
-**Dark Mode & UI Cleanup**
-- New optional Dark Mode, toggleable in Options → Better Than Legacy → Legacy GUI Settings, covering every Legacy screen plus the vanilla Furnace, Blast Furnace, Trommel, Activator, Dispenser, and Chest GUIs
-- Massively improved general UI layout — fixed overlapping elements and spacing issues so every text and icon is fully readable and nothing gets cut off or covered
-- Cleaned up and reorganized item ordering across all crafting categories, so the correct/base version of an item always shows first instead of a random variant
-- Wool and Lamp color variants are now browsable and craftable directly from the menu, not just the plain white version
+Inventory actions follow the console editions: **X** picks up half a stack, **Y** quick-moves it.
 
-**Language / Localization**
-- Added full **German language support** [BTA! German Language Pack](https://modrinth.com/resourcepack/bta-german-language-pack)
-- Built a general system so the mod's text can follow more than one language, soon there will be more supportet languages!
+## Requirements
 
-**Controller Controls**
-- Added left analog stick navigation in the crafting menu (previously D-pad only)
-- Fixed the mouse cursor incorrectly showing/being movable while in the crafting table (should only happen in chest-style inventories)
-- Swapped X/Y actions to match the console versions (X = take half, Y = quick move)
+- [Turnip-Labs BTA Babric instance](https://github.com/Turnip-Labs/bta-fabric-instance-repo) (v8.0.1)
+- HalpLibe 6.2 or newer
+- ModMenu (BTA), optional, for the in-game settings screen
 
 ## Building
 
-Requires JDK 17 or newer (the project targets Java 17; JDK 21 works too). The Gradle wrapper is included, so no separate Gradle install is needed.
+Requires JDK 17 or newer; the project targets Java 17 and JDK 21 also works. The Gradle wrapper is
+included, so no separate Gradle install is needed.
 
 ```
 ./gradlew build
 ```
 
-On Windows use `gradlew.bat build`. The built mod jar ends up in `build/libs`.
+On Windows use `gradlew.bat build`. The mod jar ends up in `build/libs`.
 
-## Requirements
+## Compatibility
 
-- [Turnip-Labs BTA Babric instance](https://github.com/Turnip-Labs/bta-fabric-instance-repo) (v8.0.1)
-- HalpLibe
-- ModMenu (BTA) — optional, for in-game mod settings
+- Client-side only. Servers do not need the mod, and it works in multiplayer.
+- Conflicts with `guiadditions`.
+
+## Notes
+
+- Only the display name changed. The mod id, package, asset namespace, lang keys and option keys are
+  still `legacyui`, so existing settings, worlds and addons keep working.
+- `docs/architecture.md` describes how the code is laid out and what is still rough.
+- `docs/TODO.md` is the feature backlog.
 
 ---
 
-*This is a clientside-only mod — it works fine in multiplayer without the server needing it installed.*
-
-*AI disclosure: This port was developed with the help of AI (Claude). All changes are tested and released by me.*
+*AI disclosure: the BTA 8.0.1 port and a 2026 code cleanup were done with AI assistance. Every
+build is tested and released by hand.*

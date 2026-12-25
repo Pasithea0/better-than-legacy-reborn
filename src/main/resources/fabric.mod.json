@@ -2,10 +2,12 @@
   "schemaVersion": 1,
   "id": "legacyui",
   "version": "2.1.1-8.0.1",
-  "name": "Better Than Legacy: Reborn",
+  "name": "TU-BTA",
   "description": "A UI overhaul mod for BTA, designed with controllers in mind!",
   "authors": [
-    "Useless"
+    "UselessBullets",
+    "Altryen",
+    "Pasithea0"
   ],
   "icon": "icon.png",
   "contact": {

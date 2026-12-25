@@ -1,6 +1,6 @@
 # Architecture
 
-Better Than Legacy is a client-side Fabric/Babric mod for Better Than Adventure 8.0.1. It replaces
+TU-BTA is a client-side Fabric/Babric mod for Better Than Adventure 8.0.1. It replaces
 the vanilla GUIs with Legacy Console Edition style screens and adds a controller navigation layer.
 Nothing here runs on a dedicated server.
 
