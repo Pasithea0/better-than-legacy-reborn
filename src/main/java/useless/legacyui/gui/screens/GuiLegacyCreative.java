@@ -16,8 +16,8 @@ import net.minecraft.core.util.helper.Color;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import useless.legacyui.LegacySounds;
+import useless.legacyui.gui.ControllerNavigable;
 import useless.legacyui.gui.Draw;
-import useless.legacyui.gui.IGuiController;
 import useless.legacyui.gui.containers.LegacyContainerPlayerCreative;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
 import useless.legacyui.gui.elements.GuiRegion;
@@ -26,14 +26,12 @@ import useless.legacyui.helper.RepeatInputHandler;
 import useless.legacyui.settings.LegacySettings;
 import useless.legacyui.sorting.CategoryRegistry;
 
-public class GuiLegacyCreative extends ScreenInventory implements IGuiController {
+public class GuiLegacyCreative extends ScreenInventory implements ControllerNavigable {
    private final Player player;
    private int GUIx;
    private int GUIy;
    private static final int guiTextureWidth = 512;
    private static final int tabWidth = 35;
-   public static int currentTab = 0;
-   public static int currentRow = 0;
    private static float scrollProgress = 0.0F;
    public static LegacyContainerPlayerCreative container;
    protected GuiRegion scrollBar;
@@ -55,47 +53,49 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
    public void scrollTab(int direction) {
       if (direction > 0) {
          while (direction > 0) {
-            this.selectTab(currentTab + 1);
+            this.selectTab(CreativeUiState.get().getTab() + 1);
             direction--;
          }
       } else if (direction < 0) {
          while (direction < 0) {
-            this.selectTab(currentTab - 1);
+            this.selectTab(CreativeUiState.get().getTab() - 1);
             direction++;
          }
       }
    }
 
    public void selectTab(int value) {
-      if (currentTab != value) {
+      CreativeUiState state = CreativeUiState.get();
+      if (state.getTab() != value) {
          LegacySounds.focus(true);
       }
 
-      currentTab = value;
+      state.setTab(value);
       int tabAmount = CategoryRegistry.getCreativeCategories().size();
-      if (currentTab > tabAmount - 1) {
-         currentTab -= tabAmount;
-      } else if (currentTab < 0) {
-         currentTab += tabAmount;
+      if (state.getTab() > tabAmount - 1) {
+         state.setTab(state.getTab() - tabAmount);
+      } else if (state.getTab() < 0) {
+         state.setTab(state.getTab() + tabAmount);
       }
 
-      currentTab = Math.min(currentTab, tabAmount - 1);
+      state.setTab(Math.min(state.getTab(), tabAmount - 1));
       this.selectRow(0);
       this.setContainerSlots();
    }
 
    public void selectRow(int value) {
-      boolean doContainer = value != currentRow;
-      currentRow = value;
-      currentRow = Math.min(currentRow, LegacyContainerPlayerCreative.getTotalRows() - 6);
-      currentRow = Math.max(currentRow, 0);
+      CreativeUiState state = CreativeUiState.get();
+      boolean doContainer = value != state.getRow();
+      state.setRow(value);
+      state.setRow(Math.min(state.getRow(), LegacyContainerPlayerCreative.getTotalRows() - 6));
+      state.setRow(Math.max(state.getRow(), 0));
       if (doContainer) {
          this.setContainerSlots();
       }
    }
 
    public void handleInputs() {
-      this.selectRow(currentRow + -Mouse.getDWheel());
+      this.selectRow(CreativeUiState.get().getRow() + -Mouse.getDWheel());
       boolean shifted = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT);
       if ((
             KeyboardHelper.repeatInput(GameSettings.KEY_RIGHT.getKeyCode(), 166, 150)
@@ -328,9 +328,9 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
       this.mc.textureManager.loadTexture(LegacySettings.guiTexture("legacycreative")).bind();
       Draw.drawTexturedModalRect(this, (double)this.GUIx, (double)this.GUIy, 0.0, 0.0, (double)this.xSize, (double)this.ySize, 0.001953125);
       Draw.drawTexturedModalRect(
-         this, (double)(this.GUIx + 34 * (currentTab % 8)), (double)(this.GUIy - 2), (double)(35 * (currentTab % 8)), 215.0, 35.0, 30.0, 0.001953125
+         this, (double)(this.GUIx + 34 * (CreativeUiState.get().getTab() % 8)), (double)(this.GUIy - 2), (double)(35 * (CreativeUiState.get().getTab() % 8)), 215.0, 35.0, 30.0, 0.001953125
       );
-      float scrollProgressLimited = (float)currentRow / (float)(LegacyContainerPlayerCreative.getTotalRows() - LegacyContainerPlayerCreative.slotsTall);
+      float scrollProgressLimited = (float)CreativeUiState.get().getRow() / (float)(LegacyContainerPlayerCreative.getTotalRows() - LegacyContainerPlayerCreative.slotsTall);
       Draw.drawTexturedModalRect(
          this,
          (double)this.scrollBar.xPosition,
@@ -344,7 +344,7 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
       int iconAmountToDraw = Math.min(CategoryRegistry.getCreativeCategories().size() - getPageNumber() * 8, 8);
 
       for (int i = 0; i < iconAmountToDraw; i++) {
-         boolean isSelected = currentTab % 8 == i;
+         boolean isSelected = CreativeUiState.get().getTab() % 8 == i;
          if (isSelected) {
             double x0 = (double)(this.GUIx + 3 + 34 * i);
             double y0 = (double)(this.GUIy - 1);
@@ -360,7 +360,7 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
 
       this.drawStringCenteredNoShadow(
          this.fontRenderer,
-         CategoryRegistry.getCreativeCategories().get(currentTab).getTranslatedKey(),
+         CategoryRegistry.getCreativeCategories().get(CreativeUiState.get().getTab()).getTranslatedKey(),
          this.GUIx + this.xSize / 2,
          this.GUIy + 32,
          LegacySettings.guiTextColor()
@@ -386,21 +386,21 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
       }
 
       if (controllerInput.joyRight.getY() >= 0.8F) {
-         this.selectRow(currentRow + 1);
+         this.selectRow(CreativeUiState.get().getRow() + 1);
       }
 
       if (controllerInput.joyRight.getY() <= -0.8F) {
-         this.selectRow(currentRow - 1);
+         this.selectRow(CreativeUiState.get().getRow() - 1);
       }
 
       if (this.bottomCreativeSlots.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)
          && this.mc.controllerInput.digitalPad.down.pressedThisFrame()) {
-         this.selectRow(currentRow + 1);
+         this.selectRow(CreativeUiState.get().getRow() + 1);
       }
 
       if (this.topCreativeSlots.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)
          && this.mc.controllerInput.digitalPad.up.pressedThisFrame()) {
-         this.selectRow(currentRow - 1);
+         this.selectRow(CreativeUiState.get().getRow() - 1);
       }
    }
 
@@ -422,7 +422,7 @@ public class GuiLegacyCreative extends ScreenInventory implements IGuiController
    }
 
    public static int getPageNumber() {
-      return currentTab / 8;
+      return CreativeUiState.get().getTab() / 8;
    }
 
    public void selectPage(int pageNumber) {

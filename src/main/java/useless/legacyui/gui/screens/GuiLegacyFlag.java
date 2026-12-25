@@ -24,7 +24,7 @@ import net.minecraft.core.util.helper.MathHelper;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 import useless.legacyui.LegacySounds;
-import useless.legacyui.gui.IGuiController;
+import useless.legacyui.gui.ControllerNavigable;
 import useless.legacyui.gui.containers.LegacyContainerFlag;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
 import useless.legacyui.gui.elements.GuiRegion;
@@ -33,7 +33,7 @@ import useless.legacyui.helper.KeyboardHelper;
 import useless.legacyui.helper.RepeatInputHandler;
 import useless.legacyui.settings.LegacySettings;
 
-public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableSurface<Byte>, IGuiController {
+public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableSurface<Byte>, ControllerNavigable {
    private final TileEntityFlag tileEntity;
    private final int CANVAS_SCALE = 4;
    private final int CANVAS_WIDTH = 24;
@@ -44,9 +44,6 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
    private boolean isDrawing = false;
    private int canvasX = 0;
    private int canvasY = 0;
-   public static int selectedColor = 0;
-   public static int dyeScroll = 0;
-   public static int cursorX = 0;
    private final DrawableEditor<Byte> flagSurfaceEditor;
    private final DrawableEditor<Byte> drawOverlaySurfaceEditor;
    private TexturedButtonElement[] toolBtns;
@@ -236,7 +233,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
    public void mouseClicked(int x, int y, int mouseButton) {
       super.mouseClicked(x, y, mouseButton);
       if (this.mc.inputType != InputType.CONTROLLER || !this.mc.controllerInput.buttonY.isPressed()) {
-         if (this.tileEntity.getItem(36 + selectedColor) != null || selectedColor == 3) {
+         if (this.tileEntity.getItem(36 + FlagUiState.get().getSelectedColor()) != null || FlagUiState.get().getSelectedColor() == 3) {
             if (this.activeTool >= 0 && this.activeTool < 3) {
                if (!this.isDrawing) {
                   int xInCanvas = (x - this.canvasX) / 4;
@@ -247,8 +244,8 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
                      this.yLast = yInCanvas;
                      this.mouseButton = mouseButton;
                      byte color = 0;
-                     if (this.mouseButton == 0 && selectedColor != 3) {
-                        color = (byte)(selectedColor + 1);
+                     if (this.mouseButton == 0 && FlagUiState.get().getSelectedColor() != 3) {
+                        color = (byte)(FlagUiState.get().getSelectedColor() + 1);
                      }
 
                      this.flagSurfaceEditor.drawLine(xInCanvas, yInCanvas, xInCanvas, yInCanvas, color, this.activeTool + 1);
@@ -262,8 +259,8 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
                      this.isDrawing = true;
                      this.mouseButton = mouseButton;
                      byte color = 0;
-                     if (this.mouseButton == 0 && selectedColor != 3) {
-                        color = (byte)(selectedColor + 1);
+                     if (this.mouseButton == 0 && FlagUiState.get().getSelectedColor() != 3) {
+                        color = (byte)(FlagUiState.get().getSelectedColor() + 1);
                      }
 
                      this.flagSurfaceEditor.floodFill(xInCanvas, yInCanvas, color);
@@ -300,11 +297,11 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
       }
 
       if (guibutton == this.buttonRight) {
-         this.selectDyeOffset(dyeScroll + 1);
+         this.selectDyeOffset(FlagUiState.get().getDyeScroll() + 1);
       }
 
       if (guibutton == this.buttonLeft) {
-         this.selectDyeOffset(dyeScroll - 1);
+         this.selectDyeOffset(FlagUiState.get().getDyeScroll() - 1);
       }
    }
 
@@ -315,7 +312,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
          if (shifted) {
             this.setActiveTool(this.activeTool + 1);
          } else {
-            this.setCursorX(cursorX + 1);
+            this.setCursorX(FlagUiState.get().getCursorX() + 1);
          }
       }
 
@@ -324,22 +321,22 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
          if (shifted) {
             this.setActiveTool(this.activeTool - 1);
          } else {
-            this.setCursorX(cursorX - 1);
+            this.setCursorX(FlagUiState.get().getCursorX() - 1);
          }
       }
 
       if (KeyboardHelper.repeatInput(GameSettings.KEY_FORWARD.getKeyCode(), 166, 150)
          || KeyboardHelper.repeatInput(GameSettings.KEY_LOOK_UP.getKeyCode(), 166, 150)) {
-         this.selectColor(selectedColor - 1);
+         this.selectColor(FlagUiState.get().getSelectedColor() - 1);
       }
 
       if (KeyboardHelper.repeatInput(GameSettings.KEY_BACK.getKeyCode(), 166, 150)
          || KeyboardHelper.repeatInput(GameSettings.KEY_LOOK_DOWN.getKeyCode(), 166, 150)) {
-         this.selectColor(selectedColor + 1);
+         this.selectColor(FlagUiState.get().getSelectedColor() + 1);
       }
 
       if (KeyboardHelper.isKeyPressedThisFrame(GameSettings.KEY_JUMP.getKeyCode())) {
-         this.selectDye(cursorX);
+         this.selectDye(FlagUiState.get().getCursorX());
       }
    }
 
@@ -354,8 +351,8 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
                int xInCanvas = (mx - this.canvasX) / 4;
                int yInCanvas = (my - this.canvasY) / 4;
                byte color = 0;
-               if (this.mouseButton == 0 && selectedColor != 3) {
-                  color = (byte)(selectedColor + 1);
+               if (this.mouseButton == 0 && FlagUiState.get().getSelectedColor() != 3) {
+                  color = (byte)(FlagUiState.get().getSelectedColor() + 1);
                }
 
                if (MathHelper.abs((float)(this.xLast - xInCanvas)) <= 1.0F && MathHelper.abs((float)(this.yLast - yInCanvas)) <= 1.0F) {
@@ -378,8 +375,8 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
                int xInCanvasx = (mx - this.canvasX) / 4;
                int yInCanvasx = (my - this.canvasY) / 4;
                byte colorx = 0;
-               if (this.mouseButton == 0 && selectedColor != 3) {
-                  colorx = (byte)(selectedColor + 1);
+               if (this.mouseButton == 0 && FlagUiState.get().getSelectedColor() != 3) {
+                  colorx = (byte)(FlagUiState.get().getSelectedColor() + 1);
                }
 
                this.flagSurfaceEditor.drawRectangle(this.xLast, this.yLast, xInCanvasx, yInCanvasx, colorx);
@@ -390,8 +387,8 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
             int xInCanvasx = (mx - this.canvasX) / 4;
             int yInCanvasx = (my - this.canvasY) / 4;
             byte colorx = 0;
-            if (this.mouseButton == 0 && selectedColor != 3) {
-               colorx = (byte)(selectedColor + 1);
+            if (this.mouseButton == 0 && FlagUiState.get().getSelectedColor() != 3) {
+               colorx = (byte)(FlagUiState.get().getSelectedColor() + 1);
             }
 
             this.flagSurfaceEditor.drawEllipse(this.xLast, this.yLast, xInCanvasx, yInCanvasx, colorx);
@@ -403,7 +400,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
    protected void drawGuiContainerForegroundLayer() {
       this.mc.textureManager.loadTexture(LegacySettings.guiTexture("legacyflag")).bind();
       GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-      this.drawTexturedModalRect(11 + 18 * cursorX, 34, 138, 232, 24, 24);
+      this.drawTexturedModalRect(11 + 18 * FlagUiState.get().getCursorX(), 34, 138, 232, 24, 24);
    }
 
    protected void drawGuiContainerBackgroundLayer(float f) {
@@ -416,25 +413,25 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
       }
 
       int textX = 148;
-      if (selectedColor == 0) {
+      if (FlagUiState.get().getSelectedColor() == 0) {
          this.drawStringShadow(this.fontRenderer, "1", this.GUIx + 148, this.GUIy + 66, -1);
       } else {
          this.drawStringNoShadow(this.fontRenderer, "1", this.GUIx + 148, this.GUIy + 66, -8421505);
       }
 
-      if (selectedColor == 1) {
+      if (FlagUiState.get().getSelectedColor() == 1) {
          this.drawStringShadow(this.fontRenderer, "2", this.GUIx + 148, this.GUIy + 85, -1);
       } else {
          this.drawStringNoShadow(this.fontRenderer, "2", this.GUIx + 148, this.GUIy + 85, -8421505);
       }
 
-      if (selectedColor == 2) {
+      if (FlagUiState.get().getSelectedColor() == 2) {
          this.drawStringShadow(this.fontRenderer, "3", this.GUIx + 148, this.GUIy + 104, -1);
       } else {
          this.drawStringNoShadow(this.fontRenderer, "3", this.GUIx + 148, this.GUIy + 104, -8421505);
       }
 
-      if (selectedColor == 3) {
+      if (FlagUiState.get().getSelectedColor() == 3) {
          this.drawStringShadow(this.fontRenderer, "4", this.GUIx + 148, this.GUIy + 123, -1);
       } else {
          this.drawStringNoShadow(this.fontRenderer, "4", this.GUIx + 148, this.GUIy + 123, -8421505);
@@ -447,7 +444,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
       this.drawOverlaySurface.clear();
       int xInCanvas = (mx - this.canvasX) / 4;
       int yInCanvas = (my - this.canvasY) / 4;
-      byte color = (byte)(selectedColor + 1);
+      byte color = (byte)(FlagUiState.get().getSelectedColor() + 1);
       if (this.mouseButton == 1) {
          color = 4;
       }
@@ -514,23 +511,24 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
 
    private void selectDye(int index) {
       if (index < LegacyContainerFlag.dyesMetaAtSlot.size()) {
-         int dye = ArrayHelper.wrapAroundIndex(index + dyeScroll, LegacyContainerFlag.dyesMetaAtSlot.size());
+         int dye = ArrayHelper.wrapAroundIndex(index + FlagUiState.get().getDyeScroll(), LegacyContainerFlag.dyesMetaAtSlot.size());
          this.containerFlag.swapDye(dye);
          LegacySounds.craft(false);
       }
    }
 
    private void selectDyeOffset(int newDyeScroll) {
-      if (newDyeScroll != dyeScroll) {
+      FlagUiState state = FlagUiState.get();
+      if (newDyeScroll != state.getDyeScroll()) {
          LegacySounds.scroll(true);
       }
 
       if (LegacyContainerFlag.dyesMetaAtSlot.size() > 6) {
-         dyeScroll = newDyeScroll;
-         if (dyeScroll >= LegacyContainerFlag.dyesMetaAtSlot.size()) {
-            dyeScroll = dyeScroll - LegacyContainerFlag.dyesMetaAtSlot.size();
-         } else if (dyeScroll < 0) {
-            dyeScroll = dyeScroll + LegacyContainerFlag.dyesMetaAtSlot.size();
+         state.setDyeScroll(newDyeScroll);
+         if (state.getDyeScroll() >= LegacyContainerFlag.dyesMetaAtSlot.size()) {
+            state.setDyeScroll(state.getDyeScroll() - LegacyContainerFlag.dyesMetaAtSlot.size());
+         } else if (state.getDyeScroll() < 0) {
+            state.setDyeScroll(state.getDyeScroll() + LegacyContainerFlag.dyesMetaAtSlot.size());
          }
 
          this.setSlots();
@@ -555,37 +553,39 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
    }
 
    private void setCursorX(int value) {
-      cursorX = value;
-      if (cursorX > 5) {
-         cursorX = 5;
-         this.selectDyeOffset(dyeScroll + 1);
-      } else if (cursorX < 0) {
-         cursorX = 0;
-         this.selectDyeOffset(dyeScroll - 1);
+      FlagUiState state = FlagUiState.get();
+      state.setCursorX(value);
+      if (state.getCursorX() > 5) {
+         state.setCursorX(5);
+         this.selectDyeOffset(state.getDyeScroll() + 1);
+      } else if (state.getCursorX() < 0) {
+         state.setCursorX(0);
+         this.selectDyeOffset(state.getDyeScroll() - 1);
       }
 
-      if (value == cursorX) {
+      if (value == state.getCursorX()) {
          LegacySounds.scroll(true);
       }
 
       if (this.mc.inputType == InputType.CONTROLLER) {
-         this.mc.controllerInput.snapToSlot(this, 39 + cursorX);
+         this.mc.controllerInput.snapToSlot(this, 39 + state.getCursorX());
       }
    }
 
    private void selectColor(int color) {
-      if (color != selectedColor) {
+      FlagUiState state = FlagUiState.get();
+      if (color != state.getSelectedColor()) {
          LegacySounds.focus(true);
       }
 
-      selectedColor = color;
-      if (selectedColor > 3) {
-         selectedColor -= 4;
-      } else if (selectedColor < 0) {
-         selectedColor += 4;
+      state.setSelectedColor(color);
+      if (state.getSelectedColor() > 3) {
+         state.setSelectedColor(state.getSelectedColor() - 4);
+      } else if (state.getSelectedColor() < 0) {
+         state.setSelectedColor(state.getSelectedColor() + 4);
       }
 
-      this.eraseButton.enabled = selectedColor != 3;
+      this.eraseButton.enabled = state.getSelectedColor() != 3;
    }
 
    public int getWidth() {
@@ -645,7 +645,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
          )
        {
          RepeatInputHandler.manualSuccess(-2);
-         this.selectColor(selectedColor - 1);
+         this.selectColor(FlagUiState.get().getSelectedColor() - 1);
       }
 
       if (controllerInput.buttonRightShoulder.pressedThisFrame()
@@ -653,7 +653,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
             && RepeatInputHandler.doRepeatInput(-2, 166)
             && controllerInput.buttonRightShoulder.getHoldTime() > 3) {
          RepeatInputHandler.manualSuccess(-2);
-         this.selectColor(selectedColor + 1);
+         this.selectColor(FlagUiState.get().getSelectedColor() + 1);
       }
 
       if (this.flagRegion.isHovered((int)this.mc.controllerInput.cursorX, (int)this.mc.controllerInput.cursorY)) {
@@ -682,27 +682,27 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
          }
 
          if (controllerInput.buttonY.pressedThisFrame()) {
-            controllerInput.snapToSlot(this, 39 + cursorX);
+            controllerInput.snapToSlot(this, 39 + FlagUiState.get().getCursorX());
          }
       } else {
          if (controllerInput.digitalPad.right.pressedThisFrame() || controllerInput.digitalPad.right.isPressed() && RepeatInputHandler.doRepeatInput(-1, 142)) {
             RepeatInputHandler.manualSuccess(-1);
-            this.setCursorX(cursorX + 1);
+            this.setCursorX(FlagUiState.get().getCursorX() + 1);
          }
 
          if (controllerInput.digitalPad.left.pressedThisFrame() || controllerInput.digitalPad.left.isPressed() && RepeatInputHandler.doRepeatInput(-1, 142)) {
             RepeatInputHandler.manualSuccess(-1);
-            this.setCursorX(cursorX - 1);
+            this.setCursorX(FlagUiState.get().getCursorX() - 1);
          }
 
          if (controllerInput.digitalPad.up.pressedThisFrame() || controllerInput.digitalPad.up.isPressed() && RepeatInputHandler.doRepeatInput(-1, 166)) {
             RepeatInputHandler.manualSuccess(-1);
-            this.selectColor(selectedColor - 1);
+            this.selectColor(FlagUiState.get().getSelectedColor() - 1);
          }
 
          if (controllerInput.digitalPad.down.pressedThisFrame() || controllerInput.digitalPad.down.isPressed() && RepeatInputHandler.doRepeatInput(-1, 166)) {
             RepeatInputHandler.manualSuccess(-1);
-            this.selectColor(selectedColor + 1);
+            this.selectColor(FlagUiState.get().getSelectedColor() + 1);
          }
 
          if (controllerInput.buttonY.pressedThisFrame()) {
@@ -711,7 +711,7 @@ public class GuiLegacyFlag extends ScreenContainerAbstract implements IDrawableS
          }
 
          if (controllerInput.buttonA.pressedThisFrame()) {
-            this.selectDye(cursorX);
+            this.selectDye(FlagUiState.get().getCursorX());
          }
       }
    }

@@ -7,7 +7,7 @@ import net.minecraft.core.player.inventory.menu.MenuInventoryCreative;
 import net.minecraft.core.player.inventory.slot.Slot;
 import net.minecraft.core.player.inventory.slot.SlotArmor;
 import net.minecraft.core.player.inventory.slot.SlotCreative;
-import useless.legacyui.gui.screens.GuiLegacyCreative;
+import useless.legacyui.gui.screens.CreativeUiState;
 import useless.legacyui.gui.slots.SlotNull;
 import useless.legacyui.sorting.CategoryRegistry;
 import useless.legacyui.sorting.item.ItemCategory;
@@ -62,15 +62,15 @@ public class LegacyContainerPlayerCreative extends MenuInventoryCreative {
    }
 
    public static int getTotalRows() {
-      ItemCategory currentCategory = CategoryRegistry.getCreativeCategories().get(GuiLegacyCreative.currentTab);
+      ItemCategory currentCategory = CategoryRegistry.getCreativeCategories().get(CreativeUiState.get().getTab());
       return (int)Math.ceil((double)currentCategory.itemStacks.length / (double)slotsWide);
    }
 
    public void setSlots() {
-      ItemCategory currentCategory = CategoryRegistry.getCreativeCategories().get(GuiLegacyCreative.currentTab);
+      ItemCategory currentCategory = CategoryRegistry.getCreativeCategories().get(CreativeUiState.get().getTab());
 
       for (int i = 0; i < slotsWide * slotsTall; i++) {
-         int index = i + GuiLegacyCreative.currentRow * slotsWide;
+         int index = i + CreativeUiState.get().getRow() * slotsWide;
          ItemStack item;
          if (index < currentCategory.itemStacks.length && index >= 0) {
             item = currentCategory.itemStacks[index];
