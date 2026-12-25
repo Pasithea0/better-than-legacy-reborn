@@ -107,7 +107,7 @@ public class ConsoleNavigator {
             return false;
         } else if (!(screen instanceof ScreenContainerAbstract)
                 && !(screen instanceof ScreenOptions)
-                && !(screen instanceof ISelfNavigatingScreen)) {
+                && !(screen instanceof SelfNavigatingScreen)) {
             Class<?> clazz = screen.getClass();
             return clazz.getName().startsWith("net.minecraft.client.gui.")
                     && !EXCLUDED_SCREENS.contains(clazz.getSimpleName());

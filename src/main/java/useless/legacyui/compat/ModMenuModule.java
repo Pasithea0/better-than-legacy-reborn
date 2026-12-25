@@ -1,4 +1,4 @@
-package useless.legacyui.modmodules;
+package useless.legacyui.compat;
 
 import io.github.prospector.modmenu.api.ModMenuApi;
 

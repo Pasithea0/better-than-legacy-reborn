@@ -2,7 +2,7 @@ package useless.legacyui.gui.console;
 
 import net.minecraft.client.gui.options.data.OptionsPage;
 
-public interface IConsoleScreenOptions {
+public interface ConsoleScreenOptions {
     boolean legacyui$isOverview();
 
     void legacyui$setClassic();

@@ -1,6 +1,6 @@
-package useless.legacyui.mixins;
+package useless.legacyui.mixins.vanilla;
 
-import net.minecraft.client.gui.container.ScreenActivator;
+import net.minecraft.client.gui.container.ScreenContainer;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -9,9 +9,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import useless.legacyui.gui.LegacyTheme;
 
 @Mixin(
-        value = {ScreenActivator.class},
+        value = {ScreenContainer.class},
         remap = false)
-public class ScreenActivatorDarkModeMixin {
+public class ScreenContainerDarkModeMixin {
     @ModifyArg(
             method = {"drawGuiContainerBackgroundLayer(F)V"},
             at =
@@ -19,7 +19,7 @@ public class ScreenActivatorDarkModeMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/client/render/TextureManager;loadTexture(Ljava/lang/String;)Lnet/minecraft/client/render/texture/Texture;"))
-    private String legacyui$darkModeActivatorTexture(String name) {
-        return LegacyTheme.darkMode() ? LegacyTheme.darkGuiTexture("activator") : name;
+    private String legacyui$darkModeContainerTexture(String name) {
+        return LegacyTheme.darkMode() ? LegacyTheme.darkGuiTexture("container") : name;
     }
 }

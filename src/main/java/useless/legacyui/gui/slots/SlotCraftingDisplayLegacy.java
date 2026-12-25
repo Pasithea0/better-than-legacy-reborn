@@ -3,7 +3,7 @@ package useless.legacyui.gui.slots;
 import net.minecraft.core.item.ItemStack;
 import net.minecraft.core.player.inventory.slot.Slot;
 
-public class SlotCraftingDisplayLegacy extends Slot implements IResizable, IHighlightable {
+public class SlotCraftingDisplayLegacy extends Slot implements Resizable, Highlightable {
     public ItemStack item;
     private final boolean highlighted;
     private final int highlightColor;

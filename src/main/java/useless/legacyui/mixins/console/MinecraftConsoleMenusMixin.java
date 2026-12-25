@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import useless.legacyui.gui.console.ConsoleNavigator;
 import useless.legacyui.gui.console.ConsoleOptionsAdapter;
+import useless.legacyui.gui.console.ConsoleScreenOptions;
 import useless.legacyui.gui.console.GuiConsoleAchievements;
 import useless.legacyui.gui.console.GuiConsoleCreateWorld;
 import useless.legacyui.gui.console.GuiConsoleLanguage;
@@ -31,7 +32,6 @@ import useless.legacyui.gui.console.GuiConsoleOptionsPage;
 import useless.legacyui.gui.console.GuiConsolePacks;
 import useless.legacyui.gui.console.GuiConsolePlayGame;
 import useless.legacyui.gui.console.GuiConsoleStats;
-import useless.legacyui.gui.console.IConsoleScreenOptions;
 import useless.legacyui.gui.console.WorldThumbnails;
 import useless.legacyui.settings.LegacySettings;
 
@@ -90,7 +90,7 @@ public class MinecraftConsoleMenusMixin {
     }
 
     private static Screen legacyui$consoleOptions(ScreenOptions screen) {
-        IConsoleScreenOptions options = (IConsoleScreenOptions) screen;
+        ConsoleScreenOptions options = (ConsoleScreenOptions) screen;
         if (options.legacyui$isClassic()) {
             return screen;
         } else if (options.legacyui$isOverview()) {

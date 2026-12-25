@@ -21,8 +21,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import useless.legacyui.gui.slots.IHighlightable;
-import useless.legacyui.gui.slots.IResizable;
+import useless.legacyui.gui.slots.Highlightable;
+import useless.legacyui.gui.slots.Resizable;
 
 @Mixin(
         value = {ItemElement.class},
@@ -50,16 +50,16 @@ public class ItemElementMixin extends Gui {
             @Local(name = {"slot"}) Slot slot,
             @Local(name = {"discovered"}) boolean discovered) {
         float renderScale;
-        if (slot instanceof IResizable) {
-            renderScale = (float) ((IResizable) slot).getWidth() / 18.0F;
+        if (slot instanceof Resizable) {
+            renderScale = (float) ((Resizable) slot).getWidth() / 18.0F;
         } else {
             renderScale = 1.0F;
         }
 
         boolean notCraftable =
-                slot instanceof IHighlightable
-                        && ((IHighlightable) slot).isHighlighted()
-                        && !((IHighlightable) slot).drawStandardHighlight();
+                slot instanceof Highlightable
+                        && ((Highlightable) slot).isHighlighted()
+                        && !((Highlightable) slot).drawStandardHighlight();
         boolean fadeOut = discovered && notCraftable;
         boolean revealUndiscoveredCraftable = !discovered && !notCraftable;
         if (fadeOut) {
@@ -102,8 +102,8 @@ public class ItemElementMixin extends Gui {
             @Local(name = {"slot"}) Slot slot) {
         boolean newlyCraftable =
                 !discovered
-                        && slot instanceof IHighlightable
-                        && !((IHighlightable) slot).isHighlighted();
+                        && slot instanceof Highlightable
+                        && !((Highlightable) slot).isHighlighted();
         String overlayText;
         if (discovered) {
             overlayText = null;
@@ -144,8 +144,8 @@ public class ItemElementMixin extends Gui {
             @Local(name = {"slot"}) Slot slot,
             @Local(name = {"isSelected"}) boolean isSelected) {
         int slotSize;
-        if (slot instanceof IResizable) {
-            slotSize = ((IResizable) slot).getWidth();
+        if (slot instanceof Resizable) {
+            slotSize = ((Resizable) slot).getWidth();
         } else {
             slotSize = 18;
         }
@@ -165,12 +165,12 @@ public class ItemElementMixin extends Gui {
             })
     private void drawHighlight(
             ItemStack itemStack, int x, int y, boolean isSelected, Slot slot, CallbackInfo ci) {
-        if (slot instanceof IHighlightable
-                && ((IHighlightable) slot).isHighlighted()
-                && ((IHighlightable) slot).drawStandardHighlight()) {
+        if (slot instanceof Highlightable
+                && ((Highlightable) slot).isHighlighted()
+                && ((Highlightable) slot).drawStandardHighlight()) {
             int slotSize;
-            if (slot instanceof IResizable) {
-                slotSize = ((IResizable) slot).getWidth();
+            if (slot instanceof Resizable) {
+                slotSize = ((Resizable) slot).getWidth();
             } else {
                 slotSize = 18;
             }
@@ -180,7 +180,7 @@ public class ItemElementMixin extends Gui {
                     y,
                     x + slotSize - 2,
                     y + slotSize - 2,
-                    -2147483648 | ((IHighlightable) slot).getHighlightColor());
+                    -2147483648 | ((Highlightable) slot).getHighlightColor());
         }
     }
 }

@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import useless.legacyui.gui.console.IConsoleScreenOptions;
+import useless.legacyui.gui.console.ConsoleScreenOptions;
 
 @Mixin(
         value = {ScreenOptions.class},
         remap = false)
-public class ScreenOptionsConsoleMixin implements IConsoleScreenOptions {
+public class ScreenOptionsConsoleMixin implements ConsoleScreenOptions {
     @Shadow private OptionsPage selectedPage;
     @Unique private boolean legacyui$overview = false;
     @Unique private boolean legacyui$classic = false;

@@ -1,4 +1,4 @@
-package useless.legacyui.mixins;
+package useless.legacyui.mixins.vanilla;
 
 import net.minecraft.client.gui.Screen;
 import net.minecraft.client.gui.container.ScreenDispenser;

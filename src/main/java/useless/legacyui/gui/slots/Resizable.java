@@ -1,5 +1,5 @@
 package useless.legacyui.gui.slots;
 
-public interface IResizable {
+public interface Resizable {
     int getWidth();
 }

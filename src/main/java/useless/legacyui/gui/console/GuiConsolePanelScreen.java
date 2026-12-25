@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavigatingScreen {
+public abstract class GuiConsolePanelScreen extends Screen implements SelfNavigatingScreen {
     protected static final double TEX_SCALE = 0.00390625;
     private static final int PANEL_CORNER = 6;
     private static final int TITLE_HEIGHT = 22;
