@@ -64,8 +64,9 @@ useless/legacyui/
 
 ## Known remaining debt
 
-- `GuiConsolePanelScreen` (~800 lines) is still the largest class: it is the base of every console
-  screen and carries list layout, scrolling, dialog and input at once.
+- `GuiConsolePanelScreen` (~580 lines) is still the largest console class: it is the base of every
+  console screen and carries list layout, scrolling, and mouse and keyboard handling. Controller
+  dispatch lives in `ConsolePanelInput`, dialogs in `ConsoleDialog`, tabs in `ConsoleTabStrip`.
 - `LegacySettings` registers ~60 options in one class. They are grouped by comment, not by feature.
 - Three reflective lookups remain, and one of them has to: paulscode's `SoundSystem` is only inside the
   runtime client jar, never on the compile classpath, so `SoundEngineNonPositionalMixin` and

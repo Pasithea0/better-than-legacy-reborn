@@ -32,17 +32,14 @@ public class GuiConsoleAchievements extends GuiConsolePanelScreen {
     private static final int SLOT = 26;
     private static final int SLOT_PITCH = 28;
     private static final int INFO_HEIGHT = 40;
-    private static final int REPEAT_INITIAL_DELAY = 350;
-    private static final int REPEAT_DELAY = 100;
     private final StatsCounter counter;
     private final List<AchievementPage> pages;
     private final List<Achievement> achievements = new ArrayList<>();
+    private final ConsoleRepeat repeat = new ConsoleRepeat(2);
     private int selected = 0;
     private int scrollRow = 0;
     private int lastMouseX = -1;
     private int lastMouseY = -1;
-    private final int[] heldDirection = new int[2];
-    private final long[] nextRepeatTime = new long[2];
 
     public GuiConsoleAchievements(Screen parent, StatsCounter counter) {
         super(parent);
@@ -179,34 +176,17 @@ public class GuiConsoleAchievements extends GuiConsolePanelScreen {
         }
     }
 
-    private int repeat(int axis, int direction) {
-        long now = System.currentTimeMillis();
-        if (direction == 0) {
-            this.heldDirection[axis] = 0;
-            return 0;
-        } else if (direction != this.heldDirection[axis]) {
-            this.heldDirection[axis] = direction;
-            this.nextRepeatTime[axis] = now + 350L;
-            return direction;
-        } else if (now >= this.nextRepeatTime[axis]) {
-            this.nextRepeatTime[axis] = now + 100L;
-            return direction;
-        } else {
-            return 0;
-        }
-    }
-
     @Override
     public void guiSpecificControllerInput(@NotNull ControllerInput controller) {
         int vertical =
-                this.repeat(
+                this.repeat.next(
                         0,
                         ConsoleNavigator.axisDirection(
                                 controller.digitalPad.up.isPressed(),
                                 controller.digitalPad.down.isPressed(),
                                 controller.joyLeft.getY()));
         int horizontal =
-                this.repeat(
+                this.repeat.next(
                         1,
                         ConsoleNavigator.axisDirection(
                                 controller.digitalPad.left.isPressed(),

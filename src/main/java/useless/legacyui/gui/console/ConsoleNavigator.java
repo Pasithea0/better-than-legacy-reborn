@@ -24,8 +24,6 @@ import java.util.Map;
 import java.util.Set;
 
 public class ConsoleNavigator {
-    private static final int REPEAT_INITIAL_DELAY = 350;
-    private static final int REPEAT_DELAY = 120;
     private static final float STICK_THRESHOLD = 0.5F;
     private static final Set<String> EXCLUDED_SCREENS =
             new HashSet<>(
@@ -63,8 +61,8 @@ public class ConsoleNavigator {
     private static final int ACTIVATE_COOLDOWN = 250;
     private static long lastActivateTime = 0L;
     private final Screen screen;
-    private final int[] heldDirection = new int[2];
-    private final long[] nextRepeatTime = new long[2];
+    // The generic navigator repeats a little slower than the console menus: 350 ms, then 120 ms.
+    private final ConsoleRepeat repeat = new ConsoleRepeat(2, 120);
     private boolean active = false;
     private boolean aPressedHere = false;
     private Object focusedRef = null;
@@ -135,14 +133,14 @@ public class ConsoleNavigator {
             }
 
             int vertical =
-                    this.repeat(
+                    this.repeat.next(
                             0,
                             axisDirection(
                                     controller.digitalPad.up.isPressed(),
                                     controller.digitalPad.down.isPressed(),
                                     controller.joyLeft.getY()));
             int horizontal =
-                    this.repeat(
+                    this.repeat.next(
                             1,
                             axisDirection(
                                     controller.digitalPad.left.isPressed(),
@@ -467,23 +465,6 @@ public class ConsoleNavigator {
 
         list.legacyui$setAmountScrolled(amount);
         list.legacyui$capYPosition();
-    }
-
-    private int repeat(int axis, int direction) {
-        long now = System.currentTimeMillis();
-        if (direction == 0) {
-            this.heldDirection[axis] = 0;
-            return 0;
-        } else if (direction != this.heldDirection[axis]) {
-            this.heldDirection[axis] = direction;
-            this.nextRepeatTime[axis] = now + 350L;
-            return direction;
-        } else if (now >= this.nextRepeatTime[axis]) {
-            this.nextRepeatTime[axis] = now + 120L;
-            return direction;
-        } else {
-            return 0;
-        }
     }
 
     static int axisDirection(boolean negative, boolean positive, float stick) {

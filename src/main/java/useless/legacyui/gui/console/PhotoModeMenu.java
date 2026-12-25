@@ -31,10 +31,9 @@ public class PhotoModeMenu extends Gui {
     private static final int PANEL_WIDTH = 180;
     private static final int PADDING = 8;
     private static final int ROW_PITCH = 22;
-    private static final int REPEAT_INITIAL_DELAY = 350;
-    private static final int REPEAT_DELAY = 100;
     private final Minecraft mc = Minecraft.getMinecraft();
     private final ConsoleEntryList list = new ConsoleEntryList();
+    private final ConsoleRepeat repeat = new ConsoleRepeat(2);
     private final List<SliderElement> sliders = new ArrayList<>();
     private final Map<SliderElement, Double> pendingValues = new HashMap<>();
     private final List<GuiButtonPrompt> prompts = new ArrayList<>();
@@ -45,8 +44,6 @@ public class PhotoModeMenu extends Gui {
     private boolean aPressedHere = false;
     private LegacyOptionEntry draggedEntry = null;
     private int panelHeight;
-    private final int[] heldDirection = new int[2];
-    private final long[] nextRepeatTime = new long[2];
 
     public PhotoModeMenu(Consumer<ButtonElement> clickButton, Runnable exit, Runnable screenshot) {
         this.clickButton = clickButton;
@@ -128,23 +125,6 @@ public class PhotoModeMenu extends Gui {
         return !this.hidden && mx >= 6 && mx < 186 && my >= 6 && my < 6 + this.panelHeight;
     }
 
-    private int repeat(int axis, int direction) {
-        long now = System.currentTimeMillis();
-        if (direction == 0) {
-            this.heldDirection[axis] = 0;
-            return 0;
-        } else if (direction != this.heldDirection[axis]) {
-            this.heldDirection[axis] = direction;
-            this.nextRepeatTime[axis] = now + 350L;
-            return direction;
-        } else if (now >= this.nextRepeatTime[axis]) {
-            this.nextRepeatTime[axis] = now + 100L;
-            return direction;
-        } else {
-            return 0;
-        }
-    }
-
     public void controllerInput(ControllerInput controller) {
         ConsoleNavigator.lockCursor(controller);
         if (!controller.buttonB.pressedThisFrame() && !controller.buttonStart.pressedThisFrame()) {
@@ -160,14 +140,14 @@ public class PhotoModeMenu extends Gui {
 
             if (!this.hidden) {
                 int vertical =
-                        this.repeat(
+                        this.repeat.next(
                                 0,
                                 ConsoleNavigator.axisDirection(
                                         controller.digitalPad.up.isPressed(),
                                         controller.digitalPad.down.isPressed(),
                                         controller.joyLeft.getY()));
                 int horizontal =
-                        this.repeat(
+                        this.repeat.next(
                                 1,
                                 ConsoleNavigator.axisDirection(
                                         controller.digitalPad.left.isPressed(),
