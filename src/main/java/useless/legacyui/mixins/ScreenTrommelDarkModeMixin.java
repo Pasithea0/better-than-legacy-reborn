@@ -4,7 +4,7 @@ import net.minecraft.client.gui.container.ScreenTrommel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import useless.legacyui.settings.LegacySettings;
+import useless.legacyui.gui.LegacyTheme;
 
 @Mixin(
    value = {ScreenTrommel.class},
@@ -19,6 +19,6 @@ public class ScreenTrommelDarkModeMixin {
       )
    )
    private String legacyui$darkModeTrommelTexture(String name) {
-      return (Boolean)LegacySettings.ENABLE_LEGACY_DARK_MODE.value ? "/assets/legacyui/textures/gui/vanilla_dark/trommel.png" : name;
+      return LegacyTheme.darkMode() ? LegacyTheme.darkGuiTexture("trommel") : name;
    }
 }

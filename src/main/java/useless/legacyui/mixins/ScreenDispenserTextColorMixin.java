@@ -2,30 +2,19 @@ package useless.legacyui.mixins;
 
 import net.minecraft.client.gui.Screen;
 import net.minecraft.client.gui.container.ScreenDispenser;
-import net.minecraft.core.lang.I18n;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import useless.legacyui.settings.LegacySettings;
+import useless.legacyui.gui.LegacyGuiLabels;
+import useless.legacyui.gui.LegacyTheme;
 
-@Mixin(
-   value = {ScreenDispenser.class},
-   remap = false
-)
+@Mixin(value = {ScreenDispenser.class}, remap = false)
 public abstract class ScreenDispenserTextColorMixin extends Screen {
-   @Inject(
-      method = {"drawGuiContainerForegroundLayer()V"},
-      at = {@At("HEAD")},
-      cancellable = true
-   )
+   @Inject(method = {"drawGuiContainerForegroundLayer()V"}, at = {@At("HEAD")}, cancellable = true)
    private void legacyui$darkModeDispenserText(CallbackInfo ci) {
-      if ((Boolean)LegacySettings.ENABLE_LEGACY_DARK_MODE.value) {
-         I18n i18n = I18n.getInstance();
-         int color = LegacySettings.guiTextColor();
-         int ySize = LegacySettings.readYSize(this);
-         this.drawStringNoShadow(this.fontRenderer, i18n.translateKey("gui.dispenser.label.dispenser"), 60, 6, color);
-         this.drawStringNoShadow(this.fontRenderer, i18n.translateKey("gui.dispenser.label.inventory"), 8, ySize - 96 + 2, color);
+      if (LegacyTheme.darkMode()) {
+         LegacyGuiLabels.draw(this, "gui.dispenser.label.dispenser", 60, "gui.dispenser.label.inventory");
          ci.cancel();
       }
    }
