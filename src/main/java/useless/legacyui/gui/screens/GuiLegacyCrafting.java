@@ -1,30 +1,21 @@
 package useless.legacyui.gui.screens;
 
 import net.minecraft.client.gui.ButtonElement;
-import net.minecraft.client.gui.ItemElement;
 import net.minecraft.client.gui.container.ScreenContainerAbstract;
 import net.minecraft.client.input.InputType;
 import net.minecraft.client.input.controller.ControllerInput;
 import net.minecraft.client.option.GameSettings;
-import net.minecraft.client.render.renderer.GLRenderer;
-import net.minecraft.client.render.texture.stitcher.IconCoordinate;
-import net.minecraft.core.block.Blocks;
-import net.minecraft.core.data.registry.recipe.entry.RecipeEntryCrafting;
 import net.minecraft.core.entity.player.Player;
-import net.minecraft.core.item.ItemStack;
 import net.minecraft.core.lang.I18n;
-import net.minecraft.core.util.helper.DyeColor;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.ControllerNavigable;
-import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.containers.LegacyContainerCrafting;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
 import useless.legacyui.gui.elements.GuiRegion;
-import useless.legacyui.helper.InventoryHelper;
 import useless.legacyui.helper.KeyboardHelper;
 import useless.legacyui.helper.RepeatInputHandler;
 import useless.legacyui.settings.LegacySettings;
@@ -38,8 +29,8 @@ import java.util.List;
 
 public class GuiLegacyCrafting extends ScreenContainerAbstract implements ControllerNavigable {
     protected int craftingSize;
-    private int GUIx;
-    private int GUIy;
+    private CraftingLayout layout;
+    private CraftingRenderer renderer;
     private final Player player;
     private static final int guiTextureWidth = 512;
     private static final int tabWidth = 35;
@@ -47,11 +38,9 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
     public ButtonElement[] slotButtons = new ButtonElement[14];
     public ButtonElement[] typeButtons = new ButtonElement[3];
     private static int tabsPerPage = 8;
-    private int visibleSlots = 14;
     private static final int SIDE_TAB_STEP = 31;
     private static final int SIDE_TAB_TOP = 28;
     public static final int SIDE_PANEL_WIDTH = 26;
-    private int windowWidth = 273;
     private static final int SMALL_SHIFT = 34;
     public ButtonElement scrollUp;
     public ButtonElement scrollDown;
@@ -63,13 +52,6 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
     public List<GuiButtonPrompt> prompts = new ArrayList<>();
     private static boolean previousShowDisplay = false;
     private static boolean shiftedPrev = false;
-    private static ItemElement typeIconRenderer;
-    private static final ItemStack[] PANEL_ICONS =
-            new ItemStack[] {
-                new ItemStack(Blocks.WORKBENCH),
-                new ItemStack(Blocks.WOOL, 1, DyeColor.CYAN.blockMeta),
-                new ItemStack(Blocks.CONDUIT)
-            };
     private static final int NAV_INITIAL_DELAY = 250;
     private static final int NAV_START_DELAY = 150;
     private static final int NAV_MIN_DELAY = 60;
@@ -132,8 +114,8 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
             state.setRowOffset(state.getSlot());
         }
 
-        if (state.getSlot() >= state.getRowOffset() + this.visibleSlots) {
-            state.setRowOffset(state.getSlot() - this.visibleSlots + 1);
+        if (state.getSlot() >= state.getRowOffset() + this.layout.visibleSlots) {
+            state.setRowOffset(state.getSlot() - this.layout.visibleSlots + 1);
         }
 
         state.setRowOffset(Math.max(0, state.getRowOffset()));
@@ -273,30 +255,6 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
         this.selectType(type);
     }
 
-    private static int panelSlot(int type) {
-        int slot = 0;
-
-        for (int i = 0; i < type; i++) {
-            if (CategoryRegistry.hasPanel(i)) {
-                slot++;
-            }
-        }
-
-        return slot;
-    }
-
-    private static int panelCount() {
-        int count = 0;
-
-        for (int i = 0; i < 3; i++) {
-            if (CategoryRegistry.hasPanel(i)) {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
     public void handleInputs() {
         if (KeyboardHelper.isKeyPressedThisFrame(Keyboard.KEY_TAB)) {
             this.stepType(1);
@@ -352,7 +310,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
     }
 
     public boolean isSmall() {
-        return this.craftingSize <= 4;
+        return this.layout.isSmall;
     }
 
     public void init() {
@@ -365,25 +323,23 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
             this.mc.controllerInput.cursorY = -1000.0;
         }
 
+        this.layout = new CraftingLayout(this.width, this.height, this.craftingSize);
+        this.renderer = new CraftingRenderer(this, this.layout);
+        tabsPerPage = this.layout.tabsPerPage;
         CategoryRegistry.setSmallGrid(this.isSmall());
         if (!CategoryRegistry.hasPanel(CategoryRegistry.getCraftingType())) {
             CategoryRegistry.setCraftingType(0);
         }
 
-        tabsPerPage = this.isSmall() ? 7 : 8;
-        this.visibleSlots = this.isSmall() ? 12 : 14;
-        this.windowWidth = this.isSmall() ? 239 : 273;
-        this.xSize = this.windowWidth + 26;
-        this.ySize = 175;
-        this.GUIx = (this.width - this.xSize) / 2 + 26;
-        this.GUIy = (this.height - this.ySize) / 2;
+        this.xSize = this.layout.xSize;
+        this.ySize = this.layout.ySize;
 
         for (int i = 0; i < this.typeButtons.length; i++) {
             this.typeButtons[i] =
                     new ButtonElement(
                             this.buttons.size(),
-                            this.GUIx - 26,
-                            this.GUIy + 28 + 31 * panelSlot(i),
+                            this.layout.guiX - 26,
+                            this.layout.guiY + 28 + 31 * this.layout.panelSlot(i),
                             26,
                             30,
                             "");
@@ -396,7 +352,12 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
         for (int i = 0; i < this.tabButtons.length; i++) {
             this.tabButtons[i] =
                     new ButtonElement(
-                            this.buttons.size(), this.GUIx + 34 * i, this.GUIy, 34, 24, "");
+                            this.buttons.size(),
+                            this.layout.guiX + 34 * i,
+                            this.layout.guiY,
+                            34,
+                            24,
+                            "");
             this.tabButtons[i].mute();
             this.tabButtons[i].visible = false;
             this.tabButtons[i].enabled = i < tabsPerPage;
@@ -409,34 +370,44 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
             this.slotButtons[i] =
                     new ButtonElement(
                             this.buttons.size(),
-                            this.GUIx + 11 + 18 * i,
-                            this.GUIy + 55,
+                            this.layout.guiX + 11 + 18 * i,
+                            this.layout.guiY + 55,
                             18,
                             18,
                             "");
             this.slotButtons[i].mute();
             this.slotButtons[i].visible = false;
-            this.slotButtons[i].enabled = i < this.visibleSlots;
+            this.slotButtons[i].enabled = i < this.layout.visibleSlots;
             this.buttons.add(this.slotButtons[i]);
         }
 
         this.scrollUp =
                 new ButtonElement(
-                        this.buttons.size(), this.GUIx + 11, this.GUIy + 55 - 32, 18, 29, "");
+                        this.buttons.size(),
+                        this.layout.guiX + 11,
+                        this.layout.guiY + 55 - 32,
+                        18,
+                        29,
+                        "");
         this.scrollUp.visible = false;
         this.scrollUp.mute();
         this.buttons.add(this.scrollUp);
         this.scrollDown =
                 new ButtonElement(
-                        this.buttons.size(), this.GUIx + 11, this.GUIy + 55 + 21, 18, 29, "");
+                        this.buttons.size(),
+                        this.layout.guiX + 11,
+                        this.layout.guiY + 55 + 21,
+                        18,
+                        29,
+                        "");
         this.scrollDown.visible = false;
         this.scrollDown.mute();
         this.buttons.add(this.scrollDown);
         this.craftingButton =
                 new ButtonElement(
                         this.buttons.size(),
-                        this.GUIx + (this.isSmall() ? 77 : 102),
-                        this.GUIy + 122,
+                        this.layout.guiX + (this.isSmall() ? 77 : 102),
+                        this.layout.guiY + 122,
                         26,
                         26,
                         "");
@@ -446,8 +417,8 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
         this.nextPageButton =
                 new ButtonElement(
                         this.buttons.size() + 1,
-                        this.GUIx + this.windowWidth + 2,
-                        this.GUIy + 4,
+                        this.layout.guiX + this.layout.windowWidth + 2,
+                        this.layout.guiY + 4,
                         20,
                         20,
                         ">");
@@ -457,18 +428,27 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
         this.buttons.add(this.nextPageButton);
         this.lastPageButton =
                 new ButtonElement(
-                        this.buttons.size() + 1, this.GUIx - 22, this.GUIy + 4, 20, 20, "<");
+                        this.buttons.size() + 1,
+                        this.layout.guiX - 22,
+                        this.layout.guiY + 4,
+                        20,
+                        20,
+                        "<");
         this.lastPageButton.visible =
                 !this.isSinglePanel()
                         && CategoryRegistry.getRecipeCategories().size() > tabsPerPage;
         this.buttons.add(this.lastPageButton);
         this.inventoryRegion =
                 new GuiRegion(
-                        100, this.GUIx + (this.isSmall() ? 113 : 147), this.GUIy + 93, 116, 75);
+                        100,
+                        this.layout.guiX + (this.isSmall() ? 113 : 147),
+                        this.layout.guiY + 93,
+                        116,
+                        75);
         this.craftingRegion =
                 this.isSmall()
-                        ? new GuiRegion(100, this.GUIx + 16, this.GUIy + 117, 36, 36)
-                        : new GuiRegion(100, this.GUIx + 16, this.GUIy + 105, 60, 60);
+                        ? new GuiRegion(100, this.layout.guiX + 16, this.layout.guiY + 117, 36, 36)
+                        : new GuiRegion(100, this.layout.guiX + 16, this.layout.guiY + 105, 60, 60);
         I18n translator = I18n.getInstance();
         this.prompts.clear();
         this.prompts.add(
@@ -495,7 +475,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
                         3,
                         translator.translateKey("legacyui.prompt.tabselect"),
                         new int[] {9, 10}));
-        if (panelCount() > 1) {
+        if (this.layout.panelCount() > 1) {
             GuiButtonPrompt previous = this.prompts.get(this.prompts.size() - 1);
             this.prompts.add(
                     new GuiButtonPrompt(
@@ -560,12 +540,12 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
             this.scrollDown.enabled = false;
         }
 
-        this.scrollUp.xPosition = this.GUIx + 11 + 18 * visibleSlot();
-        this.scrollDown.xPosition = this.GUIx + 11 + 18 * visibleSlot();
+        this.scrollUp.xPosition = this.layout.guiX + 11 + 18 * visibleSlot();
+        this.scrollDown.xPosition = this.layout.guiX + 11 + 18 * visibleSlot();
 
         for (int i = 0; i < this.slotButtons.length; i++) {
             this.slotButtons[i].enabled =
-                    i < this.visibleSlots
+                    i < this.layout.visibleSlots
                             && CraftingUiState.get().getRowOffset() + i < recipeGroups.length;
         }
 
@@ -626,7 +606,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
     private void handleMouseWheel(int mx, int my) {
         int wheel = Mouse.getDWheel();
         if (wheel != 0 && this.mc.inputType != InputType.CONTROLLER) {
-            int columnX = this.GUIx + 11 + 18 * visibleSlot();
+            int columnX = this.layout.guiX + 11 + 18 * visibleSlot();
             int top = this.scrollUp.yPosition;
             int bottom = this.scrollDown.yPosition + this.scrollDown.height;
             if (mx >= columnX && mx < columnX + 18 && my >= top && my < bottom) {
@@ -636,254 +616,19 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
     }
 
     protected void drawGuiContainerForegroundLayer() {
-        GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.loadTexture(LegacySettings.guiTexture(this.texture())).bind();
-        this.drawSelectionCursorForeground();
+        this.renderer.drawGuiContainerForegroundLayer();
     }
 
     protected void drawGuiContainerBackgroundLayer(float partialTick) {
-        GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.loadTexture(LegacySettings.guiTexture(this.texture())).bind();
-        int selectedType = CategoryRegistry.getCraftingType();
-        CraftingUiState state = CraftingUiState.get();
-
-        for (int i = 0; i < this.typeButtons.length; i++) {
-            if (i != selectedType && this.typeButtons[i].enabled) {
-                Draw.drawTexturedModalRect(
-                        this,
-                        (double) (this.GUIx - 23),
-                        (double) (this.GUIy + 28 + 31 * panelSlot(i)),
-                        0.0,
-                        262.0,
-                        26.0,
-                        30.0,
-                        0.001953125);
-            }
-        }
-
-        boolean showTabs = !this.isSinglePanel();
-        int backgroundTop = showTabs ? 0 : 24;
-        Draw.drawTexturedModalRect(
-                this,
-                (double) this.GUIx,
-                (double) (this.GUIy + backgroundTop),
-                0.0,
-                (double) backgroundTop,
-                (double) this.windowWidth,
-                (double) (this.ySize - backgroundTop),
-                0.001953125);
-        Draw.drawTexturedModalRect(
-                this,
-                (double) (this.GUIx - 26),
-                (double) (this.GUIy + 28 + 31 * panelSlot(selectedType)),
-                40.0,
-                262.0,
-                29.0,
-                30.0,
-                0.001953125);
-        Draw.drawTexturedModalRect(
-                this,
-                (double) (this.GUIx + 34 * (state.getTab() % tabsPerPage)),
-                (double) (this.GUIy - 2),
-                (double) (35 * (state.getTab() % tabsPerPage)),
-                229.0,
-                35.0,
-                30.0,
-                0.001953125);
-        RecipeEntryCrafting<?, ?> currentRecipe =
-                this.displayGroups()[state.getSlot()]
-                        .getRecipes(this.isSmall())
-                        .get(state.getScroll());
-        if (InventoryHelper.getRecipeInput(currentRecipe).length <= 5
-                && state.isShowCraftDisplay()
-                && !this.isSmall()) {
-            Draw.drawTexturedModalRect(
-                    this,
-                    (double) (this.GUIx + 19),
-                    (double) (this.GUIy + 108),
-                    61.0,
-                    175.0,
-                    54.0,
-                    54.0,
-                    0.001953125);
-        }
-
-        this.drawStringCenteredNoShadow(
-                this.fontRenderer,
-                I18n.getInstance().translateKey("legacyui.guilabel.inventory"),
-                this.GUIx + (this.isSmall() ? 170 : 204),
-                this.GUIy + 98,
-                LegacySettings.guiTextColor());
-        String craftingString;
-        if ((Boolean) LegacySettings.SHOW_CRAFTING_ITEM_NAME_PREVIEW.value
-                && state.isShowCraftDisplay()) {
-            craftingString = ((ItemStack) currentRecipe.getOutput()).getDisplayName();
-            if (!LegacyContainerCrafting.isDicovered(
-                    (ItemStack) currentRecipe.getOutput(),
-                    this.mc.statsCounter,
-                    this.mc.thePlayer)) {
-                craftingString = craftingString.replaceAll("[^ ]", "?");
-            }
-
-            if (craftingString.length() > 21) {
-                craftingString = craftingString.substring(0, 18) + "...";
-            }
-
-            int maxLabelWidth = this.isSmall() ? 92 : 130;
-
-            while (this.fontRenderer.stringWidth(craftingString) > maxLabelWidth
-                    && craftingString.length() > 4) {
-                craftingString = craftingString.substring(0, craftingString.length() - 4) + "...";
-            }
-        } else {
-            craftingString = I18n.getInstance().translateKey("legacyui.guilabel.crafting");
-        }
-
-        this.drawStringCenteredNoShadow(
-                this.fontRenderer,
-                craftingString,
-                this.GUIx + (this.isSmall() ? 59 : 73),
-                this.GUIy + 98,
-                LegacySettings.guiTextColor());
-        this.drawStringCenteredNoShadow(
-                this.fontRenderer,
-                CategoryRegistry.getRecipeCategories().get(state.getTab()).getTranslatedKey(),
-                this.GUIx + this.windowWidth / 2,
-                this.GUIy + 35,
-                LegacySettings.guiTextColor());
-        GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.loadTexture(LegacySettings.guiTexture(this.texture())).bind();
-        this.drawSelectionCursorBackground();
-        this.drawTypeIcons();
-        int iconAmountToDraw =
-                Math.min(
-                        CategoryRegistry.getRecipeCategories().size()
-                                - getPageNumber() * tabsPerPage,
-                        this.isSinglePanel() ? 1 : tabsPerPage);
-
-        for (int ix = 0; ix < iconAmountToDraw; ix++) {
-            RecipeCategory category =
-                    CategoryRegistry.getRecipeCategories().get(getPageNumber() * tabsPerPage + ix);
-            double size = (double) (24.0F - category.iconShrink);
-            double x0 =
-                    (double) this.GUIx
-                            + 5.5
-                            + (double) (34 * ix)
-                            + (double) (category.iconShrink / 2.0F);
-            double y0 = (double) ((float) (this.GUIy + 2) + category.iconShrink / 2.0F);
-            this.drawTabIcon(category, x0, y0, size);
-        }
+        this.renderer.drawGuiContainerBackgroundLayer(partialTick);
     }
 
-    private void drawTabIcon(RecipeCategory category, double x0, double y0, double size) {
-        if (category.iconStack == null) {
-            IconCoordinate coordinate = category.iconCoordinate;
-            this.drawIconTextureDouble(
-                    x0,
-                    y0,
-                    x0 + size,
-                    y0 + size,
-                    0.0,
-                    0.0,
-                    (double) coordinate.width,
-                    (double) coordinate.height,
-                    coordinate);
-        } else {
-            if (typeIconRenderer == null) {
-                typeIconRenderer = new ItemElement(this.mc);
-            }
-
-            typeIconRenderer.render(
-                    category.iconStack,
-                    (int) Math.round(x0 + size / 2.0 - 8.0),
-                    (int) Math.round(y0 + size / 2.0 - 8.0));
-            GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        }
-    }
-
-    private String texture() {
-        return this.isSmall() ? "legacycrafting_small" : "legacycrafting";
-    }
-
-    private boolean isSinglePanel() {
+    boolean isSinglePanel() {
         return CategoryRegistry.getCraftingType() != 0;
     }
 
-    private void drawTypeIcons() {
-        if (typeIconRenderer == null) {
-            typeIconRenderer = new ItemElement(this.mc);
-        }
-
-        for (int i = 0; i < this.typeButtons.length; i++) {
-            if (this.typeButtons[i].enabled) {
-                int x = this.GUIx - 18;
-                int y = this.GUIy + 28 + 7 + 31 * panelSlot(i);
-                typeIconRenderer.render(PANEL_ICONS[i], x, y);
-            }
-        }
-
-        GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.loadTexture(LegacySettings.guiTexture(this.texture())).bind();
-    }
-
-    private void drawSelectionCursorForeground() {
-        int x = 34 + 18 * visibleSlot();
-        int y = 47;
-        if (this.displayGroups()[CraftingUiState.get().getSlot()].getRecipes(this.isSmall()).size()
-                > 1) {
-            Draw.drawTexturedModalRect(
-                    this, (double) (x - 1), 47.0, 35.0, 175.0, 26.0, 24.0, 0.001953125);
-            Draw.drawTexturedModalRect(
-                    this, (double) (x - 1), 16.0, 115.0, 175.0, 26.0, 31.0, 0.001953125);
-            Draw.drawTexturedModalRect(
-                    this, (double) (x - 1), 71.0, 141.0, 175.0, 26.0, 31.0, 0.001953125);
-        } else {
-            Draw.drawTexturedModalRect(
-                    this, (double) x, 47.0, 36.0, 175.0, 24.0, 24.0, 0.001953125);
-        }
-    }
-
-    private void drawSelectionCursorBackground() {
-        int x = 12 + 18 * visibleSlot();
-        int y = 46;
-        if (this.displayGroups()[CraftingUiState.get().getSlot()].getRecipes(this.isSmall()).size()
-                > 1) {
-            Draw.drawTexturedModalRect(
-                    this,
-                    (double) (this.GUIx + x - 1),
-                    (double) (this.GUIy + 46 - 17),
-                    167.0,
-                    175.0,
-                    18.0,
-                    18.0,
-                    0.001953125);
-            Draw.drawTexturedModalRect(
-                    this,
-                    (double) (this.GUIx + x - 1),
-                    (double) (this.GUIy + 46 + 25),
-                    167.0,
-                    175.0,
-                    18.0,
-                    18.0,
-                    0.001953125);
-        }
-    }
-
     public void renderCraftingDisplay(int mouseX, int mouseY) {
-        boolean holdingItem = this.mc.thePlayer.inventory.getHeldItemStack() != null;
-        boolean isItem = false;
-
-        for (int i = 1; i < (this.craftingSize <= 4 ? 5 : 10); i++) {
-            isItem =
-                    isItem
-                            || this.inventorySlots.getSlot(i) != null
-                                    && this.inventorySlots.getSlot(i).getItemStack() != null;
-        }
-
-        boolean result =
-                (!holdingItem || this.inventoryRegion.isHovered(mouseX, mouseY)) && !isItem;
-        this.craftingButton.enabled = result;
-        CraftingUiState.get().setShowCraftDisplay(result);
+        this.renderer.renderCraftingDisplay(mouseX, mouseY);
     }
 
     public void guiSpecificControllerInput(ControllerInput controllerInput) {
