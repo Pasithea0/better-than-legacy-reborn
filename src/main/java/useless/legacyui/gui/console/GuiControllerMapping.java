@@ -57,7 +57,7 @@ public class GuiControllerMapping extends GuiConsolePanelScreen {
 
    private void finishWaiting(LegacyControllerMappingEntry entry, int target) {
       entry.waiting = false;
-      ControllerMapping.capturing = false;
+      ControllerMapping.setCapturing(false);
       if (target != Integer.MIN_VALUE) {
          ControllerMapping.setTarget(entry.button, target);
          LegacySounds.press(true);
@@ -69,7 +69,7 @@ public class GuiControllerMapping extends GuiConsolePanelScreen {
    @Override
    public void guiSpecificControllerInput(@NotNull ControllerInput controller) {
       LegacyControllerMappingEntry waiting = this.waitingEntry();
-      ControllerMapping.capturing = waiting != null;
+      ControllerMapping.setCapturing(waiting != null);
       GlfwGamepad pad = controller.getController();
       ControllerMapping.Physical pressed = null;
 
@@ -132,6 +132,6 @@ public class GuiControllerMapping extends GuiConsolePanelScreen {
    @Override
    public void removed() {
       super.removed();
-      ControllerMapping.capturing = false;
+      ControllerMapping.setCapturing(false);
    }
 }
