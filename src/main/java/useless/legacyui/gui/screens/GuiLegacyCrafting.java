@@ -6,7 +6,6 @@ import net.minecraft.client.input.InputType;
 import net.minecraft.client.input.controller.ControllerInput;
 import net.minecraft.client.option.GameSettings;
 import net.minecraft.core.entity.player.Player;
-import net.minecraft.core.lang.I18n;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -158,17 +157,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
     }
 
     public void scrollTab(int direction) {
-        if (direction > 0) {
-            while (direction > 0) {
-                this.selectTab(CraftingUiState.get().getTab() + 1);
-                direction--;
-            }
-        } else if (direction < 0) {
-            while (direction < 0) {
-                this.selectTab(CraftingUiState.get().getTab() - 1);
-                direction++;
-            }
-        }
+        TabPager.scroll(direction, CraftingUiState.get()::getTab, this::selectTab);
     }
 
     public void selectTab(int value) {
@@ -177,15 +166,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
             LegacySounds.focus(true);
         }
 
-        state.setTab(value);
-        int tabAmount = CategoryRegistry.getRecipeCategories().size();
-        if (state.getTab() > tabAmount - 1) {
-            state.setTab(state.getTab() - tabAmount);
-        } else if (state.getTab() < 0) {
-            state.setTab(state.getTab() + tabAmount);
-        }
-
-        state.setTab(Math.min(state.getTab(), tabAmount - 1));
+        state.setTab(TabPager.wrap(value, CategoryRegistry.getRecipeCategories().size()));
         state.setScroll(0);
         state.setSlot(0);
         state.setRowOffset(0);
@@ -334,160 +315,8 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
         this.xSize = this.layout.xSize;
         this.ySize = this.layout.ySize;
 
-        for (int i = 0; i < this.typeButtons.length; i++) {
-            this.typeButtons[i] =
-                    new ButtonElement(
-                            this.buttons.size(),
-                            this.layout.guiX - 26,
-                            this.layout.guiY + 28 + 31 * this.layout.panelSlot(i),
-                            26,
-                            30,
-                            "");
-            this.typeButtons[i].mute();
-            this.typeButtons[i].visible = false;
-            this.typeButtons[i].enabled = CategoryRegistry.hasPanel(i);
-            this.buttons.add(this.typeButtons[i]);
-        }
+        CraftingWidgets.build(this, this.layout);
 
-        for (int i = 0; i < this.tabButtons.length; i++) {
-            this.tabButtons[i] =
-                    new ButtonElement(
-                            this.buttons.size(),
-                            this.layout.guiX + 34 * i,
-                            this.layout.guiY,
-                            34,
-                            24,
-                            "");
-            this.tabButtons[i].mute();
-            this.tabButtons[i].visible = false;
-            this.tabButtons[i].enabled = i < tabsPerPage;
-            this.buttons.add(this.tabButtons[i]);
-        }
-
-        int slotWidth = 18;
-
-        for (int i = 0; i < this.slotButtons.length; i++) {
-            this.slotButtons[i] =
-                    new ButtonElement(
-                            this.buttons.size(),
-                            this.layout.guiX + 11 + 18 * i,
-                            this.layout.guiY + 55,
-                            18,
-                            18,
-                            "");
-            this.slotButtons[i].mute();
-            this.slotButtons[i].visible = false;
-            this.slotButtons[i].enabled = i < this.layout.visibleSlots;
-            this.buttons.add(this.slotButtons[i]);
-        }
-
-        this.scrollUp =
-                new ButtonElement(
-                        this.buttons.size(),
-                        this.layout.guiX + 11,
-                        this.layout.guiY + 55 - 32,
-                        18,
-                        29,
-                        "");
-        this.scrollUp.visible = false;
-        this.scrollUp.mute();
-        this.buttons.add(this.scrollUp);
-        this.scrollDown =
-                new ButtonElement(
-                        this.buttons.size(),
-                        this.layout.guiX + 11,
-                        this.layout.guiY + 55 + 21,
-                        18,
-                        29,
-                        "");
-        this.scrollDown.visible = false;
-        this.scrollDown.mute();
-        this.buttons.add(this.scrollDown);
-        this.craftingButton =
-                new ButtonElement(
-                        this.buttons.size(),
-                        this.layout.guiX + (this.isSmall() ? 77 : 102),
-                        this.layout.guiY + 122,
-                        26,
-                        26,
-                        "");
-        this.craftingButton.visible = false;
-        this.craftingButton.mute();
-        this.buttons.add(this.craftingButton);
-        this.nextPageButton =
-                new ButtonElement(
-                        this.buttons.size() + 1,
-                        this.layout.guiX + this.layout.windowWidth + 2,
-                        this.layout.guiY + 4,
-                        20,
-                        20,
-                        ">");
-        this.nextPageButton.visible =
-                !this.isSinglePanel()
-                        && CategoryRegistry.getRecipeCategories().size() > tabsPerPage;
-        this.buttons.add(this.nextPageButton);
-        this.lastPageButton =
-                new ButtonElement(
-                        this.buttons.size() + 1,
-                        this.layout.guiX - 22,
-                        this.layout.guiY + 4,
-                        20,
-                        20,
-                        "<");
-        this.lastPageButton.visible =
-                !this.isSinglePanel()
-                        && CategoryRegistry.getRecipeCategories().size() > tabsPerPage;
-        this.buttons.add(this.lastPageButton);
-        this.inventoryRegion =
-                new GuiRegion(
-                        100,
-                        this.layout.guiX + (this.isSmall() ? 113 : 147),
-                        this.layout.guiY + 93,
-                        116,
-                        75);
-        this.craftingRegion =
-                this.isSmall()
-                        ? new GuiRegion(100, this.layout.guiX + 16, this.layout.guiY + 117, 36, 36)
-                        : new GuiRegion(100, this.layout.guiX + 16, this.layout.guiY + 105, 60, 60);
-        I18n translator = I18n.getInstance();
-        this.prompts.clear();
-        this.prompts.add(
-                new GuiButtonPrompt(
-                        101,
-                        50,
-                        this.height - 30,
-                        3,
-                        translator.translateKey("legacyui.prompt.craft"),
-                        new int[] {0}));
-        this.prompts.add(
-                new GuiButtonPrompt(
-                        102,
-                        this.prompts.get(0).xPosition + this.prompts.get(0).width + 3,
-                        this.height - 30,
-                        3,
-                        translator.translateKey("legacyui.prompt.back"),
-                        new int[] {1}));
-        this.prompts.add(
-                new GuiButtonPrompt(
-                        102,
-                        this.prompts.get(1).xPosition + this.prompts.get(1).width + 3,
-                        this.height - 30,
-                        3,
-                        translator.translateKey("legacyui.prompt.tabselect"),
-                        new int[] {9, 10}));
-        if (this.layout.panelCount() > 1) {
-            GuiButtonPrompt previous = this.prompts.get(this.prompts.size() - 1);
-            this.prompts.add(
-                    new GuiButtonPrompt(
-                            104,
-                            previous.xPosition + previous.width + 3,
-                            this.height - 30,
-                            3,
-                            translator.translateKey("legacyui.prompt.crafting_type"),
-                            new int[] {11, 12}));
-        }
-
-        this.prompts.add(this.createSmartSortingPrompt());
         CraftingUiState state = CraftingUiState.get();
         state.setTab(0);
         state.setScroll(0);
@@ -500,24 +329,6 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
         return ((LegacyContainerCrafting) this.inventorySlots).getDisplayGroups();
     }
 
-    private GuiButtonPrompt createSmartSortingPrompt() {
-        I18n translator = I18n.getInstance();
-        GuiButtonPrompt previous = this.prompts.get(this.prompts.size() - 1);
-        String state =
-                translator.translateKey(
-                        (Boolean) LegacySettings.SORT_CRAFTABLE_FIRST.value
-                                ? "options.on"
-                                : "options.off");
-        return new GuiButtonPrompt(
-                103,
-                previous.xPosition + previous.width + 3,
-                this.height - 30,
-                3,
-                translator.translateKeyAndFormat(
-                        "legacyui.prompt.smartsorting", new Object[] {state}),
-                new int[] {8});
-    }
-
     private void toggleSmartSorting() {
         LegacySettings.SORT_CRAFTABLE_FIRST.set(
                 !(Boolean) LegacySettings.SORT_CRAFTABLE_FIRST.value);
@@ -525,7 +336,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
         GameSettings.saveOptions();
         LegacySounds.press(true);
         this.prompts.remove(this.prompts.size() - 1);
-        this.prompts.add(this.createSmartSortingPrompt());
+        CraftingWidgets.addSmartSortingPrompt(this.prompts, this.height);
         this.setContainerRecipes();
     }
 
@@ -633,18 +444,12 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
 
     public void guiSpecificControllerInput(ControllerInput controllerInput) {
         super.guiSpecificControllerInput(controllerInput);
-        if (controllerInput.buttonRightShoulder.pressedThisFrame()
-                || controllerInput.buttonRightShoulder.isPressed()
-                        && RepeatInputHandler.doRepeatInput(-2, 166)
-                        && controllerInput.buttonRightShoulder.getHoldTime() > 3) {
+        if (RepeatInputHandler.held(controllerInput.buttonRightShoulder, -2, 166, 3)) {
             RepeatInputHandler.manualSuccess(-2);
             this.scrollTab(1);
         }
 
-        if (controllerInput.buttonLeftShoulder.pressedThisFrame()
-                || controllerInput.buttonLeftShoulder.isPressed()
-                        && RepeatInputHandler.doRepeatInput(-2, 166)
-                        && controllerInput.buttonLeftShoulder.getHoldTime() > 3) {
+        if (RepeatInputHandler.held(controllerInput.buttonLeftShoulder, -2, 166, 3)) {
             RepeatInputHandler.manualSuccess(-2);
             this.scrollTab(-1);
         }

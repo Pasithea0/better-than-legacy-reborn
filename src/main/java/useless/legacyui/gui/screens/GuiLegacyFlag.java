@@ -7,6 +7,7 @@ import net.minecraft.client.gui.drawing.DrawableEditor;
 import net.minecraft.client.gui.drawing.IDrawableSurface;
 import net.minecraft.client.input.InputType;
 import net.minecraft.client.input.controller.ControllerInput;
+import net.minecraft.client.input.controller.IButton;
 import net.minecraft.client.option.GameSettings;
 import net.minecraft.core.block.entity.TileEntityFlag;
 import net.minecraft.core.entity.player.Player;
@@ -466,70 +467,32 @@ public class GuiLegacyFlag extends ScreenContainerAbstract
 
     public void guiSpecificControllerInput(ControllerInput controllerInput) {
         super.guiSpecificControllerInput(controllerInput);
-        int dpadDelay = 66;
-        int dyeSelectDelay = 142;
-        int toolDelay = 166;
-        if (controllerInput.buttonLeftTrigger.pressedThisFrame()
-                || controllerInput.buttonLeftTrigger.isPressed()
-                        && RepeatInputHandler.doRepeatInput(-2, 166)
-                        && controllerInput.buttonLeftTrigger.getHoldTime() > 3) {
+        if (RepeatInputHandler.held(controllerInput.buttonLeftTrigger, -2, 166, 3)) {
             RepeatInputHandler.manualSuccess(-2);
             this.setActiveTool(this.activeTool - 1);
         }
 
-        if (controllerInput.buttonRightTrigger.pressedThisFrame()
-                || controllerInput.buttonRightTrigger.isPressed()
-                        && RepeatInputHandler.doRepeatInput(-2, 166)
-                        && controllerInput.buttonRightTrigger.getHoldTime() > 3) {
+        if (RepeatInputHandler.held(controllerInput.buttonRightTrigger, -2, 166, 3)) {
             RepeatInputHandler.manualSuccess(-2);
             this.setActiveTool(this.activeTool + 1);
         }
 
-        if (controllerInput.buttonLeftShoulder.pressedThisFrame()
-                || controllerInput.buttonLeftShoulder.isPressed()
-                        && RepeatInputHandler.doRepeatInput(-2, 166)
-                        && controllerInput.buttonLeftShoulder.getHoldTime() > 3) {
+        if (RepeatInputHandler.held(controllerInput.buttonLeftShoulder, -2, 166, 3)) {
             RepeatInputHandler.manualSuccess(-2);
             this.selectColor(FlagUiState.get().getSelectedColor() - 1);
         }
 
-        if (controllerInput.buttonRightShoulder.pressedThisFrame()
-                || controllerInput.buttonRightShoulder.isPressed()
-                        && RepeatInputHandler.doRepeatInput(-2, 166)
-                        && controllerInput.buttonRightShoulder.getHoldTime() > 3) {
+        if (RepeatInputHandler.held(controllerInput.buttonRightShoulder, -2, 166, 3)) {
             RepeatInputHandler.manualSuccess(-2);
             this.selectColor(FlagUiState.get().getSelectedColor() + 1);
         }
 
         if (this.flagRegion.isHovered(
                 (int) this.mc.controllerInput.cursorX, (int) this.mc.controllerInput.cursorY)) {
-            if (controllerInput.digitalPad.right.pressedThisFrame()
-                    || controllerInput.digitalPad.right.isPressed()
-                            && RepeatInputHandler.doRepeatInput(-1, 66)) {
-                RepeatInputHandler.manualSuccess(-1);
-                this.canvas.snapToPixel(1, 0);
-            }
-
-            if (controllerInput.digitalPad.left.pressedThisFrame()
-                    || controllerInput.digitalPad.left.isPressed()
-                            && RepeatInputHandler.doRepeatInput(-1, 66)) {
-                RepeatInputHandler.manualSuccess(-1);
-                this.canvas.snapToPixel(-1, 0);
-            }
-
-            if (controllerInput.digitalPad.up.pressedThisFrame()
-                    || controllerInput.digitalPad.up.isPressed()
-                            && RepeatInputHandler.doRepeatInput(-1, 66)) {
-                RepeatInputHandler.manualSuccess(-1);
-                this.canvas.snapToPixel(0, -1);
-            }
-
-            if (controllerInput.digitalPad.down.pressedThisFrame()
-                    || controllerInput.digitalPad.down.isPressed()
-                            && RepeatInputHandler.doRepeatInput(-1, 66)) {
-                RepeatInputHandler.manualSuccess(-1);
-                this.canvas.snapToPixel(0, 1);
-            }
+            this.repeatPixelMove(controllerInput.digitalPad.right, 1, 0);
+            this.repeatPixelMove(controllerInput.digitalPad.left, -1, 0);
+            this.repeatPixelMove(controllerInput.digitalPad.up, 0, -1);
+            this.repeatPixelMove(controllerInput.digitalPad.down, 0, 1);
 
             if (controllerInput.buttonA.isPressed()) {
                 this.mouseReleased(
@@ -540,30 +503,22 @@ public class GuiLegacyFlag extends ScreenContainerAbstract
                 controllerInput.snapToSlot(this, 39 + FlagUiState.get().getCursorX());
             }
         } else {
-            if (controllerInput.digitalPad.right.pressedThisFrame()
-                    || controllerInput.digitalPad.right.isPressed()
-                            && RepeatInputHandler.doRepeatInput(-1, 142)) {
+            if (RepeatInputHandler.held(controllerInput.digitalPad.right, -1, 142)) {
                 RepeatInputHandler.manualSuccess(-1);
                 this.setCursorX(FlagUiState.get().getCursorX() + 1);
             }
 
-            if (controllerInput.digitalPad.left.pressedThisFrame()
-                    || controllerInput.digitalPad.left.isPressed()
-                            && RepeatInputHandler.doRepeatInput(-1, 142)) {
+            if (RepeatInputHandler.held(controllerInput.digitalPad.left, -1, 142)) {
                 RepeatInputHandler.manualSuccess(-1);
                 this.setCursorX(FlagUiState.get().getCursorX() - 1);
             }
 
-            if (controllerInput.digitalPad.up.pressedThisFrame()
-                    || controllerInput.digitalPad.up.isPressed()
-                            && RepeatInputHandler.doRepeatInput(-1, 166)) {
+            if (RepeatInputHandler.held(controllerInput.digitalPad.up, -1, 166)) {
                 RepeatInputHandler.manualSuccess(-1);
                 this.selectColor(FlagUiState.get().getSelectedColor() - 1);
             }
 
-            if (controllerInput.digitalPad.down.pressedThisFrame()
-                    || controllerInput.digitalPad.down.isPressed()
-                            && RepeatInputHandler.doRepeatInput(-1, 166)) {
+            if (RepeatInputHandler.held(controllerInput.digitalPad.down, -1, 166)) {
                 RepeatInputHandler.manualSuccess(-1);
                 this.selectColor(FlagUiState.get().getSelectedColor() + 1);
             }
@@ -578,6 +533,14 @@ public class GuiLegacyFlag extends ScreenContainerAbstract
             if (controllerInput.buttonA.pressedThisFrame()) {
                 this.selectDye(FlagUiState.get().getCursorX());
             }
+        }
+    }
+
+    /** Canvas d-pad nudge: one pixel per press, then every 66ms while the d-pad is held. */
+    private void repeatPixelMove(IButton button, int dx, int dy) {
+        if (RepeatInputHandler.held(button, -1, 66)) {
+            RepeatInputHandler.manualSuccess(-1);
+            this.canvas.snapToPixel(dx, dy);
         }
     }
 
