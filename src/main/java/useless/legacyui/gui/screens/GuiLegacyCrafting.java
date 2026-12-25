@@ -762,32 +762,16 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements Contro
                         this.isSinglePanel() ? 1 : tabsPerPage);
 
         for (int ix = 0; ix < iconAmountToDraw; ix++) {
-            boolean isSelected = state.getTab() % tabsPerPage == ix;
-            if (isSelected) {
-                RecipeCategory category =
-                        CategoryRegistry.getRecipeCategories()
-                                .get(getPageNumber() * tabsPerPage + ix);
-                double size = (double) (24.0F - category.iconShrink);
-                double x0 =
-                        (double) this.GUIx
-                                + 5.5
-                                + (double) (34 * ix)
-                                + (double) (category.iconShrink / 2.0F);
-                double y0 = (double) ((float) (this.GUIy + 2) + category.iconShrink / 2.0F);
-                this.drawTabIcon(category, x0, y0, size);
-            } else {
-                RecipeCategory category =
-                        CategoryRegistry.getRecipeCategories()
-                                .get(getPageNumber() * tabsPerPage + ix);
-                double size = (double) (24.0F - category.iconShrink);
-                double x0 =
-                        (double) this.GUIx
-                                + 5.5
-                                + (double) (34 * ix)
-                                + (double) (category.iconShrink / 2.0F);
-                double y0 = (double) ((float) (this.GUIy + 2) + category.iconShrink / 2.0F);
-                this.drawTabIcon(category, x0, y0, size);
-            }
+            RecipeCategory category =
+                    CategoryRegistry.getRecipeCategories().get(getPageNumber() * tabsPerPage + ix);
+            double size = (double) (24.0F - category.iconShrink);
+            double x0 =
+                    (double) this.GUIx
+                            + 5.5
+                            + (double) (34 * ix)
+                            + (double) (category.iconShrink / 2.0F);
+            double y0 = (double) ((float) (this.GUIy + 2) + category.iconShrink / 2.0F);
+            this.drawTabIcon(category, x0, y0, size);
         }
     }
 
