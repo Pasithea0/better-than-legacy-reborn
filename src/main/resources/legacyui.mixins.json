@@ -78,6 +78,7 @@
     "SoundEntryMonoMixin",
     "SoundEngineNonPositionalMixin",
     "WorldRendererMixin",
+    "accessors.ScreenContainerAccessor",
     "components.HudComponentArmorBarMixin",
     "components.HudComponentFireBarMixin",
     "components.HudComponentHealthBarMixin",

@@ -1,6 +1,5 @@
 package useless.legacyui.settings;
 
-import java.lang.reflect.Field;
 import net.minecraft.client.input.InputHandler;
 import net.minecraft.client.input.controller.ControllerInput;
 import net.minecraft.client.option.GameSettings;
@@ -12,12 +11,6 @@ import net.minecraft.client.option.OptionRange;
 import net.minecraft.core.player.gamemode.Gamemodes;
 import net.minecraft.core.player.inventory.menu.MenuInventory;
 import net.minecraft.core.util.helper.Color;
-import useless.legacyui.gui.Panorama;
-import useless.legacyui.gui.screens.options.ControllerType;
-import useless.legacyui.gui.screens.options.IntroSong;
-import useless.legacyui.gui.screens.options.LegacyPanoramaVersion;
-import useless.legacyui.gui.screens.options.PanoramaSource;
-import useless.legacyui.gui.screens.options.PanoramaTime;
 import useless.legacyui.input.ControllerMapping;
 
 public final class LegacySettings {
@@ -167,29 +160,6 @@ public final class LegacySettings {
       return (Boolean)ENABLE_LEGACY_DARK_MODE.value ? 12632256 : 4210752;
    }
 
-   public static int readYSize(Object instance) {
-      Object value = readField(instance, "ySize");
-      return value instanceof Integer ? (Integer)value : 166;
-   }
-
-   public static Object readField(Object instance, String fieldName) {
-      Class<?> clazz = instance.getClass();
-
-      while (clazz != null) {
-         try {
-            Field field = clazz.getDeclaredField(fieldName);
-            field.setAccessible(true);
-            return field.get(instance);
-         } catch (NoSuchFieldException var4) {
-            clazz = clazz.getSuperclass();
-         } catch (IllegalAccessException var5) {
-            return null;
-         }
-      }
-
-      return null;
-   }
-
    public static void init() {
       ControllerMapping.init();
       GameSettings.CONTROLLER_SWAP_AB.addOnChangeCallback((mc, option) -> applyControllerSwaps());
@@ -209,9 +179,6 @@ public final class LegacySettings {
             mc.resize();
          }
       });
-      PANORAMA_SOURCE.addOnChangeCallback((mc, option) -> Panorama.pickPanorama());
-      LEGACY_PANORAMA_VERSION.addOnChangeCallback((mc, option) -> Panorama.pickPanorama());
-      LEGACY_PANORAMA_TIME.addOnChangeCallback((mc, option) -> Panorama.pickPanorama());
    }
 
    private static void applyControllerSwaps() {

@@ -12,6 +12,7 @@ import net.minecraft.core.lang.Language.Default;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import turniplabs.halplibe.util.ClientStartEntrypoint;
+import useless.legacyui.gui.Panorama;
 
 public class LegacyUI implements ClientStartEntrypoint {
    public static final String MOD_ID = "legacyui";
@@ -20,6 +21,7 @@ public class LegacyUI implements ClientStartEntrypoint {
    public void beforeClientStart() {
       LOGGER.info("LegacyUI initialized.");
       this.loadLanguage();
+      Panorama.installPanoramaHooks();
 
       for (Entry<String, AtlasStitcher> entry : TextureRegistry.stitcherMap.entrySet()) {
          try {

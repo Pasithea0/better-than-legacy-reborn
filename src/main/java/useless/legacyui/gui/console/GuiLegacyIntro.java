@@ -13,7 +13,7 @@ import net.minecraft.core.sound.SoundCategory;
 import org.lwjgl.opengl.GL11;
 import useless.legacyui.LegacyUI;
 import useless.legacyui.gui.Draw;
-import useless.legacyui.gui.screens.options.IntroSong;
+import useless.legacyui.settings.IntroSong;
 import useless.legacyui.settings.LegacySettings;
 
 public class GuiLegacyIntro extends Screen {
