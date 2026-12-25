@@ -1,11 +1,10 @@
 package useless.legacyui.mixins.components;
 
 import net.minecraft.client.gui.hud.component.HudComponentFireBar;
-import net.minecraft.client.render.renderer.GLRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.HotbarFadeout;
 
 @Mixin(
    value = {HudComponentFireBar.class},
@@ -20,6 +19,6 @@ public class HudComponentFireBarMixin {
       )
    )
    private void hotbarFadeout(float red, float green, float blue, float alpha) {
-      GLRenderer.setColor4f(red, green, blue, UtilGui.getHotbarAlpha());
+      HotbarFadeout.apply(red, green, blue);
    }
 }

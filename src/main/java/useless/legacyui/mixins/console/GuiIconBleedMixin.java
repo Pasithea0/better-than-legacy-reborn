@@ -20,7 +20,7 @@ public class GuiIconBleedMixin {
       ordinal = 4
    )
    private double legacyui$insetUMin(double u) {
-      return SharpText.active ? u + 0.25 : u;
+      return SharpText.active ? u + INSET : u;
    }
 
    @ModifyVariable(
@@ -30,7 +30,7 @@ public class GuiIconBleedMixin {
       ordinal = 5
    )
    private double legacyui$insetVMin(double v) {
-      return SharpText.active ? v + 0.25 : v;
+      return SharpText.active ? v + INSET : v;
    }
 
    @ModifyVariable(
@@ -40,7 +40,7 @@ public class GuiIconBleedMixin {
       ordinal = 6
    )
    private double legacyui$insetUMax(double u) {
-      return SharpText.active ? u - 0.25 : u;
+      return SharpText.active ? u - INSET : u;
    }
 
    @ModifyVariable(
@@ -50,6 +50,6 @@ public class GuiIconBleedMixin {
       ordinal = 7
    )
    private double legacyui$insetVMax(double v) {
-      return SharpText.active ? v - 0.25 : v;
+      return SharpText.active ? v - INSET : v;
    }
 }
