@@ -43,8 +43,6 @@ public class UtilGui {
    private static boolean night = random.nextBoolean();
    public static boolean hidePaperDollLegs = false;
    public static boolean drawingPaperDoll = false;
-   private static int prevItem = -1;
-   private static long timeHotbarLastActive = 0L;
 
    public static void drawTexturedModalRect(Gui gui, double x, double y, double u, double v, double width, double height, double scale) {
       TessellatorGeneral tessellator = GLRenderer.getTessellator();
@@ -343,27 +341,6 @@ public class UtilGui {
       if (vehicle instanceof Mob) {
          ((Mob)vehicle).yBodyRot = oBodyRot;
          ((Mob)vehicle).yBodyRotO = oBodyRotO;
-      }
-   }
-
-   public static float getHotbarAlpha() {
-      if (mc.currentScreen != null) {
-         return 1.0F;
-      } else if (!(Boolean)LegacySettings.ENABLE_HUD_FADEOUT.value) {
-         return 1.0F;
-      } else {
-         if (mc.thePlayer.inventory.getCurrentSlot() != prevItem) {
-            timeHotbarLastActive = System.currentTimeMillis();
-         }
-
-         prevItem = mc.thePlayer.inventory.getCurrentSlot();
-         long currentTime = System.currentTimeMillis();
-         return (float)(currentTime - timeHotbarLastActive) <= (Float)LegacySettings.HUD_FADEOUT_DELAY.value * 10000.0F
-            ? 1.0F
-            : Math.max(
-               1.0F - ((float)(currentTime - timeHotbarLastActive) - (Float)LegacySettings.HUD_FADEOUT_DELAY.value * 10000.0F) / 1000.0F,
-               (Float)LegacySettings.HUD_FADEOUT_ALPHA.value
-            );
       }
    }
 }

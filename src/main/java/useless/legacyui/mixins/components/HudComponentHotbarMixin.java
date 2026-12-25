@@ -6,7 +6,6 @@ import net.minecraft.client.gui.hud.component.HudComponentHotbar;
 import net.minecraft.client.render.TextureManager;
 import net.minecraft.client.render.font.FontRenderer;
 import net.minecraft.client.render.item.model.ItemModel;
-import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.client.render.tessellator.TessellatorGeneral;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.item.ItemStack;
@@ -15,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.HotbarFadeout;
 import useless.legacyui.settings.LegacySettings;
 
 @Mixin(
@@ -31,7 +30,7 @@ public class HudComponentHotbarMixin {
       )
    )
    private void hotbarFadeout(float red, float green, float blue, float alpha) {
-      GLRenderer.setColor4f(red, green, blue, UtilGui.getHotbarAlpha());
+      HotbarFadeout.apply(red, green, blue);
    }
 
    @Redirect(
@@ -44,7 +43,7 @@ public class HudComponentHotbarMixin {
    private void fadeIntoGUI(
       ItemModel instance, TessellatorGeneral tessellator, Entity holder, ItemStack itemstack, int x, int y, byte lightIndex, float partialTick
    ) {
-      GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, UtilGui.getHotbarAlpha());
+      HotbarFadeout.apply(1.0F, 1.0F, 1.0F);
       instance.renderGui(tessellator, holder, itemstack, x, y, lightIndex, partialTick);
    }
 
@@ -66,7 +65,7 @@ public class HudComponentHotbarMixin {
       String discoveredText,
       float alpha
    ) {
-      instance.renderItemOverlayIntoGUI(tessellator, font, textureManager, itemstack, x, y, discoveredText, UtilGui.getHotbarAlpha());
+      instance.renderItemOverlayIntoGUI(tessellator, font, textureManager, itemstack, x, y, discoveredText, HotbarFadeout.alpha());
    }
 
    @Inject(
