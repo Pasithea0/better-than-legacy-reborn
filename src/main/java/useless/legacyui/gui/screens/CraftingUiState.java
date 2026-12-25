@@ -4,8 +4,9 @@ package useless.legacyui.gui.screens;
  * Session state of the legacy crafting screen: the selected tab, recipe slot, recipe scroll, the
  * row offset that keeps the slot column in view, and whether the crafting preview panel is shown.
  *
- * <p>The values live past the screen instance on purpose: closing and reopening the screen resumes
- * on the same tab and slot. {@link #get()} is the single shared instance.
+ * <p>{@code init()} resets the values when the screen opens, so a fresh screen always starts on the
+ * first tab and slot. They live here rather than on the screen because the crafting container reads
+ * and writes them while the screen is open. {@link #get()} is the single shared instance.
  */
 public final class CraftingUiState {
    private static final CraftingUiState INSTANCE = new CraftingUiState();
