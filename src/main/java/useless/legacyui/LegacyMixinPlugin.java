@@ -1,23 +1,27 @@
 package useless.legacyui;
 
-import com.google.common.collect.ImmutableMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
-import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 public final class LegacyMixinPlugin implements IMixinConfigPlugin {
    private static final Supplier<Boolean> TRUE = () -> true;
-   private static final Map<String, Supplier<Boolean>> CONDITIONS = ImmutableMap.of(
-      "useless.legacyui.Mixins.Modded.NoNameDyes.GuiBleacherMixin",
-      (Supplier<Boolean>)() -> FabricLoader.getInstance().isModLoaded("nonamedyes"),
-      "useless.legacyui.Mixins.Modded.PotatoLogistics.GuiFilterMixin",
-      (Supplier<Boolean>)() -> FabricLoader.getInstance().isModLoaded("potatologistics")
-   );
+
+   /**
+    * Guards keyed by the mixin's full class name exactly as it is written in legacyui.mixins.json
+    * ({@code package} + entry). A mixin that must only apply when another mod is present is
+    * registered here with the mod id check it needs, for example:
+    * <pre>
+    * "useless.legacyui.mixins.modded.nonamedyes.GuiBleacherMixin",
+    * (Supplier&lt;Boolean&gt;)() -&gt; FabricLoader.getInstance().isModLoaded("nonamedyes")
+    * </pre>
+    * Mixins with no entry apply unconditionally.
+    */
+   private static final Map<String, Supplier<Boolean>> CONDITIONS = Map.of();
 
    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
       return CONDITIONS.getOrDefault(mixinClassName, TRUE).get();

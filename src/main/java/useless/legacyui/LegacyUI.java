@@ -31,17 +31,15 @@ public class LegacyUI implements ClientStartEntrypoint {
    }
 
    private void loadLanguage() {
-      try {
-         try (InputStream stream = LegacyUI.class.getResourceAsStream("/assets/legacyui/lang/en_US/en_US.lang")) {
-            if (stream != null) {
-               try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-                  Default.INSTANCE.getEntries().load(reader);
-                  LOGGER.info("Loaded legacyui translations, now {} total default keys.", Default.INSTANCE.getEntries().size());
-                  return;
-               }
-            }
-
+      try (InputStream stream = LegacyUI.class.getResourceAsStream("/assets/legacyui/lang/en_US/en_US.lang")) {
+         if (stream == null) {
             LOGGER.error("Could not find legacyui language file on classpath!");
+            return;
+         }
+
+         try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            Default.INSTANCE.getEntries().load(reader);
+            LOGGER.info("Loaded legacyui translations, now {} total default keys.", Default.INSTANCE.getEntries().size());
          }
       } catch (IOException var9) {
          LOGGER.error("Failed to load legacyui language file!", var9);
