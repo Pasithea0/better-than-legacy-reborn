@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.useless.dragonfly.models.entity.BoneTransform;
 import org.useless.dragonfly.models.entity.StaticEntityModel;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.PaperDoll;
 
 @Mixin(
    value = {MobRendererPlayer.class},
@@ -26,7 +26,7 @@ public class PlayerLegsPaperDollMixin {
    private void legacyui$hideLegsInPaperDoll(
       Player player, StaticEntityModel model, float partialTick, int layer, CallbackInfoReturnable<StaticEntityModel> cir
    ) {
-      if (UtilGui.hidePaperDollLegs) {
+      if (PaperDoll.hidePaperDollLegs) {
          StaticEntityModel result = (StaticEntityModel)cir.getReturnValue();
          if (result != null) {
             BoneTransform missing = result.getTransform("legacyui$missing");

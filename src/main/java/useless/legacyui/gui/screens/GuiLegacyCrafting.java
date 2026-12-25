@@ -20,6 +20,7 @@ import net.minecraft.core.util.helper.DyeColor;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import useless.legacyui.LegacySounds;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.IGuiController;
 import useless.legacyui.gui.containers.LegacyContainerCrafting;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
@@ -584,13 +585,13 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
 
       for (int i = 0; i < this.typeButtons.length; i++) {
          if (i != selectedType && this.typeButtons[i].enabled) {
-            UtilGui.drawTexturedModalRect(this, (double)(this.GUIx - 23), (double)(this.GUIy + 28 + 31 * panelSlot(i)), 0.0, 262.0, 26.0, 30.0, 0.001953125);
+            Draw.drawTexturedModalRect(this, (double)(this.GUIx - 23), (double)(this.GUIy + 28 + 31 * panelSlot(i)), 0.0, 262.0, 26.0, 30.0, 0.001953125);
          }
       }
 
       boolean showTabs = !this.isSinglePanel();
       int backgroundTop = showTabs ? 0 : 24;
-      UtilGui.drawTexturedModalRect(
+      Draw.drawTexturedModalRect(
          this,
          (double)this.GUIx,
          (double)(this.GUIy + backgroundTop),
@@ -600,10 +601,10 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
          (double)(this.ySize - backgroundTop),
          0.001953125
       );
-      UtilGui.drawTexturedModalRect(
+      Draw.drawTexturedModalRect(
          this, (double)(this.GUIx - 26), (double)(this.GUIy + 28 + 31 * panelSlot(selectedType)), 40.0, 262.0, 29.0, 30.0, 0.001953125
       );
-      UtilGui.drawTexturedModalRect(
+      Draw.drawTexturedModalRect(
          this,
          (double)(this.GUIx + 34 * (currentTab % tabsPerPage)),
          (double)(this.GUIy - 2),
@@ -615,7 +616,7 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       );
       RecipeEntryCrafting<?, ?> currentRecipe = this.displayGroups()[currentSlot].getRecipes(this.isSmall()).get(currentScroll);
       if (InventoryHelper.getRecipeInput(currentRecipe).length <= 5 && showCraftDisplay && !this.isSmall()) {
-         UtilGui.drawTexturedModalRect(this, (double)(this.GUIx + 19), (double)(this.GUIy + 108), 61.0, 175.0, 54.0, 54.0, 0.001953125);
+         Draw.drawTexturedModalRect(this, (double)(this.GUIx + 19), (double)(this.GUIy + 108), 61.0, 175.0, 54.0, 54.0, 0.001953125);
       }
 
       this.drawStringCenteredNoShadow(
@@ -722,11 +723,11 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       int x = 34 + 18 * visibleSlot();
       int y = 47;
       if (this.displayGroups()[currentSlot].getRecipes(this.isSmall()).size() > 1) {
-         UtilGui.drawTexturedModalRect(this, (double)(x - 1), 47.0, 35.0, 175.0, 26.0, 24.0, 0.001953125);
-         UtilGui.drawTexturedModalRect(this, (double)(x - 1), 16.0, 115.0, 175.0, 26.0, 31.0, 0.001953125);
-         UtilGui.drawTexturedModalRect(this, (double)(x - 1), 71.0, 141.0, 175.0, 26.0, 31.0, 0.001953125);
+         Draw.drawTexturedModalRect(this, (double)(x - 1), 47.0, 35.0, 175.0, 26.0, 24.0, 0.001953125);
+         Draw.drawTexturedModalRect(this, (double)(x - 1), 16.0, 115.0, 175.0, 26.0, 31.0, 0.001953125);
+         Draw.drawTexturedModalRect(this, (double)(x - 1), 71.0, 141.0, 175.0, 26.0, 31.0, 0.001953125);
       } else {
-         UtilGui.drawTexturedModalRect(this, (double)x, 47.0, 36.0, 175.0, 24.0, 24.0, 0.001953125);
+         Draw.drawTexturedModalRect(this, (double)x, 47.0, 36.0, 175.0, 24.0, 24.0, 0.001953125);
       }
    }
 
@@ -734,8 +735,8 @@ public class GuiLegacyCrafting extends ScreenContainerAbstract implements IGuiCo
       int x = 12 + 18 * visibleSlot();
       int y = 46;
       if (this.displayGroups()[currentSlot].getRecipes(this.isSmall()).size() > 1) {
-         UtilGui.drawTexturedModalRect(this, (double)(this.GUIx + x - 1), (double)(this.GUIy + 46 - 17), 167.0, 175.0, 18.0, 18.0, 0.001953125);
-         UtilGui.drawTexturedModalRect(this, (double)(this.GUIx + x - 1), (double)(this.GUIy + 46 + 25), 167.0, 175.0, 18.0, 18.0, 0.001953125);
+         Draw.drawTexturedModalRect(this, (double)(this.GUIx + x - 1), (double)(this.GUIy + 46 - 17), 167.0, 175.0, 18.0, 18.0, 0.001953125);
+         Draw.drawTexturedModalRect(this, (double)(this.GUIx + x - 1), (double)(this.GUIy + 46 + 25), 167.0, 175.0, 18.0, 18.0, 0.001953125);
       }
    }
 

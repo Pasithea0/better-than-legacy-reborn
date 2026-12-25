@@ -5,8 +5,8 @@ import java.util.function.Supplier;
 import net.minecraft.client.gui.ItemElement;
 import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.core.item.ItemStack;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.console.SharpText;
-import useless.legacyui.gui.screens.UtilGui;
 
 public class LegacyListItemEntry extends LegacyOptionEntry {
    public static final int ITEM_HEIGHT = 32;
@@ -63,7 +63,7 @@ public class LegacyListItemEntry extends LegacyOptionEntry {
       this.drawButtonBackground(focused);
       if (this.marked.getAsBoolean()) {
          bindTexture();
-         UtilGui.drawNineSlice(this, this.x + 1, this.y + 1, this.width - 2, this.height - 2, 96, 0, 16, 16, 2, 0.00390625);
+         Draw.drawNineSlice(this, this.x + 1, this.y + 1, this.width - 2, this.height - 2, 96, 0, 16, 16, 2, 0.00390625);
       }
 
       int iconSize = this.height - 8;

@@ -2,7 +2,7 @@ package useless.legacyui.gui.elements.options;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.Draw;
 
 public class LegacyTickBoxEntry extends LegacyOptionEntry {
    private static final int BOX_SIZE = 12;
@@ -22,9 +22,9 @@ public class LegacyTickBoxEntry extends LegacyOptionEntry {
       int boxX = this.x + 4;
       int boxY = this.y + (this.height - 12) / 2;
       bindTexture();
-      UtilGui.drawNineSlice(this, boxX, boxY, 12, 12, 32, 0, 16, 16, 1, 0.00390625);
+      Draw.drawNineSlice(this, boxX, boxY, 12, 12, 32, 0, 16, 16, 1, 0.00390625);
       if (this.getter.getAsBoolean()) {
-         UtilGui.drawTexturedModalRect(this, (double)boxX, (double)boxY, 80.0, 0.0, 12.0, 12.0, 0.00390625);
+         Draw.drawTexturedModalRect(this, (double)boxX, (double)boxY, 80.0, 0.0, 12.0, 12.0, 0.00390625);
       }
 
       this.drawStringShadow(this.font(), this.label, boxX + 12 + 6, this.y + (this.height - 8) / 2, this.textColor(focused));

@@ -10,7 +10,8 @@ import net.minecraft.client.render.renderer.BlendFactor;
 import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.client.render.renderer.State;
 import org.lwjgl.opengl.GL11;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.Draw;
+import useless.legacyui.gui.Panorama;
 import useless.legacyui.settings.LegacySettings;
 
 public final class ConsoleScreens {
@@ -39,11 +40,11 @@ public final class ConsoleScreens {
    public static void renderMenuBackground(Screen screen) {
       if (screen.mc.currentWorld == null
          && (Boolean)LegacySettings.ENABLE_PANORAMA.value
-         && UtilGui.currentPano != null
+         && Panorama.currentPano != null
          && !(Boolean)GameSettings.ALPHA_MENU.value) {
-         UtilGui.drawPanorama(screen);
+         Panorama.drawPanorama(screen);
       } else if (screen.mc.currentWorld == null && !(Boolean)GameSettings.ALPHA_MENU.value && screen.mc.mainMenuBackground.isEnabled()) {
-         UtilGui.drawMainMenuBackground(screen);
+         Panorama.drawMainMenuBackground(screen);
       } else {
          screen.renderBackground();
       }
@@ -56,7 +57,7 @@ public final class ConsoleScreens {
       GLRenderer.enableState(State.BLEND);
       GLRenderer.setBlendFunc(BlendFactor.SRC_ALPHA, BlendFactor.ONE_MINUS_SRC_ALPHA);
       GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-      UtilGui.drawTexturedStretched(
+      Draw.drawTexturedStretched(
          gui, (double)centerX - (double)logoWidth() / 2.0, (double)y, (double)logoWidth(), (double)logoHeight(), 0.0, 0.0, 1.0, 1.0, 1.0
       );
    }

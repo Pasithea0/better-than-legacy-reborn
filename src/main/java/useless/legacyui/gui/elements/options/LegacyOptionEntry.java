@@ -7,7 +7,7 @@ import net.minecraft.client.render.renderer.BlendFactor;
 import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.client.render.renderer.State;
 import net.minecraft.client.render.texture.stitcher.TextureRegistry;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.settings.LegacySettings;
 
 public abstract class LegacyOptionEntry extends Gui {
@@ -106,6 +106,6 @@ public abstract class LegacyOptionEntry extends Gui {
 
    protected void drawFocusFrame() {
       bindTexture();
-      UtilGui.drawNineSlice(this, this.x - 2, this.y - 2, this.width + 4, this.height + 4, 96, 0, 16, 16, 2, 0.00390625);
+      Draw.drawNineSlice(this, this.x - 2, this.y - 2, this.width + 4, this.height + 4, 96, 0, 16, 16, 2, 0.00390625);
    }
 }

@@ -7,8 +7,8 @@ import net.minecraft.client.option.GameSettings;
 import net.minecraft.client.render.font.FontRenderer;
 import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.core.util.helper.Color;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.console.ControllerActivity;
-import useless.legacyui.gui.screens.UtilGui;
 import useless.legacyui.gui.screens.options.ControllerType;
 import useless.legacyui.settings.LegacySettings;
 
@@ -78,7 +78,7 @@ public class GuiButtonPrompt extends GuiRegion implements GuiElement {
 
          for (int i = 0; i < this.buttonCoordinates.length; i++) {
             int u = physicalButton(this.buttonCoordinates[i]) * 13;
-            UtilGui.drawTexturedModalRect(
+            Draw.drawTexturedModalRect(
                this, (double)(this.xPosition + (13 + this.spacing) * i), (double)this.yPosition, (double)u, (double)v, 13.0, 13.0, 0.00390625
             );
          }

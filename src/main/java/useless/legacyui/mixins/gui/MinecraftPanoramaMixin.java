@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import useless.legacyui.gui.screens.UtilGui;
+import useless.legacyui.gui.Panorama;
 
 @Mixin(
    value = {Minecraft.class},
@@ -24,7 +24,7 @@ public class MinecraftPanoramaMixin {
    )
    private void legacyui$newPanoramaOnLeave(WorldClient world, String message, Player player, CallbackInfo ci) {
       if (world == null && this.currentWorld != null) {
-         UtilGui.newPanoramaSession();
+         Panorama.newPanoramaSession();
       }
    }
 }

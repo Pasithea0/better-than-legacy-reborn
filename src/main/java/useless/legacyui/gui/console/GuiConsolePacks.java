@@ -9,10 +9,10 @@ import net.minecraft.client.gui.options.data.OptionsPages;
 import net.minecraft.client.option.GameSettings;
 import net.minecraft.client.render.texturepack.TexturePack;
 import net.minecraft.client.render.texturepack.TexturePackList;
+import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.elements.options.LegacyHeaderEntry;
 import useless.legacyui.gui.elements.options.LegacyListItemEntry;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
-import useless.legacyui.gui.screens.UtilGui;
 
 public class GuiConsolePacks extends GuiConsolePanelScreen {
    private static final int TAB_ACTIVE = 0;
@@ -110,7 +110,7 @@ public class GuiConsolePacks extends GuiConsolePanelScreen {
       return new LegacyListItemEntry(pack.manifest::getName, pack.manifest::getDescriptionLine1, pack.manifest::getDescriptionLine2)
          .withIcon((LegacyListItemEntry.IconRenderer)((entry, x, y, size) -> {
             pack.bindThumbnailTexture(this.mc);
-            UtilGui.drawTexturedStretched(entry, (double)x, (double)y, (double)size, (double)size, 0.0, 0.0, 1.0, 1.0, 1.0);
+            Draw.drawTexturedStretched(entry, (double)x, (double)y, (double)size, (double)size, 0.0, 0.0, 1.0, 1.0, 1.0);
          }));
    }
 
