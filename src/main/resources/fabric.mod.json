@@ -9,8 +9,8 @@
   ],
   "icon": "icon.png",
   "contact": {
-    "homepage": "https://github.com/UselessSolutions/BTA_Babric_LegacyUI",
-    "sources": ""
+    "homepage": "https://github.com/Pasithea0/better-than-legacy-reborn",
+    "sources": "https://github.com/Pasithea0/better-than-legacy-reborn"
   },
   "license": "CC0-1.0",
   "environment": "client",

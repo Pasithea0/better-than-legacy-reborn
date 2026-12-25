@@ -35,6 +35,16 @@ This mod was originally created by **[UselessBullets](https://modrinth.com/user/
 - Fixed the mouse cursor incorrectly showing/being movable while in the crafting table (should only happen in chest-style inventories)
 - Swapped X/Y actions to match the console versions (X = take half, Y = quick move)
 
+## Building
+
+Requires JDK 17 or newer (the project targets Java 17; JDK 21 works too). The Gradle wrapper is included, so no separate Gradle install is needed.
+
+```
+./gradlew build
+```
+
+On Windows use `gradlew.bat build`. The built mod jar ends up in `build/libs`.
+
 ## Requirements
 
 - [Turnip-Labs BTA Babric instance](https://github.com/Turnip-Labs/bta-fabric-instance-repo) (v8.0.1)
