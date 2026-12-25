@@ -21,7 +21,7 @@ import net.minecraft.core.lang.I18n;
 import net.minecraft.core.util.helper.LightIndexHelper;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.input.Keyboard;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
 import useless.legacyui.gui.screens.UtilGui;
 
@@ -163,7 +163,7 @@ public class GuiConsoleAchievements extends GuiConsolePanelScreen {
 
          if (next != this.selected && next >= 0 && next < this.achievements.size()) {
             this.selected = next;
-            LegacySoundManager.play.focus(true);
+            LegacySounds.focus(true);
          }
 
          this.ensureSelectedVisible();

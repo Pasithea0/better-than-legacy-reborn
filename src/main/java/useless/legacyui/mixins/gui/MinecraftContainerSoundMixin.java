@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.settings.LegacySettings;
 
 @Mixin(
@@ -27,7 +27,7 @@ public class MinecraftContainerSoundMixin {
       if ((Boolean)LegacySettings.USE_LEGACY_SOUNDS.value
          && screen instanceof ScreenContainerAbstract
          && !(this.currentScreen instanceof ScreenContainerAbstract)) {
-         LegacySoundManager.play.press(true);
+         LegacySounds.press(true);
       }
    }
 }

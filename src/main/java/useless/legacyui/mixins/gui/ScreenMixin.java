@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.settings.LegacySettings;
 
 @Mixin(
@@ -49,7 +49,7 @@ public abstract class ScreenMixin extends Gui {
    ) {
       if (button.playSound) {
          if ((Boolean)LegacySettings.USE_LEGACY_SOUNDS.value) {
-            LegacySoundManager.play.press(true);
+            LegacySounds.press(true);
          } else {
             this.mc.sndManager.playSound("random.click", SoundCategory.GUI_SOUNDS, 1.0F, 1.0F);
          }

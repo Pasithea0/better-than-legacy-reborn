@@ -6,7 +6,7 @@ import net.minecraft.client.input.controller.ControllerInput;
 import net.minecraft.client.input.glfw.GlfwGamepad;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.input.Keyboard;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.elements.options.LegacyButtonEntry;
 import useless.legacyui.gui.elements.options.LegacyControllerMappingEntry;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
@@ -60,9 +60,9 @@ public class GuiControllerMapping extends GuiConsolePanelScreen {
       ControllerMapping.capturing = false;
       if (target != Integer.MIN_VALUE) {
          ControllerMapping.setTarget(entry.button, target);
-         LegacySoundManager.play.press(true);
+         LegacySounds.press(true);
       } else {
-         LegacySoundManager.play.back(true);
+         LegacySounds.back(true);
       }
    }
 

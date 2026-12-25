@@ -15,7 +15,7 @@ import net.minecraft.client.input.controller.ControllerInput;
 import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.core.lang.I18n;
 import org.lwjgl.input.Mouse;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
 import useless.legacyui.gui.elements.options.LegacyButtonEntry;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
@@ -135,13 +135,13 @@ public class PhotoModeMenu extends Gui {
       ConsoleNavigator.lockCursor(controller);
       if (!controller.buttonB.pressedThisFrame() && !controller.buttonStart.pressedThisFrame()) {
          if (controller.buttonX.pressedThisFrame()) {
-            LegacySoundManager.play.press(true);
+            LegacySounds.press(true);
             this.screenshot.run();
          }
 
          if (controller.buttonY.pressedThisFrame()) {
             this.hidden = !this.hidden;
-            LegacySoundManager.play.focus(true);
+            LegacySounds.focus(true);
          }
 
          if (!this.hidden) {
@@ -152,13 +152,13 @@ public class PhotoModeMenu extends Gui {
                1, ConsoleNavigator.axisDirection(controller.digitalPad.left.isPressed(), controller.digitalPad.right.isPressed(), controller.joyLeft.getX())
             );
             if (vertical != 0 && this.list.moveFocus(vertical)) {
-               LegacySoundManager.play.focus(true);
+               LegacySounds.focus(true);
             }
 
             if (horizontal != 0) {
                LegacyOptionEntry focused = this.list.focused();
                if (focused != null && focused.adjust(horizontal)) {
-                  LegacySoundManager.play.scroll(true);
+                  LegacySounds.scroll(true);
                }
             }
 
@@ -168,14 +168,14 @@ public class PhotoModeMenu extends Gui {
                this.aPressedHere = false;
                LegacyOptionEntry focused = this.list.focused();
                if (focused != null && ConsoleNavigator.tryActivate() && focused.activate()) {
-                  LegacySoundManager.play.press(true);
+                  LegacySounds.press(true);
                }
             } else if (!controller.buttonA.isPressed()) {
                this.aPressedHere = false;
             }
          }
       } else {
-         LegacySoundManager.play.back(true);
+         LegacySounds.back(true);
          this.exit.run();
       }
    }
@@ -190,7 +190,7 @@ public class PhotoModeMenu extends Gui {
          }
 
          if (entry.mouseClicked(mx, my)) {
-            LegacySoundManager.play.press(true);
+            LegacySounds.press(true);
          }
       }
    }

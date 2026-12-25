@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.screens.GuiLegacyCrafting;
 import useless.legacyui.gui.screens.GuiLegacyCreative;
 import useless.legacyui.gui.slots.SlotResizable;
@@ -80,7 +80,7 @@ public class ScreenContainerMixin extends Screen {
    )
    private void closingSound(CallbackInfo cbi) {
       if ((Boolean)LegacySettings.USE_LEGACY_SOUNDS.value) {
-         LegacySoundManager.play.back(false);
+         LegacySounds.back(false);
       }
    }
 }

@@ -15,7 +15,7 @@ import net.minecraft.core.lang.I18n;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.gui.elements.GuiButtonPrompt;
 import useless.legacyui.gui.elements.options.LegacyButtonEntry;
 import useless.legacyui.gui.elements.options.LegacyKeyBindingEntry;
@@ -129,7 +129,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
    }
 
    protected void goBack() {
-      LegacySoundManager.play.back(true);
+      LegacySounds.back(true);
       this.mc.displayScreen(this.getParentScreen());
    }
 
@@ -159,7 +159,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
 
          if (this.isTabEnabled(newTab) && newTab != this.currentTab) {
             if (playSound) {
-               LegacySoundManager.play.focus(true);
+               LegacySounds.focus(true);
             }
 
             this.currentTab = newTab;
@@ -324,7 +324,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
       if (entry != null) {
          if (ConsoleNavigator.tryActivate()) {
             if (entry.activate()) {
-               LegacySoundManager.play.press(true);
+               LegacySounds.press(true);
                if (entry instanceof LegacyKeyBindingEntry) {
                   this.waitingKeyEntry = (LegacyKeyBindingEntry)entry;
                }
@@ -336,19 +336,19 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
    private void adjust(ConsoleEntryList target, int direction) {
       LegacyOptionEntry entry = target.focused();
       if (entry != null && entry.adjust(direction)) {
-         LegacySoundManager.play.scroll(true);
+         LegacySounds.scroll(true);
       }
    }
 
    private void move(ConsoleEntryList target, int direction) {
       if (target.moveFocus(direction)) {
-         LegacySoundManager.play.focus(true);
+         LegacySounds.focus(true);
       }
    }
 
    private void back() {
       if (this.dialog != null) {
-         LegacySoundManager.play.back(true);
+         LegacySounds.back(true);
          this.closeDialog();
       } else {
          this.goBack();
@@ -412,7 +412,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
             this.waitingKeyEntry.bindController(pressed);
             this.waitingKeyEntry = null;
             ControllerMapping.capturing = false;
-            LegacySoundManager.play.press(true);
+            LegacySounds.press(true);
             controller.cancelButtonPresses();
          }
       } else {
@@ -444,11 +444,11 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
 
          if (this.dialog == null) {
             if (controller.buttonX.pressedThisFrame() && this.onButtonX(this.list.focused())) {
-               LegacySoundManager.play.press(true);
+               LegacySounds.press(true);
             }
 
             if (controller.buttonY.pressedThisFrame() && this.onButtonY(this.list.focused())) {
-               LegacySoundManager.play.press(true);
+               LegacySounds.press(true);
             }
 
             if (controller.buttonStart.pressedThisFrame()) {
@@ -526,10 +526,10 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
                } else if (eventKey != Keyboard.KEY_RETURN && eventKey != Keyboard.KEY_SPACE) {
                   if (this.dialog != null || eventKey != Keyboard.KEY_X && eventKey != Keyboard.KEY_DELETE) {
                      if (this.dialog == null && (eventKey == Keyboard.KEY_Y || eventKey == Keyboard.KEY_R) && this.onButtonY(this.list.focused())) {
-                        LegacySoundManager.play.press(true);
+                        LegacySounds.press(true);
                      }
                   } else if (this.onButtonX(this.list.focused())) {
-                     LegacySoundManager.play.press(true);
+                     LegacySounds.press(true);
                   }
                } else {
                   this.activate(target);
@@ -559,7 +559,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
                      target.setFocus(i);
                      if (buttonNum == 1) {
                         if (this.dialog == null && this.onButtonX(entry)) {
-                           LegacySoundManager.play.press(true);
+                           LegacySounds.press(true);
                         }
 
                         return;
@@ -574,7 +574,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements ISelfNavig
                      }
 
                      if (entry.mouseClicked(mx, my)) {
-                        LegacySoundManager.play.press(true);
+                        LegacySounds.press(true);
                         if (entry instanceof LegacyKeyBindingEntry) {
                            this.waitingKeyEntry = (LegacyKeyBindingEntry)entry;
                         }

@@ -16,7 +16,7 @@ import net.minecraft.client.gui.container.ScreenContainerAbstract;
 import net.minecraft.client.gui.options.ScreenOptions;
 import net.minecraft.client.input.controller.ControllerInput;
 import org.lwjgl.input.Keyboard;
-import useless.legacyui.LegacySoundManager;
+import useless.legacyui.LegacySounds;
 import useless.legacyui.mixins.console.ScrolledSelectionListAccessor;
 import useless.legacyui.settings.LegacySettings;
 
@@ -141,7 +141,7 @@ public class ConsoleNavigator {
 
                focused = next;
                this.setFocus(next);
-               LegacySoundManager.play.focus(true);
+               LegacySounds.focus(true);
             }
          }
 
@@ -164,7 +164,7 @@ public class ConsoleNavigator {
                   ScrolledSelectionListAccessor list = (ScrolledSelectionListAccessor)focused.list;
                   int selected = selectedIndex(list);
                   if (selected >= 0) {
-                     LegacySoundManager.play.press(true);
+                     LegacySounds.press(true);
                      list.legacyui$selectItem(selected, true);
                   }
                } else {
@@ -177,7 +177,7 @@ public class ConsoleNavigator {
          }
 
          if (controller.buttonB.pressedThisFrame()) {
-            LegacySoundManager.play.back(true);
+            LegacySounds.back(true);
             this.screen.keyPressed('\u0000', Keyboard.KEY_BACK, -1, -1);
          }
 
@@ -282,7 +282,7 @@ public class ConsoleNavigator {
          if (selected >= 0 && next >= 0 && next < list.legacyui$getItemCount()) {
             list.legacyui$selectItem(next, false);
             scrollIntoView(list, next);
-            LegacySoundManager.play.focus(true);
+            LegacySounds.focus(true);
             return from;
          }
       }
