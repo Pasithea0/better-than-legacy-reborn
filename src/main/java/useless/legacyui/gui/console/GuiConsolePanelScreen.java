@@ -4,7 +4,6 @@ import net.minecraft.client.gui.Screen;
 import net.minecraft.client.gui.keyboard.ScreenKeyboard;
 import net.minecraft.client.input.InputType;
 import net.minecraft.client.input.controller.ControllerInput;
-import net.minecraft.client.input.glfw.GlfwGamepad;
 import net.minecraft.client.option.GameSettings;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.renderer.GLRenderer;
@@ -38,15 +37,12 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
     protected int panelHeight;
     protected int listAreaHeight;
     private final ConsoleDialog dialog = new ConsoleDialog(this);
-    private boolean aPressedHere = false;
-    private LegacyKeyBindingEntry waitingKeyEntry = null;
-    private final boolean[] physicalDown = new boolean[ControllerMapping.Physical.values().length];
+    private final ConsolePanelInput input = new ConsolePanelInput(this);
+    LegacyKeyBindingEntry waitingKeyEntry = null;
     private LegacyOptionEntry draggedEntry = null;
     private boolean draggingScrollBar = false;
     private int lastMouseX = -1;
     private int lastMouseY = -1;
-    private final int[] heldDirection = new int[3];
-    private final long[] nextRepeatTime = new long[3];
 
     protected GuiConsolePanelScreen(Screen parent) {
         super(parent);
@@ -166,7 +162,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
         return ConsoleDialog.wrap(this.fontRenderer, text, maxWidth);
     }
 
-    private ConsoleEntryList activeList() {
+    ConsoleEntryList activeList() {
         return this.dialog.isOpen() ? this.dialog.list() : this.list;
     }
 
@@ -254,7 +250,7 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
         }
     }
 
-    private void activate(ConsoleEntryList target) {
+    void activate(ConsoleEntryList target) {
         LegacyOptionEntry entry = target.focused();
         if (entry != null) {
             if (ConsoleNavigator.tryActivate()) {
@@ -268,20 +264,20 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
         }
     }
 
-    private void adjust(ConsoleEntryList target, int direction) {
+    void adjust(ConsoleEntryList target, int direction) {
         LegacyOptionEntry entry = target.focused();
         if (entry != null && entry.adjust(direction)) {
             LegacySounds.scroll(true);
         }
     }
 
-    private void move(ConsoleEntryList target, int direction) {
+    void move(ConsoleEntryList target, int direction) {
         if (target.moveFocus(direction)) {
             LegacySounds.focus(true);
         }
     }
 
-    private void back() {
+    void back() {
         if (this.dialog.isOpen()) {
             LegacySounds.back(true);
             this.closeDialog();
@@ -306,113 +302,9 @@ public abstract class GuiConsolePanelScreen extends Screen implements SelfNaviga
                 : null;
     }
 
-    private int repeat(int axis, int direction) {
-        long now = System.currentTimeMillis();
-        if (direction == 0) {
-            this.heldDirection[axis] = 0;
-            return 0;
-        } else if (direction != this.heldDirection[axis]) {
-            this.heldDirection[axis] = direction;
-            this.nextRepeatTime[axis] = now + 350L;
-            return direction;
-        } else if (now >= this.nextRepeatTime[axis]) {
-            this.nextRepeatTime[axis] = now + 100L;
-            return direction;
-        } else {
-            return 0;
-        }
-    }
-
     public void guiSpecificControllerInput(@NotNull ControllerInput controller) {
         ConsoleNavigator.lockCursor(controller);
-        int vertical =
-                this.repeat(
-                        0,
-                        ConsoleNavigator.axisDirection(
-                                controller.digitalPad.up.isPressed(),
-                                controller.digitalPad.down.isPressed(),
-                                controller.joyLeft.getY()));
-        int horizontal =
-                this.repeat(
-                        1,
-                        ConsoleNavigator.axisDirection(
-                                controller.digitalPad.left.isPressed(),
-                                controller.digitalPad.right.isPressed(),
-                                controller.joyLeft.getX()));
-        int scroll =
-                this.repeat(
-                        2,
-                        ConsoleNavigator.axisDirection(false, false, controller.joyRight.getY()));
-        GlfwGamepad pad = controller.getController();
-        ControllerMapping.Physical pressed = null;
-
-        for (ControllerMapping.Physical physical : ControllerMapping.Physical.values()) {
-            boolean down = pad != null && physical.read(pad);
-            if (down && !this.physicalDown[physical.ordinal()] && pressed == null) {
-                pressed = physical;
-            }
-
-            this.physicalDown[physical.ordinal()] = down;
-        }
-
-        ControllerMapping.setCapturing(this.waitingKeyEntry != null);
-        if (this.waitingKeyEntry != null) {
-            if (pressed != null) {
-                this.waitingKeyEntry.bindController(pressed);
-                this.waitingKeyEntry = null;
-                ControllerMapping.setCapturing(false);
-                LegacySounds.press(true);
-                controller.cancelButtonPresses();
-            }
-        } else {
-            ConsoleEntryList target = this.activeList();
-            if (vertical != 0) {
-                this.move(target, vertical);
-            }
-
-            if (horizontal != 0) {
-                this.adjust(target, horizontal);
-            }
-
-            if (scroll != 0) {
-                target.scroll(scroll);
-            }
-
-            if (controller.buttonA.pressedThisFrame()) {
-                this.aPressedHere = true;
-            } else if (this.aPressedHere && controller.buttonA.releasedThisFrame()) {
-                this.aPressedHere = false;
-                this.activate(target);
-            } else if (!controller.buttonA.isPressed()) {
-                this.aPressedHere = false;
-            }
-
-            if (controller.buttonB.pressedThisFrame()) {
-                this.back();
-            }
-
-            if (!this.dialog.isOpen()) {
-                if (controller.buttonX.pressedThisFrame() && this.onButtonX(this.list.focused())) {
-                    LegacySounds.press(true);
-                }
-
-                if (controller.buttonY.pressedThisFrame() && this.onButtonY(this.list.focused())) {
-                    LegacySounds.press(true);
-                }
-
-                if (controller.buttonStart.pressedThisFrame()) {
-                    this.goBack();
-                }
-
-                if (controller.buttonRightShoulder.pressedThisFrame()) {
-                    this.selectTab(this.currentTab + 1, true);
-                }
-
-                if (controller.buttonLeftShoulder.pressedThisFrame()) {
-                    this.selectTab(this.currentTab - 1, true);
-                }
-            }
-        }
+        this.input.handle(controller);
     }
 
     public void playControllerButtonSound(@NotNull ControllerInput controller) {}
