@@ -1,62 +1,39 @@
 package useless.legacyui.gui.console;
 
 import com.mojang.nbt.tags.CompoundTag;
-import com.mojang.nbt.tags.IntTag;
-import com.mojang.nbt.tags.StringTag;
-import com.mojang.nbt.tags.Tag;
 
-import net.minecraft.client.gui.ItemElement;
 import net.minecraft.client.gui.Screen;
 import net.minecraft.client.gui.server.ScreenSelectServer;
 import net.minecraft.client.gui.server.ServerEntry;
 import net.minecraft.client.gui.server.ServerManager;
 import net.minecraft.client.player.controller.PlayerControllerSP;
-import net.minecraft.client.render.renderer.GLRenderer;
-import net.minecraft.client.render.texture.TextureBuffered;
 import net.minecraft.client.util.helper.FileOpener;
 import net.minecraft.core.block.Blocks;
-import net.minecraft.core.data.registry.Registries;
 import net.minecraft.core.item.ItemStack;
-import net.minecraft.core.item.Items;
 import net.minecraft.core.lang.I18n;
 import net.minecraft.core.net.ServerAddress;
-import net.minecraft.core.net.command.TextFormatting;
-import net.minecraft.core.player.gamemode.Gamemode;
-import net.minecraft.core.player.gamemode.Gamemodes;
-import net.minecraft.core.world.save.DimensionData;
 import net.minecraft.core.world.save.ISaveFormat;
 import net.minecraft.core.world.save.LevelData;
 import net.minecraft.core.world.save.LevelStorage;
 import net.minecraft.core.world.save.SaveFile;
-import net.minecraft.core.world.type.WorldType;
 
 import useless.legacyui.LegacyUI;
-import useless.legacyui.gui.Draw;
 import useless.legacyui.gui.elements.options.LegacyButtonEntry;
-import useless.legacyui.gui.elements.options.LegacyHeaderEntry;
 import useless.legacyui.gui.elements.options.LegacyListItemEntry;
 import useless.legacyui.gui.elements.options.LegacyOptionEntry;
 import useless.legacyui.gui.elements.options.LegacyTextFieldEntry;
 import useless.legacyui.gui.elements.options.LegacyTickBoxEntry;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 public class GuiConsolePlayGame extends GuiConsolePanelScreen {
     public static final int TAB_LOAD = 0;
@@ -64,9 +41,12 @@ public class GuiConsolePlayGame extends GuiConsolePanelScreen {
     public static final int TAB_JOIN = 2;
     private static final int LAN_CHECK_INTERVAL = 1000;
     private final DateFormat dateFormat = new SimpleDateFormat();
-    private ItemElement itemRenderer;
-    private List<SaveFile> saves = null;
     private final Map<SaveFile, CompoundTag> playerTags = new HashMap<>();
+    private final WorldListPresenter worldList =
+            new WorldListPresenter(this, this.dateFormat, () -> this.saves, this.playerTags);
+    private final ServerListPresenter serverList =
+            new ServerListPresenter(() -> this.serverScreen().serverManager);
+    private List<SaveFile> saves = null;
     private boolean startingWorld = false;
     private ScreenSelectServer serverScreen;
     private int lastServerCount = -1;
@@ -165,7 +145,7 @@ public class GuiConsolePlayGame extends GuiConsolePanelScreen {
                 && !this.hasDialog()
                 && System.currentTimeMillis() - this.lastServerCheck > 1000L) {
             this.lastServerCheck = System.currentTimeMillis();
-            if (this.serverCount() != this.lastServerCount) {
+            if (this.serverList.serverCount() != this.lastServerCount) {
                 this.refreshEntries();
             }
         }
@@ -204,73 +184,7 @@ public class GuiConsolePlayGame extends GuiConsolePanelScreen {
             this.loadSaves();
         }
 
-        if (this.saves.isEmpty()) {
-            entries.add(new LegacyHeaderEntry(translate("legacyui.menu.no_worlds")).lightText());
-        } else {
-            for (int i = 0; i < this.saves.size(); i++) {
-                SaveFile save = this.saves.get(i);
-                int index = i;
-                String name = this.worldName(index);
-                String line1 =
-                        save.getFileName()
-                                + " ("
-                                + this.dateFormat.format(new Date(save.getLastTimePlayed()))
-                                + ", "
-                                + (float) (save.getSizeOnDisk() / 1024L * 100L / 1024L) / 100.0F
-                                + " MB)";
-                String line2 = this.worldDescription(save);
-                ItemStack fallbackIcon =
-                        new ItemStack(
-                                this.gamemodeOf(save) == Gamemodes.CREATIVE
-                                        ? Blocks.GRASS_RETRO
-                                        : Blocks.GRASS);
-                entries.add(
-                        new LegacyListItemEntry(() -> name, () -> line1, () -> line2)
-                                .withIcon(
-                                        (LegacyListItemEntry.IconRenderer)
-                                                ((entry, x, y, size) ->
-                                                        this.drawWorldPicture(
-                                                                entry,
-                                                                save.getFileName(),
-                                                                fallbackIcon,
-                                                                x,
-                                                                y,
-                                                                size)))
-                                .onActivate(() -> this.playWorld(save))
-                                .onSecondary(() -> this.openWorldOptions(index)));
-            }
-        }
-    }
-
-    private void drawWorldPicture(
-            LegacyListItemEntry entry,
-            String fileName,
-            ItemStack fallback,
-            int x,
-            int y,
-            int size) {
-        TextureBuffered texture = WorldThumbnails.textureFor(this.mc, fileName);
-        if (texture != null && texture.bind()) {
-            GLRenderer.setColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            double squareWidth = 0.5625;
-            Draw.drawTexturedStretched(
-                    entry,
-                    (double) x,
-                    (double) y,
-                    (double) size,
-                    (double) size,
-                    0.21875,
-                    0.0,
-                    0.5625,
-                    1.0,
-                    1.0);
-        } else {
-            if (this.itemRenderer == null) {
-                this.itemRenderer = new ItemElement(this.mc);
-            }
-
-            this.itemRenderer.render(fallback, x + (size - 16) / 2, y + (size - 16) / 2);
-        }
+        entries.addAll(this.worldList.buildSaveEntries(this::playWorld, this::openWorldOptions));
     }
 
     @Override
@@ -279,85 +193,14 @@ public class GuiConsolePlayGame extends GuiConsolePanelScreen {
         WorldThumbnails.freeTextures();
     }
 
-    private String worldName(int index) {
-        SaveFile save = this.saves.get(index);
-        String name = save.getDisplayName();
-        if (name == null || name.isEmpty()) {
-            name =
-                    I18n.getInstance()
-                            .translateKeyAndFormat(
-                                    "gui.select_world.label.world", new Object[] {index + 1});
-        }
-
-        return save.isCorrupted() ? TextFormatting.RED + name : name;
-    }
-
-    private Gamemode gamemodeOf(SaveFile save) {
-        CompoundTag tag = this.playerTags.get(save);
-        if (tag != null) {
-            Tag<?> gamemodeTag = tag.getTag("Gamemode");
-            if (gamemodeTag instanceof StringTag) {
-                Gamemode gamemode =
-                        (Gamemode)
-                                Registries.GAMEMODES.getItem(
-                                        (String) ((StringTag) gamemodeTag).getValue());
-                if (gamemode != null) {
-                    return gamemode;
-                }
-            } else if (gamemodeTag instanceof IntTag) {
-                Gamemode gamemode =
-                        Gamemodes.getGamemodeByLegacyId(
-                                (Integer) ((IntTag) gamemodeTag).getValue());
-                if (gamemode != null) {
-                    return gamemode;
-                }
-            }
-        }
-
-        return Gamemodes.SURVIVAL;
-    }
-
-    private String worldDescription(SaveFile save) {
-        I18n i18n = I18n.getInstance();
-        if (save.getNeedsConversion()) {
-            return i18n.translateKey("gui.select_world.label.must_be_converted");
-        } else {
-            DimensionData dimension = (DimensionData) save.getDimensionData().get(0);
-            if (dimension == null) {
-                return TextFormatting.RED
-                        + i18n.translateKey("gui.select_world.label.dimension_corrupted");
-            } else {
-                StringBuilder description =
-                        new StringBuilder(
-                                i18n.translateKey(
-                                        this.gamemodeOf(save).getLanguageKey() + ".name"));
-                LevelData data = save.getLevelData();
-                if (data != null && data.getCheatsEnabled()) {
-                    description
-                            .append(" | ")
-                            .append(i18n.translateKey("gui.select_world.label.cheats"));
-                }
-
-                WorldType worldType = dimension.getWorldType();
-                description
-                        .append(" | ")
-                        .append(
-                                worldType != null
-                                        ? i18n.translateKey(worldType.getLanguageKey() + ".name")
-                                        : i18n.translateKey("gui.select_world.label.unknown"));
-                return description.toString();
-            }
-        }
-    }
-
     private void playTutorial() {
         if (!this.startingWorld) {
             File folder =
                     new File(new File(this.mc.getMinecraftDir(), "saves"), "legacyui_tutorial");
 
             try {
-                deleteFolder(folder);
-                unpackTutorial(folder);
+                TutorialInstaller.deleteFolder(folder);
+                TutorialInstaller.unpackTutorial(folder);
             } catch (IOException var3) {
                 LegacyUI.LOGGER.error("Could not unpack the tutorial world", var3);
                 return;
@@ -369,43 +212,6 @@ public class GuiConsolePlayGame extends GuiConsolePanelScreen {
             this.mc.playerController = new PlayerControllerSP(this.mc);
             this.mc.startWorld("legacyui_tutorial");
             this.mc.displayScreen(null);
-        }
-    }
-
-    private static void deleteFolder(File file) {
-        File[] children = file.listFiles();
-        if (children != null) {
-            for (File child : children) {
-                deleteFolder(child);
-            }
-        }
-
-        file.delete();
-    }
-
-    private static void unpackTutorial(File folder) throws IOException {
-        InputStream stream =
-                GuiConsolePlayGame.class.getResourceAsStream(
-                        "/assets/legacyui/tutorial/tutorial_world.zip");
-        if (stream == null) {
-            throw new FileNotFoundException("tutorial_world.zip");
-        } else {
-            String root = folder.getCanonicalPath() + File.separator;
-
-            ZipEntry entry;
-            try (ZipInputStream zip = new ZipInputStream(stream)) {
-                while ((entry = zip.getNextEntry()) != null) {
-                    File target = new File(folder, entry.getName());
-                    if (target.getCanonicalPath().startsWith(root)) {
-                        if (entry.isDirectory()) {
-                            target.mkdirs();
-                        } else {
-                            target.getParentFile().mkdirs();
-                            Files.copy(zip, target.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -448,7 +254,7 @@ public class GuiConsolePlayGame extends GuiConsolePanelScreen {
                                                         .translateKeyAndFormat(
                                                                 "gui.select_world.label.delete_confirm.2",
                                                                 new Object[] {
-                                                                    this.worldName(index)
+                                                                    this.worldList.worldName(index)
                                                                 }),
                                         translate("gui.select_world.button.delete"),
                                         () -> {
@@ -468,7 +274,7 @@ public class GuiConsolePlayGame extends GuiConsolePanelScreen {
                         }));
         entries.add(
                 new LegacyButtonEntry(translate("legacyui.options.reset.no"), this::closeDialog));
-        this.openDialog(this.worldName(index), Collections.emptyList(), entries);
+        this.openDialog(this.worldList.worldName(index), Collections.emptyList(), entries);
     }
 
     private void openRename(int index) {
@@ -512,116 +318,14 @@ public class GuiConsolePlayGame extends GuiConsolePanelScreen {
         }
     }
 
-    private List<ServerEntry> copyOf(Collection<ServerEntry> servers) {
-        ServerManager manager = this.serverScreen().serverManager;
-        manager.idToEntryLock.lock();
-
-        ArrayList var3;
-        try {
-            var3 = new ArrayList<>(servers);
-        } finally {
-            manager.idToEntryLock.unlock();
-        }
-
-        return var3;
-    }
-
-    private int serverCount() {
-        ServerManager manager = this.serverScreen().serverManager;
-        return this.copyOf(manager.getFavorites()).size()
-                + this.copyOf(manager.getHistory()).size()
-                + this.copyOf(manager.getLan()).size();
-    }
-
     private void buildServerEntries(List<LegacyOptionEntry> entries) {
-        ServerManager manager = this.serverScreen().serverManager;
-        this.lastServerCount = this.serverCount();
-        entries.add(
-                new LegacyListItemEntry(
-                                () -> translate("gui.select_server.button.add_server"),
-                                () -> translate("legacyui.menu.add_server.desc"),
-                                null)
-                        .withIcon(new ItemStack(Items.SIGN))
-                        .onActivate(() -> this.openServerEditor(null)));
-        entries.add(
-                new LegacyListItemEntry(
-                                () -> translate("legacyui.menu.direct_connect"),
-                                () -> translate("legacyui.menu.direct_connect.desc"),
-                                null)
-                        .withIcon(new ItemStack(Items.TOOL_COMPASS))
-                        .onActivate(this::openDirectConnect));
-        this.addServerSection(
-                entries,
-                translate("gui.select_server.page.favorites.title"),
-                this.copyOf(manager.getFavorites()),
-                true,
-                false);
-        this.addServerSection(
-                entries,
-                translate("gui.select_server.page.history.title"),
-                this.copyOf(manager.getHistory()),
-                false,
-                true);
-        this.addServerSection(
-                entries,
-                translate("gui.select_server.page.lan.title"),
-                this.copyOf(manager.getLan()),
-                false,
-                false);
-    }
-
-    private void addServerSection(
-            List<LegacyOptionEntry> entries,
-            String title,
-            List<ServerEntry> servers,
-            boolean favorite,
-            boolean history) {
-        if (!servers.isEmpty()) {
-            entries.add(new LegacyHeaderEntry(title).lightText());
-
-            for (ServerEntry server : servers) {
-                entries.add(
-                        new LegacyListItemEntry(
-                                        () -> server.getName(server.address),
-                                        () -> this.serverLine1(server),
-                                        () -> this.serverLine2(server))
-                                .withIcon(new ItemStack(Blocks.GRASS))
-                                .onActivate(() -> this.joinServer(server))
-                                .onSecondary(
-                                        () -> this.openServerOptions(server, favorite, history)));
-            }
-        }
-    }
-
-    private String serverLine1(ServerEntry server) {
-        if (server.motd != null && !server.motd.isEmpty()) {
-            return server.motd;
-        } else {
-            return server.showIp ? server.address : "";
-        }
-    }
-
-    private String serverLine2(ServerEntry server) {
-        if (!server.isUp) {
-            return translate("legacyui.menu.server_pinging");
-        } else {
-            StringBuilder status = new StringBuilder();
-            status.append(server.playerCount)
-                    .append("/")
-                    .append(server.playerCap)
-                    .append(" | ")
-                    .append(server.ping)
-                    .append(" ms");
-            if (server.version != null) {
-                status.append(" | ").append(server.version);
-            }
-
-            if (server.showIp) {
-                status.append(" | ").append(server.address);
-            }
-
-            return status.toString();
-        }
+        this.lastServerCount = this.serverList.serverCount();
+        entries.addAll(
+                this.serverList.buildServerEntries(
+                        this::joinServer,
+                        this::openServerOptions,
+                        this::openServerEditor,
+                        this::openDirectConnect));
     }
 
     private void joinServer(ServerEntry server) {
