@@ -1,5 +1,7 @@
 # TU-BTA
 
+![TU-BTA](src/main/resources/icon.png)
+
 **Title Update: Better Than Adventure** is a UI overhaul for **Better Than Adventure! 8.0.1** that
 rebuilds the game's menus in the style of the Legacy Console Edition *Title Update* builds: the
 survival inventory, crafting table, creative menu and banner editor, plus a controller layer designed
