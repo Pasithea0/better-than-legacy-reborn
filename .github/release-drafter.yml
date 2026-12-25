@@ -1,0 +1,93 @@
+# Release Drafter configuration -- https://github.com/release-drafter/release-drafter
+#
+# Every push to main rewrites a single draft release with the PRs and commits since the last
+# release. Publishing that draft is what tags the version and gives release.yml something to
+# attach the jars to; nothing here publishes on its own.
+#
+# The mod's version embeds the BTA version it targets (`2.1.1-8.0.1`), so the drafter cannot
+# compute a correct tag by itself: its semver resolver has no idea that the `-8.0.1` suffix is
+# part of the scheme, not a prerelease. It therefore proposes `v$RESOLVED_VERSION` as a plain
+# `X.Y.Z` and the maintainer edits the tag to `vX.Y.Z-<bta>` in the draft before publishing.
+# release.yml refuses to upload if the tag and `mod_version` in gradle.properties disagree,
+# so a forgotten edit fails the release instead of shipping a mislabelled jar.
+
+tag-prefix: v
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+version-template: '$MAJOR.$MINOR.$PATCH'
+category-template: '### $TITLE'
+
+categories:
+  - title: ':boom: Breaking changes'
+    semver-increment: major
+    when:
+      conventional:
+        breaking: true
+
+  - title: ':tada: New features'
+    semver-increment: minor
+    when:
+      conventional:
+        type: feat
+
+  - title: ':bug: Bug fixes'
+    when:
+      - conventional:
+          type: fix
+      - labels:
+          - bug
+
+  - title: ':zap: Rendering and controller fixes'
+    when:
+      conventional:
+        types:
+          - perf
+          - refactor
+
+  - title: ':art: Textures and localisation'
+    when:
+      conventional:
+        types:
+          - style
+
+  - title: ':memo: Documentation'
+    when:
+      - conventional:
+          type: docs
+      - labels:
+          - documentation
+
+  - title: ':gear: Maintenance'
+    when:
+      conventional:
+        types:
+          - chore
+          - build
+          - ci
+          - test
+          - revert
+
+  # Catch-all: an empty `when` collects the changes no category above matched.
+  - title: ':package: Other changes'
+
+change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+change-title-escapes: '\<*_&'
+
+exclude-labels:
+  - skip-changelog
+
+template: |
+  ## What's New
+
+  $CHANGES
+
+  ## Install
+
+  1. Drop the jar into `mods/` of a BTA 8.0.1 Babric instance.
+  2. HalpLibe 6.2+ is required. ModMenu is optional.
+
+  Clientside only: servers do not need this mod installed.
+
+  ## Checksums
+
+  `sha256sums.txt` next to the jars lists the hashes.

@@ -1,0 +1,33 @@
+# Keeps one draft GitHub Release up to date with what landed on main, using
+# .github/release-drafter.yml.
+#
+# Publishing the draft creates the tag, and that is the only thing that makes release.yml
+# build and attach jars. Nothing is published from a push to main.
+#
+# The draft's tag has to be edited to the full mod version (`v2.1.2-8.0.1`, not `v2.1.2`)
+# before publishing; see the note at the top of .github/release-drafter.yml for why.
+
+name: 'Update Release Draft'
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      # Documentation-only pushes do not change what ships.
+      - '**/*.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  update_release_draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update Draft
+        uses: release-drafter/release-drafter@34d80673e067bdc0c24568d3af899c216adcfaa9 # v7.7.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}

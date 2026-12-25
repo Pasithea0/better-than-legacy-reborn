@@ -1,0 +1,140 @@
+# Builds the mod and attaches the jars to a GitHub Release.
+#
+# Runs on one event: a published release. Publishing the draft from release-draft.yml creates
+# the tag, this checks that tag out, builds, and uploads. Ordinary pushes to main build nothing
+# here -- build.yml already compiles every push, and a mod jar per commit is noise nobody
+# downloads.
+#
+# workflow_dispatch is the manual door: give it a tag to rebuild that release's jars and
+# replace them (recovering from a failed release build), or leave it empty to build main and
+# download the jar from the run's artifacts without touching any release.
+#
+# The tag is the source of truth for the version, and gradle.properties is the source of truth
+# for the artefact. They are compared before building: a release tagged v2.1.2-8.0.1 whose
+# gradle.properties still says 2.1.1-8.0.1 fails here rather than shipping a jar that reports
+# the wrong version in the mod list.
+
+name: Release
+
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to rebuild and re-attach (empty builds main)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  # Same tag, one at a time: two builds of one release would race each other's uploads.
+  group: release-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+env:
+  JAVA_VERSION: '17'
+
+jobs:
+  release:
+    name: Build and attach jars
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout ${{ github.event.release.tag_name || inputs.tag || 'main' }}
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.ref }}
+
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v5
+
+      - name: setup jdk ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v5
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      # A tag and a gradle.properties that disagree mean someone published the draft without
+      # bumping mod_version, or bumped it after tagging. Either way the jar would be
+      # mislabelled, so stop before the build.
+      - name: check tag against mod_version
+        if: ${{ github.event.release.tag_name || inputs.tag }}
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          declared="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
+          tagged="${TAG#v}"
+          echo "tag=${TAG} gradle.properties mod_version=${declared}"
+          if [ "${tagged}" != "${declared}" ]; then
+            echo "::error file=gradle.properties::release tag ${TAG} does not match mod_version=${declared}. Bump gradle.properties and re-tag, or correct the draft."
+            exit 1
+          fi
+
+      - name: build
+        run: ./gradlew build --stacktrace --console=plain
+
+      - name: collect jars
+        id: collect
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
+          jar="build/libs/TU-BTA-${version}.jar"
+          sources="build/libs/TU-BTA-${version}-sources.jar"
+          test -f "${jar}" || { echo "::error::missing ${jar}"; ls -l build/libs; exit 1; }
+          # Same directory as the jars so the checksums travel with them.
+          ( cd build/libs && sha256sum "TU-BTA-${version}.jar" > sha256sums.txt )
+          if [ -f "${sources}" ]; then
+            ( cd build/libs && sha256sum "TU-BTA-${version}-sources.jar" >> sha256sums.txt )
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "jar=${jar}" >> "$GITHUB_OUTPUT"
+          cat build/libs/sha256sums.txt
+
+      # Manual runs without a tag stop here: the jar is on the run, which is all a test build
+      # needs, and no release is created or modified.
+      - name: upload run artifacts
+        if: ${{ !github.event.release.tag_name && !inputs.tag }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: TU-BTA-${{ steps.collect.outputs.version }}
+          path: |
+            build/libs/*.jar
+            build/libs/sha256sums.txt
+
+      - name: attach to release
+        if: ${{ github.event.release.tag_name || inputs.tag }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release upload "${TAG}" \
+            "build/libs/TU-BTA-${{ steps.collect.outputs.version }}.jar" \
+            "build/libs/sha256sums.txt" \
+            --clobber
+          # Sources jar is a convenience for addon authors; a release without it is still fine.
+          if [ -f "build/libs/TU-BTA-${{ steps.collect.outputs.version }}-sources.jar" ]; then
+            gh release upload "${TAG}" "build/libs/TU-BTA-${{ steps.collect.outputs.version }}-sources.jar" --clobber
+          fi
+
+      # An upload that reported success is not proof the asset list is what a downloader will
+      # see, so read the release back.
+      - name: verify attached assets
+        if: ${{ github.event.release.tag_name || inputs.tag }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release view "${TAG}" --json tagName,isDraft,assets \
+            --jq '"\(.tagName) (draft: \(.isDraft)): " + ([.assets[] | "\(.name) \(.size)B"] | join(", "))'
+          gh release view "${TAG}" --json assets --jq '[.assets[].name] | index("TU-BTA-${{ steps.collect.outputs.version }}.jar")' \
+            | grep -qv null || { echo "::error::jar missing from release ${TAG}"; exit 1; }
