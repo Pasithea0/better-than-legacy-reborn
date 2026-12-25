@@ -1,0 +1,25 @@
+# Needed Things
+
+- [ ] Comment and refactor code to be more readable
+- [ ] translucent block/item rendering
+- [ ] xbox popup style achievements (Config option)
+
+- [ ] Guide books tabs for recipe types | Wait until 7.1
+- [ ] Guide book recipe groups | Wait until 7.1
+
+- [ ] controller action wheel binds
+
+- [ ] configs for how items should be sorted
+- [ ] tips gui
+- [ ] paper doll onscreen corner
+
+- [ ] Optimize Code
+
+- [ ] Legacy Console tooltip textures
+
+- [ ] Menu Panorama
+
+- [ ] Split screen
+- [ ] Swap xy buttons in menus only
+- [ ] Two slot crafting scroll
+- [ ] Flag Clear all button
